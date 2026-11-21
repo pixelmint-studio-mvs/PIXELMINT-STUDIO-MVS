@@ -1,0 +1,78 @@
+[
+  {
+    "id": "canva",
+    "name": "Canva Professional Design",
+    "selfWeeks": 2,
+    "liveWeeks": 1,
+    "livePrice": 100,
+    "alt": "Colour swatches and layered print proofs on a designer’s worktable.",
+    "task": "Design an event identity and carry it across a poster, a social post and a presentation cover.",
+    "topics": [
+      "Workspace and design tools",
+      "Contrast, hierarchy and space",
+      "Templates and custom layout systems",
+      "Brand materials and brand kits",
+      "Typography for print and screen",
+      "Resizing a campaign across formats",
+      "Export settings and print preparation",
+      "Campaign presentation and critique"
+    ]
+  },
+  {
+    "id": "figma",
+    "name": "Figma UI/UX and Design Systems",
+    "selfWeeks": 3,
+    "liveWeeks": 2,
+    "livePrice": 200,
+    "alt": "A workstation laid out for component and interface design.",
+    "task": "Prototype a booking flow with reusable components, then test how it behaves at two screen sizes.",
+    "topics": [
+      "Frames and canvas navigation",
+      "Visual rhythm and UI fundamentals",
+      "Components, variants and properties",
+      "Responsive Auto Layout",
+      "Colour styles and design tokens",
+      "Interactive prototypes and user flows",
+      "Accessibility and usability review",
+      "Developer handoff and component documentation"
+    ]
+  },
+  {
+    "id": "antigravity",
+    "name": "Antigravity Skills and AI-Assisted Engineering",
+    "selfWeeks": 3,
+    "liveWeeks": 4,
+    "livePrice": 500,
+    "alt": "A developer works between a code editor and a notebook of workflow sketches.",
+    "task": "Turn a written brief into a working interface and document how you checked the generated code.",
+    "topics": [
+      "Agent-assisted development",
+      "Anatomy and discovery of skills",
+      "Development and coding skills",
+      "Design and UI system skills",
+      "Breaking a brief into testable tasks",
+      "Reading and reviewing generated changes",
+      "Debugging and regression checks",
+      "Demonstrating and documenting the build"
+    ]
+  },
+  {
+    "id": "portfolio",
+    "name": "Professional Portfolio Building",
+    "selfWeeks": 2,
+    "liveWeeks": 3,
+    "livePrice": 500,
+    "alt": "A designer arranges an open portfolio spread on a linen work surface.",
+    "task": "Publish a portfolio case study that shows your decisions, your process and the finished work.",
+    "topics": [
+      "Personal brand and portfolio structure",
+      "Hero and about sections",
+      "Project presentation and case studies",
+      "Skills and technology stack",
+      "Selecting and sequencing project images",
+      "Writing outcomes and project credits",
+      "Responsive layout and accessibility",
+      "Publication and portfolio review"
+    ]
+  }
+]

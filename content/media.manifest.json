@@ -1,0 +1,2868 @@
+{
+  "version": 1,
+  "overridesHash": "8fe386fc0ab144f78861fd901a27525b31d21b52",
+  "items": [
+    {
+      "id": "d2569ac09298e120ad799f3873520d7f6749785e",
+      "slug": "pixelmint-society-logo",
+      "title": "Pixelmint society logo",
+      "category": "brand",
+      "subcategory": null,
+      "role": "society-logo",
+      "kind": "image",
+      "sourceFile": "pixelmint society logo.jpeg",
+      "sha1": "d2569ac09298e120ad799f3873520d7f6749785e",
+      "bytes": 116876,
+      "modifiedAt": "2026-11-20T05:17:43.145Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Circular PixelMint Society mark with a mint leaf, three pixels and the academy wordmark.",
+      "hidden": false,
+      "width": 1579,
+      "height": 1579,
+      "dominantColor": "#fefefa",
+      "luminance": 0.6953,
+      "blurDataURL": "data:image/webp;base64,UklGRhACAABXRUJQVlA4WAoAAAAQAAAAFwAAFwAAQUxQSPQAAAABBri1bbuJZJNfgJT+bkAZFCIaoAY7ph/7SUUE0RCO91bufeF5JdwXEQrbtm2cpHtXVwBwfaU7I/NQQsyoo5XvOthGELXPZw9fpUUpD7PzdhS62wh1On2tCLaBJcjrNNUbdwPdn+eblj2zJPO+Dlw/7i1Kag4alYte5KvkJt9rPdAoN4nSZy/1ccnLme5m1dEArGTd0QM1DNX3g+tvjkBfF3el5cjmtwUrYKsXvvgV/hD+Qvz35L8/879Movw4Zf1v7O/w8E8HGgmyw8MOP2aHHwCE8sVs+dnnLbv/yivJv5Cdt6LAdbDP5/By+SpLDLd8OgAAVlA4IPYAAACQBgCdASoYABgAPuFqrVEopaQiqAgBEBwJZgCdGaAO6s/bvtACj7aFuVa7X3YyEyMwTDL2uzq4oHNw2sAAAO+DhxQclh2/5l5+JcSSdtruQ8PGcJEpjH8/d1AMwRWCoK+5guK7X4ri+cnKGMGw1sQOVjHdDKG2NKWHgpfybM+tH+ouKzFBFCNK/TS5jpON/N/DDsjumTRRIW+ue2XTAXKEvMPZTG/FhGQqRuagQ30U6qoOzwvDs8MeqneOZ+qkCNVR3Z9bDvjkQLI4WjqKaHnURz7Yq9bCWAsoL7obMe4m78w8f6Ceri4cIzU7qo8dcccYaSoAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/brand/pixelmint-society-logo/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/brand/pixelmint-society-logo/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/brand/pixelmint-society-logo/1200.webp"
+          },
+          {
+            "width": 1579,
+            "url": "/media/brand/pixelmint-society-logo/1579.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/brand/pixelmint-society-logo/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/brand/pixelmint-society-logo/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/brand/pixelmint-society-logo/1200.avif"
+          },
+          {
+            "width": 1579,
+            "url": "/media/brand/pixelmint-society-logo/1579.avif"
+          }
+        ]
+      },
+      "roundel": {
+        "64": "/media/brand/pixelmint-society-logo/roundel-64.png",
+        "512": "/media/brand/pixelmint-society-logo/roundel-512.png",
+        "1024": "/media/brand/pixelmint-society-logo/roundel-1024.png"
+      },
+      "accent": "#4bb27d",
+      "aspect": 1,
+      "orientation": "square",
+      "recipe": "44513cbecaeca23dbefd01130ea3fd4e9abf3f30"
+    },
+    {
+      "id": "3773bab0be1f34d22fa58919499c28e5135ed361",
+      "slug": "pixelmint-studio-logo-video",
+      "title": "Pixelmint studio logo video",
+      "category": "motion",
+      "subcategory": null,
+      "role": "studio-sting",
+      "kind": "video",
+      "sourceFile": "pixelmint studio logo video.mp4",
+      "sha1": "3773bab0be1f34d22fa58919499c28e5135ed361",
+      "bytes": 2030094,
+      "modifiedAt": "2026-11-20T05:16:06.491Z",
+      "duplicates": [],
+      "duration": 10.01,
+      "alt": "Green line drawings transform from interface tools into the PixelMint leaf emblem.",
+      "hidden": false,
+      "width": 848,
+      "height": 480,
+      "dominantColor": "#e8e8e8",
+      "luminance": 0.8297,
+      "blurDataURL": "data:image/webp;base64,UklGRiYAAABXRUJQVlA4IBoAAAAwAQCdASoQAAkAA4BaJZwAA3AA/vH/3SzAAA==",
+      "srcset": {
+        "avif": [],
+        "webp": []
+      },
+      "poster": "/media/motion/pixelmint-studio-logo-video/poster.webp",
+      "preview": "/media/motion/pixelmint-studio-logo-video/preview.mp4",
+      "mp4": "/media/motion/pixelmint-studio-logo-video/film.mp4",
+      "webm": "/media/motion/pixelmint-studio-logo-video/film.webm",
+      "sting": "/media/motion/pixelmint-studio-logo-video/sting.mp4",
+      "aspect": 1.7666666666666666,
+      "orientation": "landscape",
+      "recipe": "29c9401f303606182d35dd6be307d94eead5a18f"
+    },
+    {
+      "id": "d574de80e62ad3d9d35db814179c75fbc62a7846",
+      "slug": "archidraft-app-logo",
+      "title": "Archidraft app logo",
+      "category": "logos",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "logos/Archidraft app logo.jpeg",
+      "sha1": "d574de80e62ad3d9d35db814179c75fbc62a7846",
+      "bytes": 38017,
+      "modifiedAt": "2026-11-20T04:50:09.454Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A white interlocking monogram and fine construction lines on black.",
+      "hidden": false,
+      "width": 1200,
+      "height": 630,
+      "dominantColor": "#050505",
+      "luminance": 0.0314,
+      "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAwCdASoYAA0APuFcpkyopSOiMAgBEBwJaQAAW+qs8SkgAAD+9WbbqqSwMogXao/nMcFN9uNUc3YAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/logos/archidraft-app-logo/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/archidraft-app-logo/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/archidraft-app-logo/1200.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/logos/archidraft-app-logo/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/archidraft-app-logo/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/archidraft-app-logo/1200.avif"
+          }
+        ]
+      },
+      "aspect": 1.9047619047619047,
+      "orientation": "landscape",
+      "recipe": "228cab54413d59d488923a4fd926d73e992603e0"
+    },
+    {
+      "id": "311d840dae8e15b8c0b20edb11534addcee71337",
+      "slug": "barakah-hampers-logo",
+      "title": "Barakah hampers logo",
+      "category": "logos",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "logos/barakah hampers logo.jpeg",
+      "sha1": "311d840dae8e15b8c0b20edb11534addcee71337",
+      "bytes": 104589,
+      "modifiedAt": "2026-11-20T04:54:50.808Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A pink envelope and floral wreath frame a gold Barakah Hampers wordmark.",
+      "hidden": false,
+      "width": 1088,
+      "height": 976,
+      "dominantColor": "#fefefd",
+      "luminance": 0.8387,
+      "blurDataURL": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACwBACdASoYABYAPtlapEyoJSOiN/VYAQAbCUAW2QId9WHBHS3eSAe5Y1FAD5AAAP7006oKgtr6L6ah7o4OZ7kkLDYmmA40UYQUPwCK0YuS9ov+QjMl8QMD0TAf3zRR8ofQ9m7pS15ryPavEBdZ1ef+sFmKj0UW39I1AAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/logos/barakah-hampers-logo/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/barakah-hampers-logo/800.webp"
+          },
+          {
+            "width": 1088,
+            "url": "/media/logos/barakah-hampers-logo/1088.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/logos/barakah-hampers-logo/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/barakah-hampers-logo/800.avif"
+          },
+          {
+            "width": 1088,
+            "url": "/media/logos/barakah-hampers-logo/1088.avif"
+          }
+        ]
+      },
+      "aspect": 1.1147540983606556,
+      "orientation": "landscape",
+      "recipe": "66aa0fb6ee2492a532184b1e37861a6d29b09313"
+    },
+    {
+      "id": "da29230dbfc8a8b19e92e8dad5bc73ff79123b56",
+      "slug": "braight-construction-logo",
+      "title": "Bright Constructions · Gold monogram",
+      "category": "logos",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "logos/braight construction logo.jpeg",
+      "sha1": "da29230dbfc8a8b19e92e8dad5bc73ff79123b56",
+      "bytes": 139015,
+      "modifiedAt": "2026-11-20T05:16:44.899Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A polished gold B formed from high-rise silhouettes on black.",
+      "hidden": false,
+      "width": 1536,
+      "height": 1024,
+      "dominantColor": "#010000",
+      "luminance": 0.1165,
+      "blurDataURL": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwAwCdASoYABAAPuFcpkyopSOiMAgBEBwJZACw7CE02FcEhwenVMaAAP71bZfu8XxV1/x8S5w7hGH/4KTQhIH0R3WapMUGv9eMw4HrJqe80+tFv5yOLuztS+BfqP1/etN7rh+qcQjGpv77YwdhjrgT9r7ojGaQ3DkMahRBMLNH1HwAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/logos/braight-construction-logo/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/braight-construction-logo/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/braight-construction-logo/1200.webp"
+          },
+          {
+            "width": 1536,
+            "url": "/media/logos/braight-construction-logo/1536.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/logos/braight-construction-logo/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/braight-construction-logo/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/braight-construction-logo/1200.avif"
+          },
+          {
+            "width": 1536,
+            "url": "/media/logos/braight-construction-logo/1536.avif"
+          }
+        ]
+      },
+      "aspect": 1.5,
+      "orientation": "landscape",
+      "recipe": "23b7c35cd19d749b934b5cc14806d8be5d8fc27e"
+    },
+    {
+      "id": "0e85d2bf27ab3f778400f3278abd3e22522ee11d",
+      "slug": "draughtsmanstudio-logo",
+      "title": "Draughtsman Studio · Monogram",
+      "category": "logos",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "logos/draughtsmanstudio logo.jpeg",
+      "sha1": "0e85d2bf27ab3f778400f3278abd3e22522ee11d",
+      "bytes": 52832,
+      "modifiedAt": "2026-11-20T04:49:48.778Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A geometric black monogram over architectural construction lines.",
+      "order": 7,
+      "featured": true,
+      "brief": "The construction lines make the geometry of the black monogram visible.",
+      "hidden": false,
+      "width": 791,
+      "height": 772,
+      "dominantColor": "#f6f6f6",
+      "luminance": 0.685,
+      "blurDataURL": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBQCdASoYABcAPuFaqU8opKOiMBgIARAcCWkACBAB8mdX/VN1ziFEyAUMOY2x9yB6AAAA/vHPiZCa4vdB99GPAtKAttYNjkfup45zK98TOLEIkLg4qWttXkztamFMClstrcZ5oyenep4ML/ZlS51zUEFpKD9t0GNIdd5FOdrlyv7+xoPrpkBrL9JTEVIVnpgK4R7y8b+rqTfwAAAAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/logos/draughtsmanstudio-logo/480.webp"
+          },
+          {
+            "width": 791,
+            "url": "/media/logos/draughtsmanstudio-logo/791.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/logos/draughtsmanstudio-logo/480.avif"
+          },
+          {
+            "width": 791,
+            "url": "/media/logos/draughtsmanstudio-logo/791.avif"
+          }
+        ]
+      },
+      "social": "/media/logos/draughtsmanstudio-logo/social.webp",
+      "aspect": 1.0246113989637307,
+      "orientation": "landscape",
+      "recipe": "ce34397a9657c8c8fd73a928a72b386bfb328cfb"
+    },
+    {
+      "id": "38b46596b18423866baa8dffb05d6fd0226c03d2",
+      "slug": "fs-travels-logo",
+      "title": "FS travels logo",
+      "category": "logos",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "logos/FS travels logo.jpeg",
+      "sha1": "38b46596b18423866baa8dffb05d6fd0226c03d2",
+      "bytes": 101319,
+      "modifiedAt": "2026-11-20T04:54:08.666Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A gold car silhouette flows into the FS Travels lettering.",
+      "hidden": false,
+      "width": 1600,
+      "height": 1600,
+      "dominantColor": "#070707",
+      "luminance": 0.029,
+      "blurDataURL": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBQCdASoYABgAPuFeo00opSMiMBgMARAcCWMAx+QQ7+Be3onUX2Bmw1Ig/dELrzsAAP70GihmlFP4KuRLW0SJxpBRhetq0K+e9hX/YtK1OzbSwpkcEDRnYqwmTsrBn2Af0SB96YgAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/logos/fs-travels-logo/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/fs-travels-logo/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/fs-travels-logo/1200.webp"
+          },
+          {
+            "width": 1600,
+            "url": "/media/logos/fs-travels-logo/1600.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/logos/fs-travels-logo/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/fs-travels-logo/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/fs-travels-logo/1200.avif"
+          },
+          {
+            "width": 1600,
+            "url": "/media/logos/fs-travels-logo/1600.avif"
+          }
+        ]
+      },
+      "aspect": 1,
+      "orientation": "square",
+      "recipe": "81a7ee4d9f14bc18b0df5278c58d4b6de32e2022"
+    },
+    {
+      "id": "ab83e56bc597794cb75e8f183d029f4e8741a3ba",
+      "slug": "sg-gravy-logo",
+      "title": "SG gravy logo",
+      "category": "logos",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "logos/SG gravy logo.jpeg",
+      "sha1": "ab83e56bc597794cb75e8f183d029f4e8741a3ba",
+      "bytes": 278506,
+      "modifiedAt": "2026-11-20T04:53:07.929Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A chef’s hat and red chillies frame the Spicy Gravy monogram.",
+      "hidden": false,
+      "width": 1600,
+      "height": 1600,
+      "dominantColor": "#020101",
+      "luminance": 0.0517,
+      "blurDataURL": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBQCdASoYABgAPt1YpEyopSOiN/VYARAbiWgArAARD+MdarLu9lqQrrnBJ7ZyIroAAP71eax2PXXyOn4tYnJ40ne1617Oxk7ZRs5CjK/2510FIfjRLRXNXL69H+A+kdb3qxx8sJGS7NHm4OK+FK2VMi7oE6c8rxOuqC3z4Ohj8G5x3mqva8G5wgVJxWQAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/logos/sg-gravy-logo/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/sg-gravy-logo/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/sg-gravy-logo/1200.webp"
+          },
+          {
+            "width": 1600,
+            "url": "/media/logos/sg-gravy-logo/1600.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/logos/sg-gravy-logo/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/sg-gravy-logo/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/sg-gravy-logo/1200.avif"
+          },
+          {
+            "width": 1600,
+            "url": "/media/logos/sg-gravy-logo/1600.avif"
+          }
+        ]
+      },
+      "aspect": 1,
+      "orientation": "square",
+      "recipe": "81287de03d88647f7e67bbd5f94d0297fb59c1ce"
+    },
+    {
+      "id": "91fc63b3c9b61126da5cc602170cb97037eac33b",
+      "slug": "vxt-logo",
+      "title": "VXT logo",
+      "category": "logos",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "logos/VXT logo.jpeg",
+      "sha1": "91fc63b3c9b61126da5cc602170cb97037eac33b",
+      "bytes": 336094,
+      "modifiedAt": "2026-11-20T04:41:28.865Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A gold VXT sports crest on green turf, flanked by a batter and a football.",
+      "hidden": false,
+      "width": 1600,
+      "height": 1559,
+      "dominantColor": "#244916",
+      "luminance": 0.1545,
+      "blurDataURL": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAAAQBQCdASoYABcAPuFkpk8opaMiKA1REBwJZACdAA364TPUC/lKfqhdLBsri9+YmtgAAP7ZUrS7T9qEbPcCNz9ieNVAjRbXtArxcsli6UO6qwKlyb/vzqOvhpLpchW4Oe19TXLqKQhKDLtXl2xZiWzFBYHFJey8Ymx9OgQ/qKXGaTXeudZ02TdCzyZyjcIXVYeYABlcuRd3xe0bHKpamAlJAi/NcvpuAydePVI+F6d9xa8+v8jjAAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/logos/vxt-logo/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/vxt-logo/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/vxt-logo/1200.webp"
+          },
+          {
+            "width": 1600,
+            "url": "/media/logos/vxt-logo/1600.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/logos/vxt-logo/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/logos/vxt-logo/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/logos/vxt-logo/1200.avif"
+          },
+          {
+            "width": 1600,
+            "url": "/media/logos/vxt-logo/1600.avif"
+          }
+        ]
+      },
+      "aspect": 1.0262989095574087,
+      "orientation": "landscape",
+      "recipe": "9c556d06356ecf8060871965eebb22c4976649cd"
+    },
+    {
+      "id": "befcea295ec1b21a7fb2f52d7bfac17d9df1283a",
+      "slug": "video-2",
+      "title": "Draughtsman Studio · Identity in motion",
+      "category": "motion",
+      "subcategory": null,
+      "role": null,
+      "kind": "video",
+      "sourceFile": "motion graohic videos/video 2.mp4",
+      "sha1": "befcea295ec1b21a7fb2f52d7bfac17d9df1283a",
+      "bytes": 2115122,
+      "modifiedAt": "2026-11-20T05:16:21.671Z",
+      "duplicates": [],
+      "duration": 10.01,
+      "alt": "Drafting lines build a house in perspective and resolve into the Draughtsman Studio monogram.",
+      "order": 9,
+      "featured": true,
+      "brief": "The house and the final monogram share the same drafting lines, connecting the opening drawing to the closing mark.",
+      "hidden": false,
+      "width": 848,
+      "height": 480,
+      "dominantColor": "#e8e8e8",
+      "luminance": 0.776,
+      "blurDataURL": "data:image/webp;base64,UklGRigAAABXRUJQVlA4IBwAAAAwAQCdASoQAAkAC4BaJaQAA3AA/vD38yUs+AAA",
+      "srcset": {
+        "avif": [],
+        "webp": []
+      },
+      "social": "/media/motion/video-2/social.webp",
+      "poster": "/media/motion/video-2/poster.webp",
+      "preview": "/media/motion/video-2/preview.mp4",
+      "mp4": "/media/motion/video-2/film.mp4",
+      "webm": "/media/motion/video-2/film.webm",
+      "aspect": 1.7666666666666666,
+      "orientation": "landscape",
+      "recipe": "22a53f1f3959aa367d58d35e160ffa549fd9640e"
+    },
+    {
+      "id": "c1f215e9c3e334a3710f40f20d4f053100f7bd2c",
+      "slug": "video1",
+      "title": "PixelMint Studio · From brief to launch",
+      "category": "motion",
+      "subcategory": null,
+      "role": null,
+      "kind": "video",
+      "sourceFile": "motion graohic videos/video1.mp4",
+      "sha1": "c1f215e9c3e334a3710f40f20d4f053100f7bd2c",
+      "bytes": 7092894,
+      "modifiedAt": "2026-11-20T05:15:18.251Z",
+      "duplicates": [],
+      "duration": 31.08,
+      "alt": "PixelMint’s green studio reel follows a website project from the first message to launch.",
+      "order": 10,
+      "featured": true,
+      "brief": "The sequence follows the order of a website project, carrying the studio’s green through each step from enquiry to launch.",
+      "hidden": false,
+      "width": 480,
+      "height": 864,
+      "dominantColor": "#081818",
+      "luminance": 0.0227,
+      "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAwCdASoQAB0ALrV2u12jqampiYC0SxgABcj7zD83qaKYAP74UaS37ELGaw9CjS5NZFm95QWCsNvlnQxgOqM6hIGAAA==",
+      "srcset": {
+        "avif": [],
+        "webp": []
+      },
+      "social": "/media/motion/video1/social.webp",
+      "poster": "/media/motion/video1/poster.webp",
+      "preview": "/media/motion/video1/preview.mp4",
+      "mp4": "/media/motion/video1/film.mp4",
+      "webm": "/media/motion/video1/film.webm",
+      "aspect": 0.5555555555555556,
+      "orientation": "portrait",
+      "recipe": "d5ef9750f399eb8e34f960149f24d279708ab352"
+    },
+    {
+      "id": "953a24ad8c770d0d798e280263cd5e9496b1bbec",
+      "slug": "100k-celebration-poster",
+      "title": "100k celebration poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/100k celebration poster.jpeg",
+      "sha1": "953a24ad8c770d0d798e280263cd5e9496b1bbec",
+      "bytes": 181489,
+      "modifiedAt": "2026-11-20T05:18:04.500Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Portrait framed by a gold 100K and an emerald ribbon.",
+      "hidden": false,
+      "width": 1054,
+      "height": 1492,
+      "dominantColor": "#030906",
+      "luminance": 0.1951,
+      "blurDataURL": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAwBQCdASoRABgAPuFgqE4opaOiKA1REBwJYwC/Sf/l2AFiEy7/UBzXKV7D6zSy0tsTAAD+5ffvql+tWqd667bLX8NfGgSRZAzFOMcNHWZQFKnkIOpNhyC5Pcnkvc1XQRBEzcM1Hk60nVKo9/NZb+9HKGG8pREotzZ7Rv3ksHD96w0k4UOG6ttQ19Lv3gEqp2I17GJoWjryRoGl/3mUbROAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/100k-celebration-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/100k-celebration-poster/800.webp"
+          },
+          {
+            "width": 1054,
+            "url": "/media/posters/100k-celebration-poster/1054.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/100k-celebration-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/100k-celebration-poster/800.avif"
+          },
+          {
+            "width": 1054,
+            "url": "/media/posters/100k-celebration-poster/1054.avif"
+          }
+        ]
+      },
+      "aspect": 0.7064343163538874,
+      "orientation": "portrait",
+      "recipe": "46b3dde37c7ebc68f2850ca242dbbbac29a6a93b"
+    },
+    {
+      "id": "6dbddeb1b4eb49027ac6d13803ea521e047a7657",
+      "slug": "archidraft-launch-poster",
+      "title": "Archi Draft · Launch poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/archidraft launch poster.jpeg",
+      "sha1": "6dbddeb1b4eb49027ac6d13803ea521e047a7657",
+      "bytes": 128039,
+      "modifiedAt": "2026-11-20T04:52:26.122Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "An architectural model rises from a drafting board beneath the Archi Draft wordmark.",
+      "order": 2,
+      "featured": true,
+      "brief": "The drafting board gives the model a sense of scale and ties the launch image to the way architects work.",
+      "hidden": false,
+      "width": 970,
+      "height": 1280,
+      "dominantColor": "#fcf5ea",
+      "luminance": 0.6909,
+      "blurDataURL": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADQBACdASoSABgAPuFeqk0opSQiKA1REBwJZQCdMwnBqRBIfau/zfeZcuHOb0wBQAD+7+7WOG1NnVOAw/22PgP3s8H9aDLX6V5iByhkPPlUv2L9ZzCXySa4+yzc4uzmqKLYtCupnW0br4aOck4TPuWCbXJIrAGIuQQcYP/ivJg/Lg9Voj4AAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/archidraft-launch-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/archidraft-launch-poster/800.webp"
+          },
+          {
+            "width": 970,
+            "url": "/media/posters/archidraft-launch-poster/970.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/archidraft-launch-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/archidraft-launch-poster/800.avif"
+          },
+          {
+            "width": 970,
+            "url": "/media/posters/archidraft-launch-poster/970.avif"
+          }
+        ]
+      },
+      "social": "/media/posters/archidraft-launch-poster/social.webp",
+      "aspect": 0.7578125,
+      "orientation": "portrait",
+      "recipe": "f8e8c374bdca69df9da9c16351b8c4918dcc7eac"
+    },
+    {
+      "id": "43be1755cfc423bb6183d618f40432500839bbfe",
+      "slug": "archidraft-poster-1",
+      "title": "Archidraft poster 1",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/archidraft poster 1.jpeg",
+      "sha1": "43be1755cfc423bb6183d618f40432500839bbfe",
+      "bytes": 52182,
+      "modifiedAt": "2026-11-20T04:52:43.657Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Gold and graphite lettering announces the Archi Draft app on ivory.",
+      "hidden": false,
+      "width": 853,
+      "height": 1280,
+      "dominantColor": "#fbfbf8",
+      "luminance": 0.8328,
+      "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASoQABgAPuFcpkyopSOiMAgBEBwJZwDE2CHgTOH7rdIAAP703IIwZRVNYFEBukhqblao0wMspnj3MwTUeijutMxNFN83jHKa++bpmLI5gdtYlwMelx6JCAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/archidraft-poster-1/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/archidraft-poster-1/800.webp"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/archidraft-poster-1/853.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/archidraft-poster-1/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/archidraft-poster-1/800.avif"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/archidraft-poster-1/853.avif"
+          }
+        ]
+      },
+      "aspect": 0.66640625,
+      "orientation": "portrait",
+      "recipe": "9a146f167357458f63da8ec2bf03c02aa081571b"
+    },
+    {
+      "id": "118567324e18c72c08cbc69216d8284386973d5c",
+      "slug": "as-overses-education",
+      "title": "AS Overseas Education · Study abroad",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/AS OVERSES Education.jpeg",
+      "sha1": "118567324e18c72c08cbc69216d8284386973d5c",
+      "bytes": 213150,
+      "modifiedAt": "2026-11-20T04:40:57.309Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Blue and white overseas medical education poster with a group of students.",
+      "hidden": false,
+      "width": 853,
+      "height": 1280,
+      "dominantColor": "#fafbfd",
+      "luminance": 0.365,
+      "blurDataURL": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAADwAwCdASoQABgAPuFcpkyopSOiMAgBEBwJQBajUABPjZNbAZgGsF5AAP7rd5BBVQPRjid+s/Euv7zd4i96BwyDGx5ZNNSGgKYsWDRNORCAVqCTHPtrBaP6YOwMT31TdD/3crqnPgUrPX3hRDoLab9WkhE19/CnDjS4pvOCXhpT1bcvKG8cztdoqMAAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/as-overses-education/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/as-overses-education/800.webp"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/as-overses-education/853.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/as-overses-education/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/as-overses-education/800.avif"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/as-overses-education/853.avif"
+          }
+        ]
+      },
+      "aspect": 0.66640625,
+      "orientation": "portrait",
+      "recipe": "1bc59f87e8a5ece418cdb53614006ece8e854ae5"
+    },
+    {
+      "id": "e98e66681647dfd5aab5636c7e94ebef31b26659",
+      "slug": "as-supplies-banner",
+      "title": "As supplies banner",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/as supplies banner.jpeg",
+      "sha1": "e98e66681647dfd5aab5636c7e94ebef31b26659",
+      "bytes": 92758,
+      "modifiedAt": "2026-11-20T04:52:08.432Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Blue panoramic banner with a line of party and catering supplies.",
+      "hidden": false,
+      "width": 1086,
+      "height": 362,
+      "dominantColor": "#a7c7d9",
+      "luminance": 0.46,
+      "blurDataURL": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoYAAgAPuFcqEyopSQiMAgBEBwJaACdMoR4GBiOHQcOYGzQAP7Jry5XGewq+Yli0Ty6+Yih6qTrKYExZup1yeF+iYyAv8XwcJjHkTqwQ6AovZW4wBwSRi3eXGND/OAqMwqaSWvMC4N0AA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/as-supplies-banner/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/as-supplies-banner/800.webp"
+          },
+          {
+            "width": 1086,
+            "url": "/media/posters/as-supplies-banner/1086.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/as-supplies-banner/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/as-supplies-banner/800.avif"
+          },
+          {
+            "width": 1086,
+            "url": "/media/posters/as-supplies-banner/1086.avif"
+          }
+        ]
+      },
+      "aspect": 3,
+      "orientation": "landscape",
+      "recipe": "3a06a58524a46a6d37512dddbff55d53161957b5"
+    },
+    {
+      "id": "292001f7ad07ac1eabacedf4274e4396caf0e21e",
+      "slug": "as-supplies-poster",
+      "title": "As supplies poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/As supplies poster.jpeg",
+      "sha1": "292001f7ad07ac1eabacedf4274e4396caf0e21e",
+      "bytes": 157962,
+      "modifiedAt": "2026-11-20T04:50:31.996Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Water bottles, cups and supplies arranged beneath the blue AS Supplies mark.",
+      "hidden": false,
+      "width": 853,
+      "height": 1280,
+      "dominantColor": "#fbfdfd",
+      "luminance": 0.5183,
+      "blurDataURL": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAAAQBQCdASoQABgAPuFcp0yopSOiMAgBEBwJbACdMoMYBsADJHJcMSSsWtdaryosJOcAAP7X30rXNjM0fhgrrRsyQLWwhLOB9p/spekntuITrTwtThqcpYo+DiQtbrfinO9pOcMZ18bY1NbfCwzoAoMSltGF898WggucUrn+vKLLNSOODvhRZAxK/w5JZyCuoJm4XXQU7pXAFRjA68rpIYAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/as-supplies-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/as-supplies-poster/800.webp"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/as-supplies-poster/853.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/as-supplies-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/as-supplies-poster/800.avif"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/as-supplies-poster/853.avif"
+          }
+        ]
+      },
+      "aspect": 0.66640625,
+      "orientation": "portrait",
+      "recipe": "67a6caef80774516ae560b813fb485eebcddbd38"
+    },
+    {
+      "id": "5d7f3aa9eb7bf9f8d937ed25475544f1203fd5ad",
+      "slug": "barakah-hampers-poster",
+      "title": "Barakah hampers poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/barakah hampers poster.jpeg",
+      "sha1": "5d7f3aa9eb7bf9f8d937ed25475544f1203fd5ad",
+      "bytes": 145688,
+      "modifiedAt": "2026-11-20T04:43:09.784Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Blush gift boxes, ribbons and flowers arranged beneath the Barakah emblem.",
+      "hidden": false,
+      "width": 848,
+      "height": 1264,
+      "dominantColor": "#e5d8c8",
+      "luminance": 0.5598,
+      "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABwBACdASoQABgAPuFgqE0opaQiMAgBEBwJYgCdMoAC/L9vgFMjlBjG56AlcAD+39F8rj1oFq+hqStx35wLcpuEVMHtH/d/9DWjtrjoUzjOYERJ0UhKr3EaUUKguNnPBYDWCM34vtjZ/wAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/barakah-hampers-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/barakah-hampers-poster/800.webp"
+          },
+          {
+            "width": 848,
+            "url": "/media/posters/barakah-hampers-poster/848.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/barakah-hampers-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/barakah-hampers-poster/800.avif"
+          },
+          {
+            "width": 848,
+            "url": "/media/posters/barakah-hampers-poster/848.avif"
+          }
+        ]
+      },
+      "aspect": 0.6708860759493671,
+      "orientation": "portrait",
+      "recipe": "378ce883266871b444d442544b5d8008254f0658"
+    },
+    {
+      "id": "925d330c4d6be06f8b3db61c41383f0f09274c88",
+      "slug": "big-bites-poster",
+      "title": "Big bites poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/big bites poster.jpeg",
+      "sha1": "925d330c4d6be06f8b3db61c41383f0f09274c88",
+      "bytes": 132853,
+      "modifiedAt": "2026-11-20T05:19:39.887Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A stacked burger fills a dark, warmly lit Big Bites poster.",
+      "order": 4,
+      "featured": true,
+      "brief": "Warm light picks out each layer of the burger against the dark background.",
+      "hidden": false,
+      "width": 928,
+      "height": 1152,
+      "dominantColor": "#090805",
+      "luminance": 0.1033,
+      "blurDataURL": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAQBQCdASoTABgAPuFkqk+opSOiKAqpEBwJQBdmcg3/wDzsXtxAj8BZMxtVMobfn3RIAP7zJpiyvfg10dSl35rjhcdq73AfFZBudwKFkyEB3slMqt80EKBAVVSa9rvbSCFWfkvoee09cPQK05PoR5LUVrQb6w0LXyGTvsEw/LDtO8Suhrnwm04qiQwJSItrzItV7zyZmgrT2MVtekGSY5AbTfpsAAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/big-bites-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/big-bites-poster/800.webp"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/big-bites-poster/928.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/big-bites-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/big-bites-poster/800.avif"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/big-bites-poster/928.avif"
+          }
+        ]
+      },
+      "social": "/media/posters/big-bites-poster/social.webp",
+      "aspect": 0.8055555555555556,
+      "orientation": "portrait",
+      "recipe": "e44489f210a8d55e270159b397df4766a72e9e3e"
+    },
+    {
+      "id": "599ae601420b4c6ce4bfb69120c85b0e3fe0c46c",
+      "slug": "chennai-keys-banner",
+      "title": "Chennai keys banner",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/chennai keys banner.jpeg",
+      "sha1": "599ae601420b4c6ce4bfb69120c85b0e3fe0c46c",
+      "bytes": 142537,
+      "modifiedAt": "2026-11-20T04:42:50.213Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A red car and key fob on a charcoal banner above a row of vehicle emblems.",
+      "hidden": false,
+      "width": 1536,
+      "height": 984,
+      "dominantColor": "#444444",
+      "luminance": 0.154,
+      "blurDataURL": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASoYAA8APuFcpkyopSOiMAgBEBwJZQAAW+zmj00XzXFki4AA/ss86eJzwznuMBgmw7i7jvZoO0IWB5QqZYDRc9fir1f1udu8wzPXTos3UgDkoAzkdQICop7dwIgrZ5Fb0rZBEixC+QAAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/chennai-keys-banner/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/chennai-keys-banner/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/posters/chennai-keys-banner/1200.webp"
+          },
+          {
+            "width": 1536,
+            "url": "/media/posters/chennai-keys-banner/1536.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/chennai-keys-banner/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/chennai-keys-banner/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/posters/chennai-keys-banner/1200.avif"
+          },
+          {
+            "width": 1536,
+            "url": "/media/posters/chennai-keys-banner/1536.avif"
+          }
+        ]
+      },
+      "aspect": 1.5609756097560976,
+      "orientation": "landscape",
+      "recipe": "06b060cdfc95f7013f008f1b5712f5aa1e668cc8"
+    },
+    {
+      "id": "a9f7ed4ce689ffa9ca767fb36c7ca94ab0b93c65",
+      "slug": "dr-wagon-menu-card-back",
+      "title": "Dr wagon menu card back",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/Dr wagon menu card back.jpeg",
+      "sha1": "a9f7ed4ce689ffa9ca767fb36c7ca94ab0b93c65",
+      "bytes": 230470,
+      "modifiedAt": "2026-11-20T05:20:26.980Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Purple menu with food photographs and rows of starters, rolls and drinks.",
+      "hidden": false,
+      "width": 1122,
+      "height": 1600,
+      "dominantColor": "#230c36",
+      "luminance": 0.1009,
+      "blurDataURL": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABQBQCdASoRABgAPuFcqU8opKOiMBgIARAcCWQAnTMbMkwnKqWrTY/Z+1R7aAYV0X42MAAA/uj65OvcQXzFnnRSYLXDBrkhSxuDX5Wf4hmGOY8mNSCex71Lszt8lzcbo1YFhbfbsNRPyK1PXiTbvOpSsdTC0FBI2KUBi2t89WdNa7506fAelZMhz89chfmwIFpeN6ZCk8CPiAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/dr-wagon-menu-card-back/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/dr-wagon-menu-card-back/800.webp"
+          },
+          {
+            "width": 1122,
+            "url": "/media/posters/dr-wagon-menu-card-back/1122.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/dr-wagon-menu-card-back/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/dr-wagon-menu-card-back/800.avif"
+          },
+          {
+            "width": 1122,
+            "url": "/media/posters/dr-wagon-menu-card-back/1122.avif"
+          }
+        ]
+      },
+      "aspect": 0.70125,
+      "orientation": "portrait",
+      "recipe": "9cf9a1ec3f6ab87393f9156d3a0200b2562ab488"
+    },
+    {
+      "id": "f66ed3bf6c819fce7d9c94372de2fe49fd43b513",
+      "slug": "dr-wagon-menu-card-front",
+      "title": "DR wagon menu card front",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/DR wagon menu card front.jpeg",
+      "sha1": "f66ed3bf6c819fce7d9c94372de2fe49fd43b513",
+      "bytes": 252290,
+      "modifiedAt": "2026-11-20T05:20:09.830Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A purple dessert menu arranged in illustrated rows of scoops and sweet treats.",
+      "hidden": false,
+      "width": 1122,
+      "height": 1600,
+      "dominantColor": "#1b0934",
+      "luminance": 0.1288,
+      "blurDataURL": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAACQBQCdASoRABgAPuFcqU6opKOiMBgIARAcCUATpfgQHcX79jsq+Jnygcrk8m6KX/Al7NtIAAD+7Qx8Ado1EbDbdoA6eh1Fzb1hiq4stz22nC9QOWITe4eqB5dDF8C+SD9CeqwsRXh82J8YHpgU/7XFOemMuB00BrQuL8K+nrtj9fB1cQlRtKY3/ziTbwOwkHwAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/dr-wagon-menu-card-front/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/dr-wagon-menu-card-front/800.webp"
+          },
+          {
+            "width": 1122,
+            "url": "/media/posters/dr-wagon-menu-card-front/1122.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/dr-wagon-menu-card-front/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/dr-wagon-menu-card-front/800.avif"
+          },
+          {
+            "width": 1122,
+            "url": "/media/posters/dr-wagon-menu-card-front/1122.avif"
+          }
+        ]
+      },
+      "aspect": 0.70125,
+      "orientation": "portrait",
+      "recipe": "75251da26c2002f65715dabd3345cd5115341377"
+    },
+    {
+      "id": "14cec20bbbe12a43a9f5ab890379ccd5b8bf2d7c",
+      "slug": "dr-wagon-poster",
+      "title": "Dr wagon poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/dr wagon poster.jpeg",
+      "sha1": "14cec20bbbe12a43a9f5ab890379ccd5b8bf2d7c",
+      "bytes": 117738,
+      "modifiedAt": "2026-11-20T04:43:52.626Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A loyalty card and three bowls of ice cream on a plum background.",
+      "hidden": false,
+      "width": 928,
+      "height": 1152,
+      "dominantColor": "#280e2b",
+      "luminance": 0.2076,
+      "blurDataURL": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAAAwBQCdASoTABgAPuFip06opaMiKA1REBwJZACdMyGBV508N4YX/iuLvNLFoMSa50AtQAD+8N+v8o19CGekRLjtwnqiIP/BE/nJGdXuKxTadNmlMfD8HsT2KkfMqjnlH8SWcQJp19zkkJ8UQc3WegiYLcHyFbdSnun48Ny/vqlH2k7LyhvdTEkgfR1CCJjlUj9cQ0rZKl3IUHhZZHnHqiRj04AAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/dr-wagon-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/dr-wagon-poster/800.webp"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/dr-wagon-poster/928.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/dr-wagon-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/dr-wagon-poster/800.avif"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/dr-wagon-poster/928.avif"
+          }
+        ]
+      },
+      "aspect": 0.8055555555555556,
+      "orientation": "portrait",
+      "recipe": "1faa3f48d7226177c79ab2f84bab2bc38fae97b1"
+    },
+    {
+      "id": "f344c761b2c4adb5d0369a2c07746dea18bd0b78",
+      "slug": "draughtsman-studio-poster",
+      "title": "Draughtsman studio poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/draughtsman studio poster.jpeg",
+      "sha1": "f344c761b2c4adb5d0369a2c07746dea18bd0b78",
+      "bytes": 207621,
+      "modifiedAt": "2026-11-20T04:44:57.496Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A drafting-services list laid out like an architectural drawing.",
+      "hidden": false,
+      "width": 1073,
+      "height": 1600,
+      "dominantColor": "#fcfcfb",
+      "luminance": 0.8311,
+      "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABQAwCdASoQABgAPuFcp0yopSOiMAgBEBwJaQAAemuOgHdJ8AD+8DL2CkhB6Cm7XZrZdf/rmwU/48rPMyfMrcyT9UEQGU/YY8kkEfzddh9pQgAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/draughtsman-studio-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/draughtsman-studio-poster/800.webp"
+          },
+          {
+            "width": 1073,
+            "url": "/media/posters/draughtsman-studio-poster/1073.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/draughtsman-studio-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/draughtsman-studio-poster/800.avif"
+          },
+          {
+            "width": 1073,
+            "url": "/media/posters/draughtsman-studio-poster/1073.avif"
+          }
+        ]
+      },
+      "aspect": 0.670625,
+      "orientation": "portrait",
+      "recipe": "3f2d208c243fe52cd38d8e937d8dc836adcba068"
+    },
+    {
+      "id": "4860be0addba5d1c0c184a22e18c1dfcb53dcf1a",
+      "slug": "egg-sweet-poster",
+      "title": "Egg sweet poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/Egg sweet poster.jpeg",
+      "sha1": "4860be0addba5d1c0c184a22e18c1dfcb53dcf1a",
+      "bytes": 132663,
+      "modifiedAt": "2026-11-20T04:44:27.401Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A square of golden egg sweet on a white plate against mustard and burgundy.",
+      "hidden": false,
+      "width": 768,
+      "height": 1376,
+      "dominantColor": "#e9a808",
+      "luminance": 0.328,
+      "blurDataURL": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAACQBACdASoNABgAPuFep00opSOiMAgBEBwJbACdMoRwN6BTAAHlwuZoLQYyv2AA96Z5fzEnnLd4fwxImxG1MpaWA27OuJY0b1pwoayRrHVpqWbThvM/5bVYvdk0ofNXE7cfxZWoTSmlUD+XlS5G+KtrpgwQC2zxSkd3DBeY0fi97dsgBrAH9Nzb3G5W7V/abLt/zVupC14xGg++Z2+FAAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/egg-sweet-poster/480.webp"
+          },
+          {
+            "width": 768,
+            "url": "/media/posters/egg-sweet-poster/768.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/egg-sweet-poster/480.avif"
+          },
+          {
+            "width": 768,
+            "url": "/media/posters/egg-sweet-poster/768.avif"
+          }
+        ]
+      },
+      "aspect": 0.5581395348837209,
+      "orientation": "portrait",
+      "recipe": "69ffcd67b8e42ea48b0df9d513218d7b935b24f9"
+    },
+    {
+      "id": "ef968e5bdba9079ab29d2c2885237aac84adc331",
+      "slug": "fs-travels-poster",
+      "title": "FS travels poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/FS travels poster.jpeg",
+      "sha1": "ef968e5bdba9079ab29d2c2885237aac84adc331",
+      "bytes": 175350,
+      "modifiedAt": "2026-11-20T04:53:32.450Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A white car on a wet road beneath a gold travel wordmark.",
+      "hidden": false,
+      "width": 853,
+      "height": 1280,
+      "dominantColor": "#03091a",
+      "luminance": 0.1172,
+      "blurDataURL": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBACdASoQABgAPuFcp0yopSOiMAgBEBwJZACw7CHwZGZIknLqw1LtEDyAAP7yppNTOz4mXklea+cq+wiHDtIz5e3UVY9uyfmOToPlyrDo39vqK/oZ5n0QTqkvyu/Opw48uYej+sNJ3Auju6SYgdfUzJ+3UroqUhGLGrjr3PGsEoW9RkvaGEAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/fs-travels-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/fs-travels-poster/800.webp"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/fs-travels-poster/853.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/fs-travels-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/fs-travels-poster/800.avif"
+          },
+          {
+            "width": 853,
+            "url": "/media/posters/fs-travels-poster/853.avif"
+          }
+        ]
+      },
+      "aspect": 0.66640625,
+      "orientation": "portrait",
+      "recipe": "b1305dead0240ef5179b1b116b48f8b25ced77f3"
+    },
+    {
+      "id": "5cf1696b1d6a689669b2fc18aee67f37ea93893c",
+      "slug": "menu-card",
+      "title": "Menu card",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/menu card.jpeg",
+      "sha1": "5cf1696b1d6a689669b2fc18aee67f37ea93893c",
+      "bytes": 112005,
+      "modifiedAt": "2026-11-20T05:06:09.662Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Vegetarian and non-vegetarian meal combinations in two illustrated columns.",
+      "hidden": false,
+      "width": 1280,
+      "height": 804,
+      "dominantColor": "#f6f8f4",
+      "luminance": 0.3987,
+      "blurDataURL": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAACwBACdASoYAA8APuFcp00opSOiMAgBEBwJagCdH8B4Zym4yROoD9/C/DPo9WfAAPavVV864z4nHJNnK+00xQF+zLokEBwxHcRsUIp0SvZRx4Kbup1H/ZLIIVnZtcMirZV4e2R2r9QXVxO+h7encPqTWOB3VvBeBvLu4lOsfjSWEXOKds/iNxeIMDog6+k0FIFQAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/menu-card/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/menu-card/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/posters/menu-card/1200.webp"
+          },
+          {
+            "width": 1280,
+            "url": "/media/posters/menu-card/1280.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/menu-card/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/menu-card/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/posters/menu-card/1200.avif"
+          },
+          {
+            "width": 1280,
+            "url": "/media/posters/menu-card/1280.avif"
+          }
+        ]
+      },
+      "aspect": 1.592039800995025,
+      "orientation": "landscape",
+      "recipe": "91d2727d2f4d2c0a14573693913b6986ac532825"
+    },
+    {
+      "id": "176d83e05289c9a63fbd4d525642a540e7e6ba7f",
+      "slug": "mn-leather-poster",
+      "title": "Mn leather poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/Mn leather poster.jpeg",
+      "sha1": "176d83e05289c9a63fbd4d525642a540e7e6ba7f",
+      "bytes": 119903,
+      "modifiedAt": "2026-11-20T04:56:23.021Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Wallets and leather belts arranged on a wooden plinth.",
+      "hidden": false,
+      "width": 776,
+      "height": 1080,
+      "dominantColor": "#787568",
+      "luminance": 0.1481,
+      "blurDataURL": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBQCdASoRABgAPuFkqE4opaOiMBgIARAcCUAWo2yAK2sJykPMu5mTIqdyuEqyWKrQAP4+zWGhNSReMGdazpgPSd5cdfTTx+fMhNTr0FEQXFrxJgr9L+HXKxfEnlVLoV8PaLgcB5gAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/mn-leather-poster/480.webp"
+          },
+          {
+            "width": 776,
+            "url": "/media/posters/mn-leather-poster/776.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/mn-leather-poster/480.avif"
+          },
+          {
+            "width": 776,
+            "url": "/media/posters/mn-leather-poster/776.avif"
+          }
+        ]
+      },
+      "aspect": 0.7185185185185186,
+      "orientation": "portrait",
+      "recipe": "cf6154c71ab72a2dd5d7a412044908cd6173313d"
+    },
+    {
+      "id": "7d872b99c832dd74e1b43cc63d9dd8c01f92def4",
+      "slug": "nirray-poster",
+      "title": "Nirray poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/nirray poster.jpeg",
+      "sha1": "7d872b99c832dd74e1b43cc63d9dd8c01f92def4",
+      "bytes": 161098,
+      "modifiedAt": "2026-11-20T05:17:11.455Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A modern house at dusk beside a cream architectural services column.",
+      "hidden": false,
+      "width": 1024,
+      "height": 1280,
+      "dominantColor": "#fefcf6",
+      "luminance": 0.3145,
+      "blurDataURL": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABQBQCdASoTABgAPuFkqk+opaOiKAqpEBwJQBUfbUoEhnalK9ZooDXqEqjc/Bbe/lx6niAA/tdvLUTmntiNRfsa10CkPVmCCWmr85LIaAfbdpZk5gvuvoJCGsiWusGT+DHEQGTzVuvi2q3iEbJzqYIsvVvVTfi6u4x2UiUKUxV0ovW/WfDDO0PSQtrbSyK+AAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/nirray-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/nirray-poster/800.webp"
+          },
+          {
+            "width": 1024,
+            "url": "/media/posters/nirray-poster/1024.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/nirray-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/nirray-poster/800.avif"
+          },
+          {
+            "width": 1024,
+            "url": "/media/posters/nirray-poster/1024.avif"
+          }
+        ]
+      },
+      "aspect": 0.8,
+      "orientation": "portrait",
+      "recipe": "407603765447e621cf2bf5c780ef36fd5b09c9f7"
+    },
+    {
+      "id": "b64df0b73869be6fd114ac097d841e277a6b0c54",
+      "slug": "perfume-poster",
+      "title": "Perfume poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/perfume poster.jpeg",
+      "sha1": "b64df0b73869be6fd114ac097d841e277a6b0c54",
+      "bytes": 122509,
+      "modifiedAt": "2026-11-20T05:19:26.233Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A teal perfume bottle surrounded by looping cyan ribbons.",
+      "order": 1,
+      "featured": true,
+      "brief": "The cyan ribbons loop around the bottle, leading the eye back to the teal glass.",
+      "hidden": false,
+      "width": 1126,
+      "height": 1126,
+      "dominantColor": "#1c5768",
+      "luminance": 0.1379,
+      "blurDataURL": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAABwBQCdASoYABgAPuFqrVEopaQiqAgBEBwJaACdMuOCwBYBCsFRb/cN1MRaFcV6YQybMsGwAMlygdpUBD9e/s7t/J+j9TCKhxia9+ywhjCGSH9m2QgSGcXmXY4/gu2lkgq4MET7qswc7HIp51sgozhhv8Xes9BIvsQ8eShXpUPJDmW0r7Kek0RA43Qkgb0qKvpnyqE3Twb+eolOnbS3pCeE0J7ue6fQN3FSAAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/perfume-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/perfume-poster/800.webp"
+          },
+          {
+            "width": 1126,
+            "url": "/media/posters/perfume-poster/1126.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/perfume-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/perfume-poster/800.avif"
+          },
+          {
+            "width": 1126,
+            "url": "/media/posters/perfume-poster/1126.avif"
+          }
+        ]
+      },
+      "social": "/media/posters/perfume-poster/social.webp",
+      "aspect": 1,
+      "orientation": "square",
+      "recipe": "9f09fb0e6d708b032d47068676e98b3e932e9aa3"
+    },
+    {
+      "id": "0a1d68ae770f23af22fed86febd5d4bbd20583eb",
+      "slug": "shewarma-corner-menu-card-front",
+      "title": "Shawarma Corner · Grill menu",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/shewarma corner menu card front.jpeg",
+      "sha1": "0a1d68ae770f23af22fed86febd5d4bbd20583eb",
+      "bytes": 215038,
+      "modifiedAt": "2026-11-20T04:55:33.833Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Flame-edged menu panels with shawarma, grills and biryani.",
+      "hidden": false,
+      "width": 955,
+      "height": 1280,
+      "dominantColor": "#030201",
+      "luminance": 0.098,
+      "blurDataURL": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADQBQCdASoSABgAPuForVEopaQiqAgBEBwJaACdMoSA/3+B3TWQqOAr7hNPJVG/oDC4tnQUewZAAP7qTbznQQWA8VvLGEmRHKq2q6d6CkipGFQnUvvTnm0poV7W6TJ+VLQ4cdkUWxCgPR3Nrowtsbk6ddzbN95DpG42LTWM6gjtAGsbKwnVRU7hvXeWt1ddNlt2kT3tCRUQgnUc0sL7Ijc2Ad+qWVN26fVj2ImMfF7Sheb0nseAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/shewarma-corner-menu-card-front/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/shewarma-corner-menu-card-front/800.webp"
+          },
+          {
+            "width": 955,
+            "url": "/media/posters/shewarma-corner-menu-card-front/955.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/shewarma-corner-menu-card-front/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/shewarma-corner-menu-card-front/800.avif"
+          },
+          {
+            "width": 955,
+            "url": "/media/posters/shewarma-corner-menu-card-front/955.avif"
+          }
+        ]
+      },
+      "aspect": 0.74609375,
+      "orientation": "portrait",
+      "recipe": "6a8f70c778f6530a610bb9cce5ca7931a8bb38a6"
+    },
+    {
+      "id": "d4d57a0a963414fddd86765a2e002bcde553b275",
+      "slug": "shewarma-corner-poster",
+      "title": "Shawarma Corner · Ramadan edition",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/shewarma corner poster.jpeg",
+      "sha1": "d4d57a0a963414fddd86765a2e002bcde553b275",
+      "bytes": 133119,
+      "modifiedAt": "2026-11-20T04:44:10.130Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A steaming bowl of chicken haleem with gold type on black.",
+      "hidden": false,
+      "width": 928,
+      "height": 1152,
+      "dominantColor": "#171715",
+      "luminance": 0.1095,
+      "blurDataURL": "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAADQBQCdASoTABgAPuFkrU8opaSiKAqpEBwJQBWEJDE/22lAiah6oEB/eqilQgGnD76tqVHtWwgAAM4p1JyFSrN5P2XgO+4NXtkixGQ+xoe708g6IDBseiWzoUvQj1NkhHQSt8LXnF6vb1CED89pmcrTTkIdQYRrTOhxZ22g1KYxjAwyUuggQlNDQCmlj5NiNTkJM7x7ILRFqADUKtW7yZAlqbyXQkCAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/shewarma-corner-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/shewarma-corner-poster/800.webp"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/shewarma-corner-poster/928.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/shewarma-corner-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/shewarma-corner-poster/800.avif"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/shewarma-corner-poster/928.avif"
+          }
+        ]
+      },
+      "aspect": 0.8055555555555556,
+      "orientation": "portrait",
+      "recipe": "be626f6ee709ec77cd0b17112d9384ed1e2ba35a"
+    },
+    {
+      "id": "437214f3541ee7c4dfefb8a2a0833f7123263d2c",
+      "slug": "sm-posters",
+      "title": "Sm posters",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/Sm posters.jpeg",
+      "sha1": "437214f3541ee7c4dfefb8a2a0833f7123263d2c",
+      "bytes": 224384,
+      "modifiedAt": "2026-11-20T05:06:45.288Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Mehndi-covered hands framed by ornate gold flourishes on burgundy.",
+      "hidden": false,
+      "width": 714,
+      "height": 1280,
+      "dominantColor": "#592625",
+      "luminance": 0.1206,
+      "blurDataURL": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAACQBACdASoNABgAPuFep00opSOiMAgBEBwJYgCdMoRwACrXho9lsRO2Y5L/VoAA/qXuqFREDvVM7tbxsE0wvTu1IySG0nkNJenD3GDC6pOfcCljRrqmL9+Us0qqmIYsCcDfXZ5t+CAPVuK8EMPiuZETgAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/sm-posters/480.webp"
+          },
+          {
+            "width": 714,
+            "url": "/media/posters/sm-posters/714.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/sm-posters/480.avif"
+          },
+          {
+            "width": 714,
+            "url": "/media/posters/sm-posters/714.avif"
+          }
+        ]
+      },
+      "aspect": 0.5578125,
+      "orientation": "portrait",
+      "recipe": "e51de6c8c3bfaa1dc5a4b016fa836e2d0e787fc3"
+    },
+    {
+      "id": "fb547ba9c5be5314dc5e5a04d15d3e2f953ac598",
+      "slug": "vxt-poster",
+      "title": "VXT poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/VXT poster.jpeg",
+      "sha1": "fb547ba9c5be5314dc5e5a04d15d3e2f953ac598",
+      "bytes": 153297,
+      "modifiedAt": "2026-11-20T04:42:06.043Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A gold VXT crest beneath stadium lights on a dark green league poster.",
+      "hidden": false,
+      "width": 928,
+      "height": 1152,
+      "dominantColor": "#010a0a",
+      "luminance": 0.0915,
+      "blurDataURL": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADwBACdASoTABgAPuFmqVAopSOiqAqpEBwJQBjegeHf/HhCn+wWH2H19nICq+myMAAA/tKuNrWnckX09O/PsSYd2fLbFDNcFFYs9CJaym82ACZziFCHPcqTRDp4l7MiOUf+V00CdbamrRRHdskrRnOZpA1DOVaB2AX7U3ifumhzzjuxX3eFR1dqSUUxEv0AAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/vxt-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/vxt-poster/800.webp"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/vxt-poster/928.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/vxt-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/vxt-poster/800.avif"
+          },
+          {
+            "width": 928,
+            "url": "/media/posters/vxt-poster/928.avif"
+          }
+        ]
+      },
+      "aspect": 0.8055555555555556,
+      "orientation": "portrait",
+      "recipe": "79869d4ae4ae327ffa7e111bd5f895b9931ca00a"
+    },
+    {
+      "id": "805d016f56f1cb6dd7bb07f3ba8faeb0f00c89d3",
+      "slug": "vxt-poster1",
+      "title": "Visharam Xpress Premier League · Auction day",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/vxt poster1.jpeg",
+      "sha1": "805d016f56f1cb6dd7bb07f3ba8faeb0f00c89d3",
+      "bytes": 270835,
+      "modifiedAt": "2026-11-20T04:42:27.008Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Emerald auction-day artwork featuring a gold gavel on a floodlit pitch.",
+      "order": 3,
+      "featured": true,
+      "brief": "The gold gavel carries the auction theme onto the floodlit cricket pitch.",
+      "hidden": false,
+      "width": 1288,
+      "height": 1599,
+      "dominantColor": "#051916",
+      "luminance": 0.1094,
+      "blurDataURL": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAAAwBQCdASoTABgAPuForVEopaQiqAgBEBwJQBYj3kA1NivnxOifTpeyZi1zUmcQSePT2AD+6Tk7FAOrZO+/DhPzUAm3mNlWKzaWJIA+Djia/MgdfPXquvT45S4WmYgDQW7irZv6pyFeQeUzhupyYi3go4JwwQMu3phdkhIp4CY0E0UxHELH5490XiZhW0drvYRSgwwf99c+AAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/vxt-poster1/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/vxt-poster1/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/posters/vxt-poster1/1200.webp"
+          },
+          {
+            "width": 1288,
+            "url": "/media/posters/vxt-poster1/1288.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/vxt-poster1/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/vxt-poster1/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/posters/vxt-poster1/1200.avif"
+          },
+          {
+            "width": 1288,
+            "url": "/media/posters/vxt-poster1/1288.avif"
+          }
+        ]
+      },
+      "social": "/media/posters/vxt-poster1/social.webp",
+      "aspect": 0.8055034396497811,
+      "orientation": "portrait",
+      "recipe": "6dbd690dcc8b9629a6a6f1534bfa91d913f9f5ee"
+    },
+    {
+      "id": "1770792e297d89883f2116d4f58c6eb23211fed3",
+      "slug": "watches-poster",
+      "title": "Watches poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/watches poster.jpeg",
+      "sha1": "1770792e297d89883f2116d4f58c6eb23211fed3",
+      "bytes": 134787,
+      "modifiedAt": "2026-11-20T05:06:32.268Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A gold and silver watch collection displayed on a black podium.",
+      "hidden": false,
+      "width": 848,
+      "height": 1264,
+      "dominantColor": "#151519",
+      "luminance": 0.0835,
+      "blurDataURL": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABwBACdASoQABgAPuFcp00opSOiMAgBEBwJYwC7ACB/4uEMJYFjMbMZAEnkkAD+70t6ONPktiC32KQ13nPBBBR2QESB1HwxUCZJ25UpyGRUloSl8jjZU8kfcfOn+6501RpNHVZjRaahtKPeKAlLSAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/watches-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/watches-poster/800.webp"
+          },
+          {
+            "width": 848,
+            "url": "/media/posters/watches-poster/848.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/watches-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/watches-poster/800.avif"
+          },
+          {
+            "width": 848,
+            "url": "/media/posters/watches-poster/848.avif"
+          }
+        ]
+      },
+      "aspect": 0.6708860759493671,
+      "orientation": "portrait",
+      "recipe": "6fa0a536256587c1415d877518e65fd69d0c1747"
+    },
+    {
+      "id": "010a681c3f19767b43149a9c96cbf4d7ff297943",
+      "slug": "zan-cafe-poster",
+      "title": "Zan cafe poster",
+      "category": "posters",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "posters/Zan cafe poster.jpeg",
+      "sha1": "010a681c3f19767b43149a9c96cbf4d7ff297943",
+      "bytes": 262341,
+      "modifiedAt": "2026-11-20T05:17:25.491Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Zan Café franchise poster in hot pink and green with pizza and burgers.",
+      "hidden": false,
+      "width": 1054,
+      "height": 1492,
+      "dominantColor": "#f9ebd3",
+      "luminance": 0.3471,
+      "blurDataURL": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoRABgAPuFkrE+opaQiKAqpEBwJbBtgAYAAKh6WZx6+xN2DfZSWDGcXDI3yAP60AQzTAosmCdeTWPXGpuuapPKcic07v/V5QzcdeSET1dTmLn/F0iRHjAdXP+oRbXE615N4pX9NvVM9sAmySHwpgQ+CB8xJAwCGohwflXoz28dw9FjZ5RI2Z0l9ZNjcGseaPh8j7/a/GkZm1gM/4iBMt25ZMP8x5Y8M3uyj11MFNZlhYCFYu2LzkuLe+BhwANQAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/posters/zan-cafe-poster/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/zan-cafe-poster/800.webp"
+          },
+          {
+            "width": 1054,
+            "url": "/media/posters/zan-cafe-poster/1054.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/posters/zan-cafe-poster/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/posters/zan-cafe-poster/800.avif"
+          },
+          {
+            "width": 1054,
+            "url": "/media/posters/zan-cafe-poster/1054.avif"
+          }
+        ]
+      },
+      "aspect": 0.7064343163538874,
+      "orientation": "portrait",
+      "recipe": "c4b33b86fc987a0edb8fae87c7f9bda3214b8067"
+    },
+    {
+      "id": "ce3377582bd552c5f42b03f779797caeb1064659",
+      "slug": "instgram-thumbnails-1",
+      "title": "Al Marwah · Family restaurant",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 1.jpeg",
+      "sha1": "ce3377582bd552c5f42b03f779797caeb1064659",
+      "bytes": 281525,
+      "modifiedAt": "2026-11-20T05:02:49.437Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A presenter outside Al Marwah restaurant with a table of grilled food.",
+      "hidden": false,
+      "width": 900,
+      "height": 1600,
+      "dominantColor": "#cbd4fc",
+      "luminance": 0.2802,
+      "blurDataURL": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAACwBACdASoNABgAPuFcp00opSOiMAgBEBwJbACdMoRwHaAAPjLRyPZAlxXC29iAAPuhzNAq2pRu8Jq2cR8VHJD3GjYacfdtJofu+IhAWM8Z95Q9q4X8DmTXVGCOAG55CeEpIfsBKPJ67xNHYdKL+tNnnZRcwSLdNS3bTOdr9LTCApl39l32ZR+tY/ZkLZ0us6fZOwlydr4gAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-1/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-1/800.webp"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-1/900.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-1/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-1/800.avif"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-1/900.avif"
+          }
+        ]
+      },
+      "aspect": 0.5625,
+      "orientation": "portrait",
+      "recipe": "ad3d7aad10366e7f01f07e656c8a794cabab607f"
+    },
+    {
+      "id": "129faaa60e6c1d242ae98e9c730250633efcfd50",
+      "slug": "instgram-thumbnails-2",
+      "title": "Ranipet · Diwali lights",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 2.jpeg",
+      "sha1": "129faaa60e6c1d242ae98e9c730250633efcfd50",
+      "bytes": 214028,
+      "modifiedAt": "2026-11-20T05:03:24.299Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A festive presenter portrait against fireworks over Ranipet.",
+      "order": 5,
+      "featured": true,
+      "brief": "Fireworks establish the Diwali setting while the presenter’s portrait gives the cover a focal point at feed size.",
+      "hidden": false,
+      "width": 900,
+      "height": 1600,
+      "dominantColor": "#280d36",
+      "luminance": 0.2286,
+      "blurDataURL": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBACdASoNABgAPuFcp0yopSOiMAgBEBwJZACdMoADS2v1ZfoafK/5Z4fgAP7koL151duqTgphxhKJdRUdBFd7tKlPMQKCaF4Z0JxRYIfeLO3/ay1anht/9u/CgJrjDMB9983gVQxr203VapRQltNKoZiExCm6YaP7kAhO6A+7fJOY3ugHxfwA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-2/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-2/800.webp"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-2/900.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-2/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-2/800.avif"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-2/900.avif"
+          }
+        ]
+      },
+      "social": "/media/thumbnails/instgram-thumbnails-2/social.webp",
+      "aspect": 0.5625,
+      "orientation": "portrait",
+      "recipe": "24e857d225d491e9e6cdfeebb7616531c238929e"
+    },
+    {
+      "id": "c262730f02065503458f5f9e9b503a908098917b",
+      "slug": "instgram-thumbnails-3",
+      "title": "Celebrity Master Chef · Tamil",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 3.jpeg",
+      "sha1": "c262730f02065503458f5f9e9b503a908098917b",
+      "bytes": 234863,
+      "modifiedAt": "2026-11-20T05:03:42.415Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A presenter in a chef’s jacket beneath gold Celebrity Master Chef lettering.",
+      "hidden": false,
+      "width": 900,
+      "height": 1600,
+      "dominantColor": "#342b36",
+      "luminance": 0.219,
+      "blurDataURL": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAQBACdASoNABgAPuFcpkyopSOiMAgBEBwJbACdMoADQr+2JYU05p8aAAD+0LfrPelRAr6/NFS5xKEIOOuCM3P7/I3JsUXCSTaTdJUSoZHMpOCeAAXRoA9OlOwZjAq3nVkuFtv+GwTH8N15t9jvno2d3SxW54lSEVgfnaWWF8jPuXsITkB7kFHFg96LznQTtvfRJ4DIAHZJqCSgAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-3/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-3/800.webp"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-3/900.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-3/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-3/800.avif"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-3/900.avif"
+          }
+        ]
+      },
+      "aspect": 0.5625,
+      "orientation": "portrait",
+      "recipe": "00846883a5a057453e9eb50cde8f63384188acd9"
+    },
+    {
+      "id": "338239fb1284de0f35b77788ef9e2b8bc78c920a",
+      "slug": "instgram-thumbnails-4",
+      "title": "Surat Khazana · Mega sale",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 4.jpeg",
+      "sha1": "338239fb1284de0f35b77788ef9e2b8bc78c920a",
+      "bytes": 305616,
+      "modifiedAt": "2026-11-20T05:04:05.052Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A presenter amid neon sale lettering and colourful fabrics.",
+      "hidden": false,
+      "width": 900,
+      "height": 1600,
+      "dominantColor": "#394a75",
+      "luminance": 0.2886,
+      "blurDataURL": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAACwBACdASoNABgAPuFcp00opSOiMAgBEBwJbACdMoMYPYABQKEbZrTUUXHhEWAAAPakoXoYZ3ivxRt7k/fXiLx3QJyatjy1kr4gDd0XEAKv9yrBXdIsgLyAV5YW67a/MjZ3RykpFNAJn+CdCo1YJMrtTRfeq/sjj0pBF5k3ED1MM8DQriBYN5EdpITc1qAsdDyOfDHLKVkQ4E5YAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-4/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-4/800.webp"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-4/900.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-4/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-4/800.avif"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-4/900.avif"
+          }
+        ]
+      },
+      "aspect": 0.5625,
+      "orientation": "portrait",
+      "recipe": "586320ba32bf94d2d22a42637797056cd8286146"
+    },
+    {
+      "id": "2f86b0863da151e360046f46428fa02c4050bd8d",
+      "slug": "instgram-thumbnails-5",
+      "title": "Latheef Catering · Biryani",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 5.jpeg",
+      "sha1": "2f86b0863da151e360046f46428fa02c4050bd8d",
+      "bytes": 261975,
+      "modifiedAt": "2026-11-20T05:04:22.060Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A cook stirring a biryani pot beneath the Latheef Catering emblem.",
+      "hidden": false,
+      "width": 900,
+      "height": 1600,
+      "dominantColor": "#faf8fa",
+      "luminance": 0.2518,
+      "blurDataURL": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAACwBACdASoNABgAPuFcp0yopSOiMAgBEBwJbACdMoRwACx8J7C1xvllKhdiu/gAAP7N84oK06zsCupzo2nV1Az8jER/OFgRT1XrF37y9Rh1N6L8QqFAImrg73xXF4dBTfPfbwlhJZl6wZGe1Une0AY/q4wqIIzAD8MoIhvabZS/aiTwfYH/gXus9usr9P3w6bEqbCC/XvvggAAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-5/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-5/800.webp"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-5/900.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-5/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-5/800.avif"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-5/900.avif"
+          }
+        ]
+      },
+      "aspect": 0.5625,
+      "orientation": "portrait",
+      "recipe": "c5c2f97a8c81163fc4d571a7a112a6a485b8ac8e"
+    },
+    {
+      "id": "1478d2a2f9abb582adad998c2bb5c97efcf670c1",
+      "slug": "instgram-thumbnails-6",
+      "title": "Al Mahmood · Haj service",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 6.jpeg",
+      "sha1": "1478d2a2f9abb582adad998c2bb5c97efcf670c1",
+      "bytes": 155994,
+      "modifiedAt": "2026-11-20T05:04:39.662Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A man in white beside mosque illustrations on a green and violet Haj service cover.",
+      "hidden": false,
+      "width": 900,
+      "height": 1600,
+      "dominantColor": "#f4f4f6",
+      "luminance": 0.4482,
+      "blurDataURL": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABQBACdASoNABgAPuFcp0yopSOiMAgBEBwJbACdMoMYPYAAf1L+/ev2c7IAAP7p/opSm7NutpZ8cN+IMhPl59rD9JumYtCb/ChtYwFPwybtKcm5p7/OJUR1mP0cYTeVBacf2gZq5bjTZKgLkELeTcKNPdYaAHZIintHW2/c42e1h1wUFehtC1UWhgo7skkBWdZHLnf752Aux7t+/c5Eghr7h1GFjr/M9b+TDr+NJQ1kPoGi5u/4I4AA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-6/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-6/800.webp"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-6/900.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-6/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-6/800.avif"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-6/900.avif"
+          }
+        ]
+      },
+      "aspect": 0.5625,
+      "orientation": "portrait",
+      "recipe": "859775209c571b4476aa5bcc8b874df871311d72"
+    },
+    {
+      "id": "4cc11d6058329b2cba614e6a6ceaa0896151e709",
+      "slug": "instgram-thumbnails-7",
+      "title": "Coimbatore · Franchise expo",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 7.jpeg",
+      "sha1": "4cc11d6058329b2cba614e6a6ceaa0896151e709",
+      "bytes": 212398,
+      "modifiedAt": "2026-11-20T05:05:00.114Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A suited presenter beneath orange lettering for a franchise expo.",
+      "hidden": false,
+      "width": 900,
+      "height": 1600,
+      "dominantColor": "#040302",
+      "luminance": 0.1293,
+      "blurDataURL": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADwAwCdASoNABgAPuFcp0yopSOiMAgBEBwJaACdACG8u851mlfLI+RaAP7vaheAsvLwV26q7FVvNG1iCYdlzHy5VUAVml/UiZqpJGUxJc4i6lvkNzF4QQBzWUCN/nb04ltbBcDpEe7JzG3+CmuFAYvmOuZ9mK00msSpiCfwZgVwT/kxXTT2PaUq0M3KIXgAAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-7/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-7/800.webp"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-7/900.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-7/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/instgram-thumbnails-7/800.avif"
+          },
+          {
+            "width": 900,
+            "url": "/media/thumbnails/instgram-thumbnails-7/900.avif"
+          }
+        ]
+      },
+      "aspect": 0.5625,
+      "orientation": "portrait",
+      "recipe": "a715b46aa20ef18b545bf4a2d5d6fe81a0705ae4"
+    },
+    {
+      "id": "c94c63db42b8fac6b0ded1fb2c99ffdb60c8d41b",
+      "slug": "instgram-thumbnails-8",
+      "title": "Sameera Garden · Villa plots",
+      "category": "thumbnails",
+      "subcategory": "instagram",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/instgram thumbnails 8.jpeg",
+      "sha1": "c94c63db42b8fac6b0ded1fb2c99ffdb60c8d41b",
+      "bytes": 119792,
+      "modifiedAt": "2026-11-20T05:05:18.049Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A presenter and an aerial view of villa plots beneath gold lettering.",
+      "hidden": false,
+      "width": 714,
+      "height": 1280,
+      "dominantColor": "#290537",
+      "luminance": 0.182,
+      "blurDataURL": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwBACdASoNABgAPuFeqkyopSQiMAgBEBwJbACdMoR3JoADp00P6i34yCkC5D4AAP7qMH91xXp6SPLeRmbCbpf/C+5usE6EK02juphyaCIkzEV/o59Pk4smCaGsg7bSjFHW06prcky0zTf4c0uREmIujWt0s9XgjyZXRFq7Lfm1mMgAx12gAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-8/480.webp"
+          },
+          {
+            "width": 714,
+            "url": "/media/thumbnails/instgram-thumbnails-8/714.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/instgram-thumbnails-8/480.avif"
+          },
+          {
+            "width": 714,
+            "url": "/media/thumbnails/instgram-thumbnails-8/714.avif"
+          }
+        ]
+      },
+      "aspect": 0.5578125,
+      "orientation": "portrait",
+      "recipe": "8babb5df6a0f1fe9808d4439cb7a2a10fba50bc7"
+    },
+    {
+      "id": "82ab1ad85b14316fd7114270e9f7b41326f6ec6d",
+      "slug": "youtube-thumbnails-1",
+      "title": "Winter wear in Chennai",
+      "category": "thumbnails",
+      "subcategory": "youtube",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/youtube thumbnails 1.jpeg",
+      "sha1": "82ab1ad85b14316fd7114270e9f7b41326f6ec6d",
+      "bytes": 183464,
+      "modifiedAt": "2026-11-20T05:05:35.506Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Winter clothing and boots displayed beside a presenter at a market.",
+      "hidden": false,
+      "width": 1376,
+      "height": 768,
+      "dominantColor": "#050507",
+      "luminance": 0.1476,
+      "blurDataURL": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAACwBACdASoYAA0APuFcp0yopSOiMAgBEBwJZgCdMoMluIAA3ES9KVyTrxxfrgZgAP5JaN+1wt3RxnOzF9Q6xtx/fwqw2E4GA5sodB4RUPtNTaZBoH7zS75U9OB8A4nM7G9WtD3rt7TvXvA+rlxX2ia9d/r2pmtHei8SMwJap/IOKeIxcV0Oaj8lkqxf/xVtAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/youtube-thumbnails-1/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/youtube-thumbnails-1/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/thumbnails/youtube-thumbnails-1/1200.webp"
+          },
+          {
+            "width": 1376,
+            "url": "/media/thumbnails/youtube-thumbnails-1/1376.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/youtube-thumbnails-1/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/youtube-thumbnails-1/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/thumbnails/youtube-thumbnails-1/1200.avif"
+          },
+          {
+            "width": 1376,
+            "url": "/media/thumbnails/youtube-thumbnails-1/1376.avif"
+          }
+        ]
+      },
+      "aspect": 1.7916666666666667,
+      "orientation": "landscape",
+      "recipe": "177fb3b42243b325d596dc744f14158628060f8e"
+    },
+    {
+      "id": "bf4511e5a925e8c90bd5b80f06138fce7c866dec",
+      "slug": "youtube-thumbnails-2",
+      "title": "Start your own bakery",
+      "category": "thumbnails",
+      "subcategory": "youtube",
+      "role": null,
+      "kind": "image",
+      "sourceFile": "Thumbnails yt & insta/youtube thumbnails 2.jpeg",
+      "sha1": "bf4511e5a925e8c90bd5b80f06138fce7c866dec",
+      "bytes": 177716,
+      "modifiedAt": "2026-11-20T05:05:50.559Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "A chef between a wood-fired oven and modern bakery equipment.",
+      "order": 6,
+      "featured": true,
+      "brief": "The chef sits between the wood-fired oven and modern equipment, bringing both sides of the bakery story into one widescreen frame.",
+      "hidden": false,
+      "width": 1376,
+      "height": 768,
+      "dominantColor": "#060401",
+      "luminance": 0.3338,
+      "blurDataURL": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBACdASoYAA0APuFep00opSOiMAgBEBwJbACdMoC4AAwDvbpXF9N6tW5bAAD+iTBe4nf+XCikSfLYGytlHa0NcP5A/g+AbIkMW8b+Bd8t2DgbjLm3U+taNOEOGysjcNfrDltLivrkTvYyDe/OQmiAiNutIAAVLU1fcQXQR70GiOwekjeiVd7NkvN6ixQGvvYHLhRrDAAAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/youtube-thumbnails-2/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/youtube-thumbnails-2/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/thumbnails/youtube-thumbnails-2/1200.webp"
+          },
+          {
+            "width": 1376,
+            "url": "/media/thumbnails/youtube-thumbnails-2/1376.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/thumbnails/youtube-thumbnails-2/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/thumbnails/youtube-thumbnails-2/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/thumbnails/youtube-thumbnails-2/1200.avif"
+          },
+          {
+            "width": 1376,
+            "url": "/media/thumbnails/youtube-thumbnails-2/1376.avif"
+          }
+        ]
+      },
+      "social": "/media/thumbnails/youtube-thumbnails-2/social.webp",
+      "aspect": 1.7916666666666667,
+      "orientation": "landscape",
+      "recipe": "44d9d24e594aee6d151e908713672c1f673b18e3"
+    },
+    {
+      "id": "1b065379672f120de6a1fee85144e969ffb3a2c7",
+      "slug": "as-supplies-visting-card-back",
+      "title": "AS Supplies · Visiting card reverse",
+      "category": "cards",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "visiting cards/as supplies visting card back.jpeg",
+      "sha1": "1b065379672f120de6a1fee85144e969ffb3a2c7",
+      "bytes": 107099,
+      "modifiedAt": "2026-11-20T04:51:49.472Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Landscape stationery with the AS Supplies mark and blue water containers.",
+      "hidden": false,
+      "width": 1280,
+      "height": 731,
+      "dominantColor": "#fcfdfe",
+      "luminance": 0.7048,
+      "blurDataURL": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoYAA4APuFcpkyopSOiMAgBEBwJaACdMoR4P3+DTsA1vo074V2BggAA/uuwgFcbvQ/OfYSPp4JhNxLBjAqdJLui1QzeGG8PZMaWuH/GgajdfRnTpmClwWLwa6x7Am0VtZz60qlGA9QpyzPa2GYPV7EH7gHFTdNHNzd2UtM5hbds6AAA",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/cards/as-supplies-visting-card-back/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/as-supplies-visting-card-back/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/as-supplies-visting-card-back/1200.webp"
+          },
+          {
+            "width": 1280,
+            "url": "/media/cards/as-supplies-visting-card-back/1280.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/cards/as-supplies-visting-card-back/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/as-supplies-visting-card-back/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/as-supplies-visting-card-back/1200.avif"
+          },
+          {
+            "width": 1280,
+            "url": "/media/cards/as-supplies-visting-card-back/1280.avif"
+          }
+        ]
+      },
+      "aspect": 1.7510259917920656,
+      "orientation": "landscape",
+      "recipe": "0a4175335adca6b5e48466cd03d176449b34d833",
+      "pairWith": "as-supplies-visting-card-front"
+    },
+    {
+      "id": "ac296bdae5eeea2845830bdfbcd831d409b76ef6",
+      "slug": "as-supplies-visting-card-front",
+      "title": "AS Supplies · Visiting card front",
+      "category": "cards",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "visiting cards/as supplies visting card front.jpeg",
+      "sha1": "ac296bdae5eeea2845830bdfbcd831d409b76ef6",
+      "bytes": 112169,
+      "modifiedAt": "2026-11-20T04:51:21.777Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "AS Supplies card with blue waves and a row of disposable products.",
+      "order": 8,
+      "featured": true,
+      "brief": "The blue wave separates the AS Supplies name from the product range along the edge of the card.",
+      "hidden": false,
+      "width": 1280,
+      "height": 730,
+      "dominantColor": "#fafdfe",
+      "luminance": 0.7085,
+      "blurDataURL": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASoYAA4APuFcpkyopSOiMAgBEBwJbACdMoR4PoM3+z/4DZTy4v3cuZljnYAA/u4kTm2gBZkEtNZwXf1JEx7tVRSjeIF5DKxXdHNDAw6gmLSjyBAdPR13nYbtZXmlZsCEnXMJC36432NIBhyqYFUADEm7kNo0F9OjNDAcmP8n/ordt+dRAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/cards/as-supplies-visting-card-front/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/as-supplies-visting-card-front/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/as-supplies-visting-card-front/1200.webp"
+          },
+          {
+            "width": 1280,
+            "url": "/media/cards/as-supplies-visting-card-front/1280.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/cards/as-supplies-visting-card-front/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/as-supplies-visting-card-front/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/as-supplies-visting-card-front/1200.avif"
+          },
+          {
+            "width": 1280,
+            "url": "/media/cards/as-supplies-visting-card-front/1280.avif"
+          }
+        ]
+      },
+      "social": "/media/cards/as-supplies-visting-card-front/social.webp",
+      "aspect": 1.7534246575342465,
+      "orientation": "landscape",
+      "recipe": "7f0f252de11e6bd4f71e7a2543393f182e7a52ef",
+      "pairWith": "as-supplies-visting-card-back"
+    },
+    {
+      "id": "8e21abce1650935569e4364f22ed8250eab68d3a",
+      "slug": "shewarma-corner-visting-card-front",
+      "title": "Shawarma Corner · Visiting card front",
+      "category": "cards",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "visiting cards/shewarma corner visting card front.jpeg",
+      "sha1": "8e21abce1650935569e4364f22ed8250eab68d3a",
+      "bytes": 242341,
+      "modifiedAt": "2026-11-20T05:19:04.417Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Black and orange card with the Shawarma Corner emblem beside a grilled wrap.",
+      "pairWith": "shewarma-corner-visting-card1",
+      "hidden": false,
+      "width": 1536,
+      "height": 1024,
+      "dominantColor": "#050403",
+      "luminance": 0.0686,
+      "blurDataURL": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBACdASoYABAAPuFiqE2opaQiMAgBEBwJQBOmUABp83skazWNNQ+loeG8AP7zNM/L9ZZdmf4XhOvwKCVErUC3zJ9sP9n2v/r+vnIdgcl1TAvSWE6OJRJazgAOyHjAQ6dJFMI1deJ5rRBleV5zLuvmycG4a+LC4vlg6oBGLKQuv+cgAAA=",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/cards/shewarma-corner-visting-card-front/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/shewarma-corner-visting-card-front/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/shewarma-corner-visting-card-front/1200.webp"
+          },
+          {
+            "width": 1536,
+            "url": "/media/cards/shewarma-corner-visting-card-front/1536.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/cards/shewarma-corner-visting-card-front/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/shewarma-corner-visting-card-front/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/shewarma-corner-visting-card-front/1200.avif"
+          },
+          {
+            "width": 1536,
+            "url": "/media/cards/shewarma-corner-visting-card-front/1536.avif"
+          }
+        ]
+      },
+      "aspect": 1.5,
+      "orientation": "landscape",
+      "recipe": "6e940b436b8e788606754508b3441cf52851e437"
+    },
+    {
+      "id": "27bc731d79d8a47621e7db7c08233ab106e540a5",
+      "slug": "shewarma-corner-visting-card1",
+      "title": "Shawarma Corner · Visiting card reverse",
+      "category": "cards",
+      "subcategory": null,
+      "role": null,
+      "kind": "image",
+      "sourceFile": "visiting cards/shewarma corner visting card1.jpeg",
+      "sha1": "27bc731d79d8a47621e7db7c08233ab106e540a5",
+      "bytes": 315325,
+      "modifiedAt": "2026-11-20T05:18:34.178Z",
+      "duplicates": [],
+      "duration": null,
+      "alt": "Reverse of the black Shawarma Corner card with orange icons and food photography.",
+      "pairWith": "shewarma-corner-visting-card-front",
+      "hidden": false,
+      "width": 1580,
+      "height": 995,
+      "dominantColor": "#050505",
+      "luminance": 0.083,
+      "blurDataURL": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABQBACdASoYAA8APuFcpkyopSOiMAgBEBwJQBOmUDX/wHjOxKeoB9/7FxCoAP7tCbiw6745yLRexv6owvsmyCshFEby1jmS4lbY4qMIRZlSoHqXfJncPhpy8vqj7dP2bovaG5XoruC+jhekDDRiahczO4wZvAJSURtb/GbeIIAAAA==",
+      "srcset": {
+        "webp": [
+          {
+            "width": 480,
+            "url": "/media/cards/shewarma-corner-visting-card1/480.webp"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/shewarma-corner-visting-card1/800.webp"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/shewarma-corner-visting-card1/1200.webp"
+          },
+          {
+            "width": 1580,
+            "url": "/media/cards/shewarma-corner-visting-card1/1580.webp"
+          }
+        ],
+        "avif": [
+          {
+            "width": 480,
+            "url": "/media/cards/shewarma-corner-visting-card1/480.avif"
+          },
+          {
+            "width": 800,
+            "url": "/media/cards/shewarma-corner-visting-card1/800.avif"
+          },
+          {
+            "width": 1200,
+            "url": "/media/cards/shewarma-corner-visting-card1/1200.avif"
+          },
+          {
+            "width": 1580,
+            "url": "/media/cards/shewarma-corner-visting-card1/1580.avif"
+          }
+        ]
+      },
+      "aspect": 1.5879396984924623,
+      "orientation": "landscape",
+      "recipe": "eeecbc45de3dfe2274af0780291b4fbbcf988d6e"
+    }
+  ]
+}

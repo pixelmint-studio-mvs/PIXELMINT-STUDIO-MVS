@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Plus, Layers, CodeXml, PanelsTopLeft, Smartphone, MessagesSquare } from 'lucide-react';
+import { Plus, MessagesSquare } from 'lucide-react';
 import { studio, services, steps } from '@/config/site';
 import { upcoming, type Project } from '@/config/projects';
 import { media } from '@/lib/media';
+import { ExploreServicesButton } from './ExploreServicesButton';
 export function Mark() {
   return <span aria-hidden="true" className="pixels">
     <i />
@@ -62,6 +63,7 @@ export function Cta() {
     </div>
   </section>;
 }
+
 export function MediaSlot({
   file,
   alt = '',
@@ -129,29 +131,24 @@ export function Upcoming() {
     </div>
   </section>;
 }
-const icons = [Layers, PanelsTopLeft, Smartphone, CodeXml];
+
 export function Pillars() {
-  return <section className="section">
-    <div className="wrap">
-      <div className="heading-row">
-        <div>
-          <Label>Studio services</Label>
-          <h2>What we build.</h2>
-        </div>
-        <Link className="line-link" href="/services">Explore services <Plus size={15} /></Link>
+  return <section className="service-index" aria-labelledby="service-index-title">
+    <div className="wrap service-spread">
+      <div>
+        <h2 id="service-index-title">What we <em>make.</em></h2>
+        <ExploreServicesButton />
       </div>
-      <div className="pillar-grid">{services.map((s, i) => {
-          const Icon = icons[i];
-          return <Link href={'/services#' + s.slug} className="pillar" key={s.slug}>
-          <Icon />
-          <h3>{s.short}</h3>
-          <p>{s.verb}</p>
-          <Plus className="pillar-plus" size={16} />
-        </Link>;
-        })}</div>
+      <div className="service-list">
+        {services.map(service => <Link key={service.slug} href={'/services#' + service.slug}>
+          <span><strong>{service.short}</strong><small>{service.offers.slice(0, 3).join(' · ')}</small></span>
+          <Plus aria-hidden="true" size={22} />
+        </Link>)}
+      </div>
     </div>
   </section>;
 }
+
 export { StudioTeam as Team } from './Editorial';
 export function Process() {
   return <section id="process" className="section paper">
@@ -194,3 +191,5 @@ export function Communities() {
     </div>
   </section>;
 }
+export { ExploreServicesButton };
+

@@ -2,6 +2,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { localProgrammes } from './local-programmes.mjs';
+import { reviewDesk } from './review-desk.mjs';
+import { availableBriefs, challengePassed, reserveBrief, emailBrief, shuffled } from './arena-briefs.mjs';
 const hash = v => createHash('sha256').update(v).digest('hex');
 const key = () => randomBytes(24).toString('base64url');
 const reject = (status, message) => {
@@ -17,7 +20,8 @@ const safeUrl = value => !value || /^https?:\/\//i.test(value) && URL.canParse(v
 export function createCommunity({
   dir,
   configPath,
-  origin
+  origin,
+  local = false
 }) {
   mkdirSync(dir, {
     recursive: true
@@ -32,6 +36,7 @@ export function createCommunity({
  CREATE TABLE IF NOT EXISTS session(token TEXT PRIMARY KEY, member TEXT NOT NULL, expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS exam(member TEXT PRIMARY KEY, snapshot TEXT NOT NULL, answers TEXT NOT NULL, deadline INTEGER, score INTEGER);
  CREATE TABLE IF NOT EXISTS submission(id TEXT PRIMARY KEY, member TEXT UNIQUE NOT NULL, file TEXT NOT NULL, details TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS arena_assignment(member TEXT PRIMARY KEY,programme TEXT NOT NULL,brief TEXT NOT NULL,theme TEXT NOT NULL,prompt TEXT NOT NULL,emailed INTEGER NOT NULL DEFAULT 0,UNIQUE(programme,brief));
  CREATE TABLE IF NOT EXISTS certificate(reference TEXT PRIMARY KEY,status TEXT NOT NULL,holder TEXT NOT NULL,course TEXT NOT NULL,issued TEXT NOT NULL,member TEXT);
  CREATE TABLE IF NOT EXISTS progress(member TEXT NOT NULL,module TEXT NOT NULL,PRIMARY KEY(member,module));`);
   const limits = new Map();
@@ -50,7 +55,8 @@ export function createCommunity({
     }
     if (++bucket.count > max) reject(429, 'Too many requests. Try again later.');
   }
-  const cfg = () => JSON.parse(readFileSync(configPath, 'utf8'));
+  const cfg = () => configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : local ? localProgrammes : {society:[],arena:[]};
+  const desk = reviewDesk({db, dir, local, origin, limit, uploads});
   const within = p => p?.open === true && (!p.starts || Date.parse(p.starts) <= Date.now()) && (!p.ends || Date.parse(p.ends) > Date.now());
   async function body(req, max) {
     const parts = [];
@@ -81,6 +87,17 @@ export function createCommunity({
       score: e.score
     };
   }
+  async function json(req) {
+    if (!req.headers['content-type']?.startsWith('application/json')) reject(415, 'Send a JSON request.');
+    try {
+      const data = JSON.parse((await body(req, 16000)).toString());
+      if (!data || typeof data !== 'object' || Array.isArray(data)) reject(400,'Invalid request.');
+      return data;
+    } catch (error) {
+      if (error.status) throw error;
+      reject(400,'Invalid request.');
+    }
+  }
   return async function api(req, res, url) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -91,6 +108,11 @@ export function createCommunity({
     try {
       const [,,, group, ...parts] = url.pathname.split('/');
       const act = parts.join('/');
+      const from = req.headers.origin;
+      const alias = local && ['127.0.0.1','localhost'].some(host => from === 'http://' + host + ':' + new URL(origin).port && new URL(from).host === req.headers.host);
+      if (req.method === 'POST' && from !== origin && !alias) reject(403, 'Use the form on the studio website.');
+      if (group === 'staff') return await desk.staff(req, res, act, req.method === 'POST' ? await json(req) : {}, reply, cfg());
+      if (group === 'arena' && (act === 'gallery' || /^gallery\/[\w-]+$/.test(act))) return desk.gallery(req, res, act, reply);
       if (!['arena', 'society'].includes(group)) reject(404, 'Service unavailable.');
       const conf = cfg(),
         programmes = conf[group] || [];
@@ -103,29 +125,49 @@ export function createCommunity({
         if (!m) reject(401, 'Sign in with your registered email and private access key.');
         return m;
       };
-      if (req.method === 'GET' && act === 'catalog') return reply(programmes.filter(within).map(({
-        id,
-        name
+      function signIn(id) {
+        const token = key();
+        db.prepare('DELETE FROM session WHERE expires<=? OR token=?').run(Date.now(),digestCookie(cookie));
+        db.prepare('INSERT INTO session VALUES(?,?,?)').run(hash(token), id, Date.now() + 8 * 3600000);
+        setCookie(token, 28800);
+      }
+      if (req.method === 'GET' && act === 'catalog') return reply(programmes.filter(p=>within(p) && (group!=='arena' || !Array.isArray(p.briefs) || availableBriefs(db,p).length>0)).map(({
+          id,
+          name,
+          courseId
       }) => ({
         id,
-        name
+          name,
+          ...(group==='society' && typeof courseId==='string' ? {courseId} : {})
       })));
       if (req.method === 'GET' && act === 'me') {
         const m = member(),
           p = programmes.find(v => v.id === m.programme);
         const enrolled = m.status === 'Selected';
+        const assignment=group==='arena'?db.prepare('SELECT theme,prompt FROM arena_assignment WHERE member=?').get(m.id):null;
+        const details=JSON.parse(m.details);
+        const entry = group === 'arena' ? db.prepare('SELECT id,details FROM submission WHERE member=?').get(m.id) : null;
+        const exam = group === 'society' ? db.prepare('SELECT score FROM exam WHERE member=?').get(m.id) : null;
         return reply({
           name: m.name,
           status: m.status,
           programme: p?.name || m.programme,
+          ...(assignment ? {assignment} : {}),
+          submission: entry ? {reference:entry.id,title:JSON.parse(entry.details).title} : null,
+          examScore: exam?.score ?? null,
+          coursework: enrolled ? db.prepare('SELECT link,note FROM coursework WHERE member=?').get(m.id) : null,
+          paymentReference: enrolled ? details.paymentReference : undefined,
+          assignments: enrolled ? p?.assignments || [] : [],
+          capstone: enrolled ? p?.capstone || '' : '',
+          liveAccess: enrolled && details.upiVerified===true ? details.liveUrl || p?.liveAccess || '' : '',
           modules: enrolled ? p?.modules || [] : [],
+          lessons: enrolled ? p?.lessons || {} : {},
           announcements: p?.announcements || [],
           progress: enrolled ? db.prepare('SELECT module FROM progress WHERE member=?').all(m.id).map(v => v.module) : [],
           certificates: db.prepare("SELECT reference FROM certificate WHERE member=? AND status='Valid'").all(m.id).map(v => v.reference)
         });
       }
       if (req.method !== 'POST') reject(405, 'Method unavailable.');
-      if (req.headers.origin !== origin) reject(403, 'Use the form on the studio website.');
       if (act === 'submit' && group === 'arena') {
         const m = member();
         if (!within(programmes.find(p => p.id === m.programme))) reject(409, 'This challenge is closed.');
@@ -146,8 +188,11 @@ export function createCommunity({
           title = clean(form.get('title')),
           description = clean(form.get('description'), 2500),
           disclosure = clean(form.get('disclosure'), 800),
+          permission = form.get('permission') === 'on',
+          credit = clean(form.get('credit'),100),
           link = clean(form.get('link'), 500);
         if (!title || !description || !disclosure || form.get('original') !== 'on' || !safeUrl(link) || !file || typeof file === 'string' || file.size === 0 || file.size > 5 * 1024 * 1024) reject(400, 'Check the artwork, description, disclosure and originality declaration.');
+        if (permission && !credit) reject(400,'Add a public display credit for the gallery.');
         const b = Buffer.from(await file.arrayBuffer());
         const type = b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ? 'image/png' : b[0] === 255 && b[1] === 216 && b[2] === 255 ? 'image/jpeg' : b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP' ? 'image/webp' : '';
         if (!type || type !== file.type) reject(415, 'Choose a valid PNG, JPEG or WebP image.');
@@ -161,16 +206,21 @@ export function createCommunity({
           flag: 'wx'
         });
         try {
+          db.exec('BEGIN IMMEDIATE');
           db.prepare('INSERT INTO submission VALUES(?,?,?,?)').run(id, m.id, id, JSON.stringify({
             title,
             description,
             disclosure,
             link,
             type,
+            permission, credit: permission ? credit : '',
             original: true,
             received: new Date().toISOString()
           }));
+          db.prepare("UPDATE member SET status='Artwork submitted' WHERE id=?").run(m.id);
+          db.exec('COMMIT');
         } catch (e) {
+          if (db.isTransaction) db.exec('ROLLBACK');
           unlinkSync(filePath);
           throw e;
         }
@@ -178,48 +228,83 @@ export function createCommunity({
           reference: id
         }, 201);
       }
-      if (!req.headers['content-type']?.startsWith('application/json')) reject(415, 'Send a JSON request.');
-      let data;
-      try {
-        data = JSON.parse((await body(req, 16000)).toString());
-      } catch (e) {
-        if (e.status) throw e;
-        reject(400, 'Invalid request.');
+      const data = await json(req);
+      if (group === 'society' && ['progress','coursework','payment'].includes(act)) {
+        const m = member(), p = programmes.find(item => item.id === m.programme);
+        if (m.status !== 'Selected') reject(403,'Learning opens after selection.');
+        if (act === 'progress') {
+          if (!p?.modules?.includes(data.module) || typeof data.done !== 'boolean') reject(400,'Unknown learning module.');
+          db.prepare(data.done ? 'INSERT OR IGNORE INTO progress VALUES(?,?)' : 'DELETE FROM progress WHERE member=? AND module=?').run(m.id,data.module);
+        } else if (act === 'coursework') {
+          const link=clean(data.link,1000),note=clean(data.note,2000);
+          if (!link || !safeUrl(link) || !note) reject(400,'Include a project URL and a short account of your work.');
+          db.prepare('INSERT INTO coursework VALUES(?,?,?) ON CONFLICT(member) DO UPDATE SET link=excluded.link,note=excluded.note').run(m.id,link,note);
+        } else {
+          const details = JSON.parse(m.details), paymentReference=clean(data.reference,80);
+          if (!paymentReference || details.upiVerified) reject(409,'A payment reference is required before verification.');
+          db.prepare('UPDATE member SET details=? WHERE id=?').run(JSON.stringify({...details,paymentReference}),m.id);
+        }
+        return reply({saved:true});
       }
-      if (!data || typeof data !== 'object' || Array.isArray(data)) reject(400, 'Invalid request.');
       if (act === 'register') {
         limit(source + ':register', 15);
         const p = programmes.find(p => p.id === data.programme);
         if (!within(p)) reject(409, 'Registration is closed.');
+        if (clean(data.website)) reject(400,'Unable to accept this registration.');
+        if (!(await challengePassed(data['cf-turnstile-response'], origin))) reject(400,'Complete registration verification and try again.');
         const name = clean(data.name),
           email = clean(data.email).toLowerCase(),
           phone = clean(data.phone, 35),
           background = clean(data.background),
           experience = clean(data.experience, 800);
         if (!name || !/^\S+@\S+\.\S+$/.test(email) || phone.replace(/\D/g, '').length < 7 || !background || data.consent !== 'on') reject(400, 'Check the required registration details and consent.');
+        const additions={};
+        for(const field of ['portfolio','instagram','linkedin','github']) {
+          const link=clean(data[field],500);
+          if(!safeUrl(link))reject(400,'Use a valid web address for each profile.');
+          if(link)additions[field]=link;
+        }
+        if(group==='arena' && (p.briefs || data.formVersion==='2') && data.disclosureConsent!=='on')reject(400,'Confirm the originality and AI disclosure declarations.');
+        if(group==='society' && data.formVersion==='2') {
+          for(const field of ['city','department','studyYear','computer']) {
+            additions[field]=clean(data[field]);
+            if(!additions[field])reject(400,'Complete the academic and test requirements.');
+          }
+          if(!['yes','no'].includes(additions.computer) || data.testConsent!=='on')reject(400,'Confirm the entrance test requirements.');
+        }
         const reference = key(),
           accessKey = key();
-        const result = db.prepare('INSERT OR IGNORE INTO member VALUES(?,?,?,?,?,?,?,?)').run(reference, group, email, name, p.id, hash(accessKey), 'Application submitted', JSON.stringify({
+        let assignment=null;
+        db.exec('BEGIN IMMEDIATE');
+        try {
+        const examReady = group === 'society' && p.examOnRegistration === true && !!p.exam?.questions?.length;
+        const result = db.prepare('INSERT OR IGNORE INTO member VALUES(?,?,?,?,?,?,?,?)').run(reference, group, email, name, p.id, hash(accessKey), examReady ? 'Examination pending' : 'Application submitted', JSON.stringify({
           phone,
           background,
           experience,
+          ...additions,
+          disclosureConsent:data.disclosureConsent==='on',
+          testConsent:data.testConsent==='on',
           consent: true,
           received: new Date().toISOString()
         }));
         if (!result.changes) reject(409, 'This application cannot be created. Contact the studio if you have already registered.');
+        if(group==='arena')assignment=reserveBrief(db,p,reference);
+        signIn(reference);
+        db.exec('COMMIT');
+        } catch(error) {db.exec('ROLLBACK'); throw error;}
         return reply({
           reference,
-          accessKey
+          accessKey,
+          examReady: group==='society' && p.examOnRegistration===true && !!p.exam?.questions?.length,
+          ...(assignment ? {assignment,emailed:await emailBrief(db,reference)} : {})
         }, 201);
       }
       if (act === 'login') {
         limit(source + ':login', 35);
         const m = db.prepare('SELECT id FROM member WHERE grp=? AND email=? AND keyhash=?').get(group, clean(data.email).toLowerCase(), hash(clean(data.accessKey)));
         if (!m) reject(401, 'The sign-in details could not be verified.');
-        const token = key();
-        db.prepare('DELETE FROM session WHERE expires<?').run(Date.now());
-        db.prepare('INSERT INTO session VALUES(?,?,?)').run(hash(token), m.id, Date.now() + 8 * 3600000);
-        setCookie(token, 28800);
+        signIn(m.id);
         return reply({
           signedIn: true
         });
@@ -248,8 +333,10 @@ export function createCommunity({
         let e = db.prepare('SELECT * FROM exam WHERE member=?').get(m.id);
         if (!e && act === 'exam/start') {
           if (!p?.exam?.questions?.length) reject(409, 'No assessment is open.');
-          const deadline = p.exam.minutes > 0 ? Date.now() + p.exam.minutes * 60000 : null;
-          db.prepare('INSERT INTO exam VALUES(?,?,?,?,NULL)').run(m.id, JSON.stringify(p.exam), '{}', deadline);
+          const minutes=p.exam.minutes ?? 15;
+          const deadline = minutes > 0 ? Date.now() + minutes * 60000 : null;
+          const snapshot={...p.exam,questions:shuffled(p.exam.questions).slice(0,p.exam.count ?? 30)};
+          db.prepare('INSERT INTO exam VALUES(?,?,?,?,NULL)').run(m.id, JSON.stringify(snapshot), '{}', deadline);
           e = db.prepare('SELECT * FROM exam WHERE member=?').get(m.id);
         }
         if (!e) reject(409, 'Start the examination first.');

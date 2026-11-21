@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Pages } from '@/components/Pages';
 import { routes, privateRoute } from '@/config/routes';
 import { studio } from '@/config/site';
+import { ProgrammeShell } from '@/components/programmes/ProgrammeShell';
 type Props = {
   params: Promise<{
     route: string[];
@@ -10,7 +11,7 @@ type Props = {
 };
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return Object.keys(routes).map(p => ({
+  return Object.keys(routes).filter(path => path !== 'showcase').map(p => ({
     route: p.split('/')
   }));
 }
@@ -20,6 +21,8 @@ export async function generateMetadata({
   const path = (await params).route.join('/'),
     r = routes[path];
   if (!r) return {};
+  const group=path.split('/')[0];
+  const cover=group==='arena' || group==='society' ? '/programmes/'+group+'/share.webp' : '/brand/social-card.png';
   return {
     title: r[0],
     description: r[1],
@@ -34,13 +37,13 @@ export async function generateMetadata({
       title: r[0],
       description: r[1],
       url: '/' + path + '/',
-      images: ['/brand/social-card.png']
+      images: [cover]
     },
     twitter: {
       card: 'summary_large_image',
       title: r[0],
       description: r[1],
-      images: ['/brand/social-card.png']
+      images: [cover]
     }
   };
 }
@@ -72,6 +75,6 @@ export default async function Page({
     <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify(breadcrumb)
     }} />
-    <Pages path={path} />
+    {['society','arena'].includes(parts[0]) ? <ProgrammeShell path={path}><Pages path={path}/></ProgrammeShell> : <Pages path={path}/>}
   </>;
 }

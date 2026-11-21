@@ -1,5 +1,6 @@
 import { projects } from './projects';
 export const routes: Record<string, [string, string]> = {
+  'studio/review': ['Studio review desk', 'Private programme administration for PixelMint Studio.'],
   services: ['Services', 'Visual design, websites, app development and SaaS products from PixelMint Studio.'],
   work: ['Selected work', 'Explore studio projects, founder work and clearly labelled interface concepts.'],
   showcase: ['The design archive', 'Browse PixelMint’s archive of posters, identities and campaign artwork.'],
@@ -21,7 +22,7 @@ export const routes: Record<string, [string, string]> = {
   'arena/rules': ['Competition rules', 'Review challenge eligibility, originality, AI disclosure and publication rules.'],
   'arena/submit': ['Submit your work', 'Send original work for an open competition through its authorised submission process.'],
   'arena/gallery': ['Arena gallery', 'Browse competition artwork approved for public display.'],
-  'work/archi-draft': ['ARCHI DRAFT', 'An upcoming architectural drafting and studio-management platform with Student Academy and PIXMINT BOT 2.0.'],
+  'work/archi-draft': ['ARCHI DRAFT', 'An architectural workflow and CAD studio-management platform with PIXMINT AI Assistant.'],
   ...Object.fromEntries(projects.map(p => ['work/' + p.slug, [p.name, p.description] as [string, string]]))
 };
-export const privateRoute = (s: string) => /^society\/(portal|status|register|exam)|^arena\/(register|submit)/.test(s);
+export const privateRoute = (s: string) => s === 'studio/review' || /^society\/(portal|status|register|exam)|^arena\/(register|submit)/.test(s);

@@ -38,20 +38,30 @@ export const projects: Project[] = [{
   gallery: 'projects/draughtsman-studio-gallery.webp',
   galleryCaption: 'Selected Works on the live Draughtsman Studio website.'
 }, {
-  slug: 'amjath-talks',
-  name: 'Amjath Talks',
-  kind: 'Creator project',
-  categories: ['Portfolio'],
-  description: 'A creator-oriented digital presence for Amjath Talks.',
-  context: 'A focused portfolio entry from the studio’s work with creators.'
+  slug: 'archidraft',
+  name: 'ARCHI DRAFT',
+  kind: 'Studio project',
+  categories: ['Applications', 'SaaS', 'Business'],
+  discipline: 'Architecture CAD / SaaS Platform',
+  description: 'An architectural workflow and CAD studio-management platform with stage verification and AI assistance.',
+  context: 'Engineered for Draughtsman Studio featuring a 9-stage engineering workflow, role console, immutable CAD sheet revision history, and the integrated PIXMINT AI Assistant.',
+  url: 'https://archidraft.draughtsmanstudio.com/',
+  media: 'projects/archidraft.webp',
+  gallery: 'projects/archidraft-gallery.webp',
+  galleryCaption: 'Stage 07 Refine verification gate on the live ARCHI DRAFT platform.',
+  tech: ['Next.js', 'React', 'CAD Layer Engine', 'PIXMINT AI Assistant']
 }, {
   slug: 'anas-portfolio',
   name: 'Anas Portfolio',
   kind: 'Founder project',
   categories: ['Portfolio'],
-  description: 'A personal-brand portfolio for founder Mohammed Anas N.',
-  context: 'The founder’s independent portfolio brings his work and contact points together.',
+  discipline: 'Creative Technology / Portfolio',
+  description: 'A personal-brand portfolio for founder Mohammed Anas N showcasing design systems and digital craft.',
+  context: 'The founder’s independent portfolio brings his creative work, 3D visual identities, and studio contact points together.',
   url: 'https://anasbio.vercel.app/',
+  media: 'projects/anas-portfolio.webp',
+  gallery: 'projects/anas-portfolio-gallery.webp',
+  galleryCaption: 'Experience and studio practice overview on the live Anas Portfolio.',
   tech: ['HTML', 'CSS', 'JavaScript', 'Vercel']
 }, {
   slug: 'form-supply',

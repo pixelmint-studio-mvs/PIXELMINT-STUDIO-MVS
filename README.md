@@ -1,8 +1,16 @@
 # PixelMint Studio MVS
 
-A responsive studio portfolio built around Media and Visual Systems, the official PixelMint badge and a draggable, keyboard-operable 3D mint leaf. The interface uses locally hosted fonts and a WebGL leaf with canvas and static-image fallbacks. Two original eight-second films, screenshot case studies and four discipline still lifes anchor the homepage. It also includes service comparison, design archive, team, ARCHI DRAFT preview, six-step project planner, PixelMint Society and AI Creative Arena.
+A responsive studio portfolio built around Media and Visual Systems, the official PixelMint badge and its leaf-and-pixels mark. The homepage opens on an original moss-covered studio island. The first scroll follows a marker down to the print terrace. The second moves through the pavilion entrance into the studio interior. Each stop reveals its copy after arrival. The tour supports wheel, swipe, keyboard and direct chapter links, and the page scrolls normally beyond its endpoints. Reduced-motion and short-viewport layouts present the chapters as still sections. Visitors can switch to a silent interface film or the electric studio mark using the three study tabs. The film respects reduced-motion preferences, and the mark has a static fallback. Two original eight-second films, screenshot case studies and four discipline still lifes anchor the homepage. It also includes service comparison, design archive, team, ARCHI DRAFT preview, six-step project planner, PixelMint Society and AI Creative Arena.
 
 ## Run the website
+
+### Studio artwork
+
+Run `npm run assets:ingest` after adding artwork to the sibling source folders or changing `content/media.overrides.json`. Set `ASSET_SOURCE_DIR` to use a different source root. The importer reads the source files and writes optimized copies to `public/media/`. It uses Sharp and FFmpeg. If the optional `ffmpeg-static` binary is unavailable, set `FFMPEG_PATH` or install FFmpeg on your PATH.
+
+Use the item's slug as its overrides key. Set `alt`, `title`, `featured` or `order` to curate it. Each redaction uses `x`, `y`, `width` and `height` as percentages of the upright image or video frame. Setting `hidden: true` or `clientApproved: false` removes its generated public files on the next ingest. The build runs `npm run assets:check`, which warns about unspecified approvals and checks derivative files and references. Preview the collection and its controls at `/dev/components/`.
+
+### Local server
 
 Use Node.js 24 LTS with npm. From the project directory run:
 
@@ -46,7 +54,7 @@ The application pre-renders every public page, with page-specific metadata, soci
 | `src/lib/sculpture.ts` | Geometry, WebGL lighting and a canvas fallback for the interactive models |
 | `src/config/site.ts` | Brand, public contacts, team, services, process and FAQs |
 | `src/config/projects.ts` | Real projects, concept classification and upcoming work |
-| `src/config/community.ts` | Public programme information, integration URLs, budget options, verification flags and archive manifest |
+| `src/config/community.ts` | Public programme information, integration URLs, budget options and verification flags |
 | `public/brand` and `public/fonts` | Official logo, derivatives, render fallback, sharing image, typefaces and font licences |
 | `server` | Optional Node/SQLite backend, private registrations, cookie sessions, exams, artwork submissions and certificate lookup |
 | `scripts` | Media discovery, static export finalisation and production server |
@@ -55,7 +63,7 @@ The application pre-renders every public page, with page-specific metadata, soci
 
 Use [ASSET-MANIFEST.md](ASSET-MANIFEST.md) for filenames, placement and recommended proportions. The build discovers images that exist on disk. Missing client artwork keeps its reserved space. The three concept study covers and the interactive brand model are studio-site graphics. They are identified independently of real client work.
 
-For archive pieces add the image **and** its approved title, category and descriptive alt text in `archiveSlots`. Rebuild after a content change. Unverified testimonials, statistics and price records are omitted. Historical quote text and exact archive source filenames were unavailable. Supply authorised originals before publishing them. Instagram is hidden until the studio confirms its official account.
+The public Showcase reads `content/media.manifest.json`. Edit captions, case notes, approval and pairings in `content/media.overrides.json`, then run `npm run assets:ingest` and rebuild. The Newest sort uses the recorded design year when present and source modification dates for ordering undated work. Unverified testimonials, statistics and price records are omitted. Supply authorised originals before publishing additional artwork. Instagram is hidden until the studio confirms its official account.
 
 ## Enquiries
 
@@ -65,7 +73,15 @@ For direct submission set `NEXT_PUBLIC_CONTACT_ENDPOINT` before building. Use an
 
 ## Society and Arena
 
-The default static build displays honest closed or offline states. No production intakes, dates, actual student records, approved certificate register, prizes or private service credentials were supplied.
+The Arena includes competition prizes, ten practice themes and six original concept studies. The Society includes four eight-module course outlines, five illustrated workshop briefs, sample entrance-test questions and optional live-class pricing. Active intakes come from the community catalogue. The default catalogue is empty.
+
+The original generated programme images live in `public/programmes/arena/` and `public/programmes/society/`. Each collection has a desktop cover, mobile cover and social sharing crop. Programme content and artwork associations live in the respective programme components and `src/config/arena.ts` and `src/config/society.ts`. The shared entry animation uses ParticleText, the route title and the studio identity.
+
+Link an intake to a curriculum card by setting its private Society catalogue `courseId` to `canva`, `figma`, `antigravity` or `portfolio`. Course links preselect an available matching intake. The application also supports existing catalogues that use a matching ID or course name.
+
+For individual Arena assignments, supply a private `briefs` array on the challenge. Each entry has a stable, unique `id`, a `theme` and the entrant's `prompt`. Registration reserves one brief atomically. An exhausted bank stops new entries. To email assigned briefs, configure `RESEND_API_KEY` and a verified sender in `ARENA_EMAIL_FROM`. The authenticated submission page also displays the assignment. To enable Turnstile, set the public site key at build time and the matching server secret at runtime.
+
+An exam snapshots a shuffled selection from its private question bank. The default is 30 questions in 15 minutes, bounded by available questions. A private course may also supply `assignments` (strings), `capstone` (text) and `liveAccess` (an HTTPS link). The portal displays live access only for a selected member whose private details record has `upiVerified: true`.
 
 There are two supported ways to connect the workflows:
 

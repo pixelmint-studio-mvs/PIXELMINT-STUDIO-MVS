@@ -1,0 +1,414 @@
+{
+  "100k-celebration-poster": {
+    "alt": "Portrait framed by a gold 100K and an emerald ribbon."
+  },
+  "archidraft-launch-poster": {
+    "brief": "The drafting board gives the model a sense of scale and ties the launch image to the way architects work.",
+    "title": "Archi Draft · Launch poster",
+    "alt": "An architectural model rises from a drafting board beneath the Archi Draft wordmark.",
+    "featured": true,
+    "order": 2
+  },
+  "archidraft-poster-1": {
+    "alt": "Gold and graphite lettering announces the Archi Draft app on ivory."
+  },
+  "as-overses-education": {
+    "title": "AS Overseas Education · Study abroad",
+    "alt": "Blue and white overseas medical education poster with a group of students.",
+    "redactions": [
+      {
+        "x": 0,
+        "y": 84,
+        "width": 100,
+        "height": 16
+      }
+    ]
+  },
+  "as-supplies-banner": {
+    "alt": "Blue panoramic banner with a line of party and catering supplies.",
+    "redactions": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 23
+      },
+      {
+        "x": 78,
+        "y": 0,
+        "width": 22,
+        "height": 26
+      },
+      {
+        "x": 0,
+        "y": 76,
+        "width": 90,
+        "height": 22
+      }
+    ]
+  },
+  "as-supplies-poster": {
+    "alt": "Water bottles, cups and supplies arranged beneath the blue AS Supplies mark.",
+    "redactions": [
+      {
+        "x": 77,
+        "y": 0,
+        "width": 23,
+        "height": 9
+      },
+      {
+        "x": 0,
+        "y": 83,
+        "width": 100,
+        "height": 12
+      }
+    ]
+  },
+  "barakah-hampers-poster": {
+    "alt": "Blush gift boxes, ribbons and flowers arranged beneath the Barakah emblem.",
+    "redactions": [
+      {
+        "x": 36,
+        "y": 84,
+        "width": 61,
+        "height": 10
+      }
+    ]
+  },
+  "big-bites-poster": {
+    "brief": "Warm light picks out each layer of the burger against the dark background.",
+    "alt": "A stacked burger fills a dark, warmly lit Big Bites poster.",
+    "redactions": [
+      {
+        "x": 10,
+        "y": 92,
+        "width": 82,
+        "height": 6
+      }
+    ],
+    "featured": true,
+    "order": 4
+  },
+  "chennai-keys-banner": {
+    "alt": "A red car and key fob on a charcoal banner above a row of vehicle emblems.",
+    "redactions": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 17
+      }
+    ]
+  },
+  "dr-wagon-menu-card-back": {
+    "alt": "Purple menu with food photographs and rows of starters, rolls and drinks."
+  },
+  "dr-wagon-menu-card-front": {
+    "alt": "A purple dessert menu arranged in illustrated rows of scoops and sweet treats."
+  },
+  "dr-wagon-poster": {
+    "alt": "A loyalty card and three bowls of ice cream on a plum background.",
+    "redactions": [
+      {
+        "x": 25,
+        "y": 73,
+        "width": 51,
+        "height": 20
+      },
+      {
+        "x": 20,
+        "y": 96,
+        "width": 57,
+        "height": 4
+      }
+    ]
+  },
+  "draughtsman-studio-poster": {
+    "alt": "A drafting-services list laid out like an architectural drawing.",
+    "redactions": [
+      {
+        "x": 0,
+        "y": 85,
+        "width": 100,
+        "height": 15
+      }
+    ]
+  },
+  "egg-sweet-poster": {
+    "alt": "A square of golden egg sweet on a white plate against mustard and burgundy.",
+    "redactions": [
+      {
+        "x": 8,
+        "y": 90,
+        "width": 86,
+        "height": 10
+      }
+    ]
+  },
+  "fs-travels-poster": {
+    "alt": "A white car on a wet road beneath a gold travel wordmark.",
+    "redactions": [
+      {
+        "x": 5,
+        "y": 79,
+        "width": 59,
+        "height": 18
+      },
+      {
+        "x": 20,
+        "y": 56,
+        "width": 33,
+        "height": 10
+      }
+    ]
+  },
+  "menu-card": {
+    "alt": "Vegetarian and non-vegetarian meal combinations in two illustrated columns."
+  },
+  "mn-leather-poster": {
+    "alt": "Wallets and leather belts arranged on a wooden plinth.",
+    "redactions": [
+      {
+        "x": 12,
+        "y": 84,
+        "width": 87,
+        "height": 16
+      }
+    ]
+  },
+  "nirray-poster": {
+    "alt": "A modern house at dusk beside a cream architectural services column.",
+    "redactions": [
+      {
+        "x": 0,
+        "y": 88,
+        "width": 100,
+        "height": 8
+      }
+    ]
+  },
+  "perfume-poster": {
+    "brief": "The cyan ribbons loop around the bottle, leading the eye back to the teal glass.",
+    "alt": "A teal perfume bottle surrounded by looping cyan ribbons.",
+    "featured": true,
+    "order": 1
+  },
+  "shewarma-corner-menu-card-front": {
+    "title": "Shawarma Corner · Grill menu",
+    "alt": "Flame-edged menu panels with shawarma, grills and biryani.",
+    "redactions": [
+      {
+        "x": 23,
+        "y": 89,
+        "width": 53,
+        "height": 10
+      }
+    ]
+  },
+  "shewarma-corner-poster": {
+    "title": "Shawarma Corner · Ramadan edition",
+    "alt": "A steaming bowl of chicken haleem with gold type on black.",
+    "redactions": [
+      {
+        "x": 53,
+        "y": 84,
+        "width": 43,
+        "height": 8
+      }
+    ]
+  },
+  "sm-posters": {
+    "alt": "Mehndi-covered hands framed by ornate gold flourishes on burgundy."
+  },
+  "vxt-poster": {
+    "alt": "A gold VXT crest beneath stadium lights on a dark green league poster.",
+    "redactions": [
+      {
+        "x": 15,
+        "y": 94,
+        "width": 72,
+        "height": 6
+      }
+    ]
+  },
+  "vxt-poster1": {
+    "brief": "The gold gavel carries the auction theme onto the floodlit cricket pitch.",
+    "title": "Visharam Xpress Premier League · Auction day",
+    "alt": "Emerald auction-day artwork featuring a gold gavel on a floodlit pitch.",
+    "featured": true,
+    "order": 3
+  },
+  "watches-poster": {
+    "alt": "A gold and silver watch collection displayed on a black podium."
+  },
+  "zan-cafe-poster": {
+    "alt": "Zan Café franchise poster in hot pink and green with pizza and burgers.",
+    "redactions": [
+      {
+        "x": 28,
+        "y": 89,
+        "width": 72,
+        "height": 11
+      }
+    ]
+  },
+  "as-supplies-visting-card-back": {
+    "title": "AS Supplies · Visiting card reverse",
+    "alt": "Landscape stationery with the AS Supplies mark and blue water containers.",
+    "redactions": [
+      {
+        "x": 0,
+        "y": 59,
+        "width": 64,
+        "height": 34
+      }
+    ]
+  },
+  "as-supplies-visting-card-front": {
+    "brief": "The blue wave separates the AS Supplies name from the product range along the edge of the card.",
+    "title": "AS Supplies · Visiting card front",
+    "alt": "AS Supplies card with blue waves and a row of disposable products.",
+    "redactions": [
+      {
+        "x": 0,
+        "y": 74,
+        "width": 100,
+        "height": 20
+      }
+    ],
+    "featured": true,
+    "order": 8
+  },
+  "shewarma-corner-visting-card-front": {
+    "title": "Shawarma Corner · Visiting card front",
+    "alt": "Black and orange card with the Shawarma Corner emblem beside a grilled wrap.",
+    "redactions": [
+      {
+        "x": 3,
+        "y": 76,
+        "width": 59,
+        "height": 16
+      }
+    ],
+    "pairWith": "shewarma-corner-visting-card1"
+  },
+  "shewarma-corner-visting-card1": {
+    "title": "Shawarma Corner · Visiting card reverse",
+    "alt": "Reverse of the black Shawarma Corner card with orange icons and food photography.",
+    "redactions": [
+      {
+        "x": 63,
+        "y": 13,
+        "width": 35,
+        "height": 52
+      },
+      {
+        "x": 2,
+        "y": 74,
+        "width": 64,
+        "height": 23
+      }
+    ],
+    "pairWith": "shewarma-corner-visting-card-front"
+  },
+  "archidraft-app-logo": {
+    "alt": "A white interlocking monogram and fine construction lines on black."
+  },
+  "barakah-hampers-logo": {
+    "alt": "A pink envelope and floral wreath frame a gold Barakah Hampers wordmark."
+  },
+  "braight-construction-logo": {
+    "title": "Bright Constructions · Gold monogram",
+    "alt": "A polished gold B formed from high-rise silhouettes on black."
+  },
+  "draughtsmanstudio-logo": {
+    "brief": "The construction lines make the geometry of the black monogram visible.",
+    "title": "Draughtsman Studio · Monogram",
+    "alt": "A geometric black monogram over architectural construction lines.",
+    "featured": true,
+    "order": 7
+  },
+  "fs-travels-logo": {
+    "alt": "A gold car silhouette flows into the FS Travels lettering."
+  },
+  "sg-gravy-logo": {
+    "alt": "A chef’s hat and red chillies frame the Spicy Gravy monogram.",
+    "redactions": [
+      {
+        "x": 15,
+        "y": 1,
+        "width": 72,
+        "height": 19
+      }
+    ]
+  },
+  "vxt-logo": {
+    "alt": "A gold VXT sports crest on green turf, flanked by a batter and a football."
+  },
+  "instgram-thumbnails-1": {
+    "title": "Al Marwah · Family restaurant",
+    "alt": "A presenter outside Al Marwah restaurant with a table of grilled food."
+  },
+  "instgram-thumbnails-2": {
+    "brief": "Fireworks establish the Diwali setting while the presenter’s portrait gives the cover a focal point at feed size.",
+    "title": "Ranipet · Diwali lights",
+    "alt": "A festive presenter portrait against fireworks over Ranipet.",
+    "featured": true,
+    "order": 5
+  },
+  "instgram-thumbnails-3": {
+    "title": "Celebrity Master Chef · Tamil",
+    "alt": "A presenter in a chef’s jacket beneath gold Celebrity Master Chef lettering."
+  },
+  "instgram-thumbnails-4": {
+    "title": "Surat Khazana · Mega sale",
+    "alt": "A presenter amid neon sale lettering and colourful fabrics."
+  },
+  "instgram-thumbnails-5": {
+    "title": "Latheef Catering · Biryani",
+    "alt": "A cook stirring a biryani pot beneath the Latheef Catering emblem."
+  },
+  "instgram-thumbnails-6": {
+    "title": "Al Mahmood · Haj service",
+    "alt": "A man in white beside mosque illustrations on a green and violet Haj service cover."
+  },
+  "instgram-thumbnails-7": {
+    "title": "Coimbatore · Franchise expo",
+    "alt": "A suited presenter beneath orange lettering for a franchise expo."
+  },
+  "instgram-thumbnails-8": {
+    "title": "Sameera Garden · Villa plots",
+    "alt": "A presenter and an aerial view of villa plots beneath gold lettering."
+  },
+  "youtube-thumbnails-1": {
+    "title": "Winter wear in Chennai",
+    "alt": "Winter clothing and boots displayed beside a presenter at a market."
+  },
+  "youtube-thumbnails-2": {
+    "brief": "The chef sits between the wood-fired oven and modern equipment, bringing both sides of the bakery story into one widescreen frame.",
+    "title": "Start your own bakery",
+    "alt": "A chef between a wood-fired oven and modern bakery equipment.",
+    "featured": true,
+    "order": 6
+  },
+  "pixelmint-society-logo": {
+    "alt": "Circular PixelMint Society mark with a mint leaf, three pixels and the academy wordmark."
+  },
+  "pixelmint-studio-logo-video": {
+    "alt": "Green line drawings transform from interface tools into the PixelMint leaf emblem."
+  },
+  "video-2": {
+    "brief": "The house and the final monogram share the same drafting lines, connecting the opening drawing to the closing mark.",
+    "alt": "Drafting lines build a house in perspective and resolve into the Draughtsman Studio monogram.",
+    "featured": true,
+    "order": 9,
+    "title": "Draughtsman Studio · Identity in motion"
+  },
+  "video1": {
+    "brief": "The sequence follows the order of a website project, carrying the studio’s green through each step from enquiry to launch.",
+    "alt": "PixelMint’s green studio reel follows a website project from the first message to launch.",
+    "featured": true,
+    "order": 10,
+    "title": "PixelMint Studio · From brief to launch"
+  }
+}

@@ -2,24 +2,28 @@ import http from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 const root = path.resolve('out');
-if (!existsSync(path.join(root, 'index.html'))) throw Error('Run npm run build first.');
+const dev = process.argv.includes('--dev');
+if (!dev && !existsSync(path.join(root, 'index.html'))) throw Error('Run npm run build first.');
 const port = Number(process.env.PORT || 3000),
   host = process.env.HOST || '127.0.0.1',
   origin = process.env.PUBLIC_ORIGIN || 'http://' + host + ':' + port;
-const apiEnabled = process.env.COMMUNITY_ENABLED === '1';
+const loopback = ['127.0.0.1', 'localhost'].includes(host) && ['127.0.0.1', 'localhost'].includes(new URL(origin).hostname);
+const apiEnabled = process.env.COMMUNITY_ENABLED === undefined ? loopback : process.env.COMMUNITY_ENABLED === '1';
 let api;
 if (apiEnabled) {
-  if (!process.env.COMMUNITY_DATA_DIR) throw Error('Set COMMUNITY_DATA_DIR outside the site output.');
-  const dir = path.resolve(process.env.COMMUNITY_DATA_DIR);
-  const rel = path.relative(root, dir);
-  if (!rel || !rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel)) throw Error('Use a private data directory outside out/.');
+  if (!loopback && !process.env.COMMUNITY_DATA_DIR) throw Error('Set COMMUNITY_DATA_DIR to a private persistent directory.');
+  const dir = path.resolve(process.env.COMMUNITY_DATA_DIR || '../.mint-helpers/community-data');
+  for (const base of [root, path.resolve('public'), path.resolve('.next')]) {
+    const rel = path.relative(base, dir);
+    if (!rel || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel))) throw Error('Use a private directory outside the web root.');
+  }
   const {
     createCommunity
   } = await import('../server/community.mjs');
   api = createCommunity({
     dir,
-    configPath: process.env.COMMUNITY_CONFIG || 'server/programmes.json',
-    origin
+    configPath: process.env.COMMUNITY_CONFIG || (loopback ? undefined : 'server/programmes.json'),
+    origin, local: loopback
   });
 }
 const mime = {
@@ -32,6 +36,7 @@ const mime = {
   '.webp': 'image/webp',
   '.avif': 'image/avif',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml',
@@ -39,8 +44,15 @@ const mime = {
   '.ico': 'image/x-icon'
 };
 const legacy = /^\/(about|services|work|showcase|contact)\.html$/;
-http.createServer(async (req, res) => {
+const nextApp = dev ? (await import('next')).default({dev: true, webpack: true, hostname: host, port}) : null;
+await nextApp?.prepare();
+const nextHandler = nextApp?.getRequestHandler();
+const server = http.createServer(async (req, res) => {
   try {
+    if (loopback && !['127.0.0.1:' + port, 'localhost:' + port].includes(req.headers.host)) {
+      res.writeHead(403);
+      return res.end();
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -54,6 +66,7 @@ http.createServer(async (req, res) => {
       });
       return res.end('{"error":"Community services are offline."}');
     }
+    if (nextHandler) return await nextHandler(req, res);
     if (!['HEAD', 'GET'].includes(req.method)) {
       res.writeHead(405);
       return res.end();
@@ -78,7 +91,7 @@ http.createServer(async (req, res) => {
       status = 404;
     }
     let streamRange;
-    if (status === 200 && path.extname(file) === '.mp4') {
+    if (status === 200 && ['.mp4', '.webm'].includes(path.extname(file))) {
       const size = statSync(file).size;
       res.setHeader('Accept-Ranges', 'bytes');
       res.setHeader('Content-Length', size);
@@ -105,4 +118,6 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(400);
     res.end();
   }
-}).listen(port, host, () => console.log('PixelMint Studio: ' + origin));
+});
+if (nextApp) server.on('upgrade', nextApp.getUpgradeHandler());
+server.listen(port, host, () => console.log('PixelMint Studio: ' + origin));

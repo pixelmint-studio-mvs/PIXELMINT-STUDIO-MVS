@@ -5,15 +5,24 @@ import { projects, upcoming } from '@/config/projects';
 import { services, studio } from '@/config/site';
 import { pricing } from '@/config/community';
 import { Intro, Label, Button, MediaSlot, Cta, Upcoming, Team, ProjectArt, ProjectCard } from './Studio';
-import { Compare, FAQ, Gallery, Identity, WorkGrid } from './Explore';
+import { Compare, FAQ, Identity, WorkGrid } from './Explore';
 import { Planner } from './Planner';
 import { CommunityPage } from './Community';
+import { StudioDesk } from './programmes/StudioDesk';
+import { StudioSting } from './media/StudioSting';
+import { getMedia } from '@/lib/catalog';
+
+function AboutSting() {
+  const [film] = getMedia({ role: 'studio-sting', limit: 1 });
+  return film?.sting && film.poster ? <StudioSting src={film.sting} poster={film.poster} /> : null;
+}
 export function Pages({
   path
 }: {
   path: string;
 }) {
   if (path.endsWith('privacy') || path.endsWith('terms')) return <Legal path={path} />;
+  if (path === 'studio/review') return <StudioDesk/>;
   if (path === 'work') return <>
     <Intro label="Studio / Work" title="Selected work." body="Studio collaborations, creator portfolios and independent concept studies." />
     <section className="paper section">
@@ -24,22 +33,11 @@ export function Pages({
     <Upcoming />
     <Cta />
   </>;
-  if (path === 'work/archi-draft') return <>
-    <Intro label="Upcoming / In development" title="ARCHI DRAFT." body={upcoming.description} />
-    <section className="section paper">
-      <div className="wrap">
-        <MediaSlot file="projects/archi-draft.webp" alt="ARCHI DRAFT product preview" className="feature-slot" />
-        <div className="reasons">{[['CAD workflows', 'Drafting workflows for an architectural studio.'], ['Student Academy', 'A learning space within the platform for students.'], ['PIXMINT BOT 2.0', 'An integrated AI assistant for CAD knowledge and contextual guidance.']].map(([n, b]) => <article key={n}>
-            <h3>{n}</h3>
-            <p>{b}</p>
-          </article>)}</div>
-        <Link className="line-link" href="/work">Back to selected work</Link>
-      </div>
-    </section>
-    <Cta />
-  </>;
   if (path.startsWith('work/')) {
-    const p = projects.find(v => v.slug === path.slice(5))!;
+    const rawSlug = path.slice(5);
+    const slug = rawSlug === 'archi-draft' ? 'archidraft' : rawSlug;
+    const p = projects.find(v => v.slug === slug);
+    if (!p) return null;
     return <>
     <Intro label={'Work / ' + p.kind} title={p.name + '.'} body={p.description} />
     <section className="section paper">
@@ -87,13 +85,6 @@ export function Pages({
     </section>
   </>;
   }
-  if (path === 'showcase') return <>
-    <Intro label="Studio / Showcase" title="The design archive." body="A collection of visual ideas, identities and creative work." />
-    <section className="wrap below">
-      <Gallery />
-    </section>
-    <Cta />
-  </>;
   if (path === 'services') return <>
     <Intro label="Studio / Services" title="Creative thinking. Digital execution." body="One creative and digital studio for visual communication, websites, applications and connected digital products.">
       <div className="actions">
@@ -131,7 +122,7 @@ export function Pages({
     </section>
   </>;
   if (path === 'about') return <>
-    <Intro label="About PixelMint" title="One studio. Many creative possibilities." body="PixelMint Studio MVS helps creators, businesses and startups build their presence through visual design and digital products." />
+    <Intro label="About PixelMint" title="One studio. Many creative possibilities." body="PixelMint Studio MVS helps creators, businesses and startups build their presence through visual design and digital products."><AboutSting /></Intro>
     <Identity />
     <section className="section wrap">
       <Label>Studio direction</Label>

@@ -5,6 +5,8 @@ node_modules/
 !.env.example
 .openai/local*
 out/
+.asset-work-*/
+content/.ingest.lock
 *.log
 .DS_Store
 next-env.d.ts

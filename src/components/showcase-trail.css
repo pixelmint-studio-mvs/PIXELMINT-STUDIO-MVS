@@ -1,0 +1,263 @@
+/* ==========================================================================
+   PIXELMINT STUDIO MVS — SHOWCASE INTERACTIVE IMAGE TRAIL
+   ========================================================================== */
+
+.showcase-trail-section {
+  position: relative;
+  background-color: #09120F;
+  color: #F2F1E9;
+  padding-block: clamp(70px, 8vw, 120px);
+  border-block: 1px solid #27392F;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.showcase-trail-ambient {
+  position: absolute;
+  top: 25%;
+  right: 10%;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(8, 199, 122, 0.09) 0%, transparent 70%);
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Header */
+.showcase-trail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.showcase-trail-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #08C77A;
+  margin-bottom: 14px;
+}
+
+.showcase-trail-kicker-dot {
+  width: 7px;
+  height: 7px;
+  background-color: #00E394;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #00E394;
+}
+
+.showcase-trail-header h2 {
+  font-size: clamp(2.8rem, 5.5vw, 5rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  margin: 0;
+  color: #F2F1E9;
+}
+
+.showcase-trail-header h2 em {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #08C77A;
+}
+
+.showcase-trail-meta {
+  max-width: 48ch;
+}
+
+.showcase-trail-meta p {
+  color: #A3ADA4;
+  font-size: clamp(0.96rem, 1.15vw, 1.1rem);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Interactive Canvas Stage */
+.showcase-trail-canvas-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(480px, 60vh, 620px);
+  border-radius: 16px;
+  border: 1px solid #27392F;
+  background: radial-gradient(ellipse at 50% 50%, rgba(14, 30, 24, 0.95) 0%, rgba(9, 18, 15, 0.99) 100%);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.35s ease;
+  cursor: crosshair;
+}
+
+.showcase-trail-canvas-stage:hover {
+  border-color: rgba(8, 199, 122, 0.45);
+}
+
+/* Fallback CSS for non-Tailwind setups */
+.pixelated-trail-container,
+.absolute.inset-0,
+.showcase-trail-canvas-stage > .pixelated-trail-container {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  pointer-events: auto !important;
+  touch-action: none !important;
+  cursor: crosshair !important;
+  z-index: 10 !important;
+}
+
+/* Background grid mesh */
+.showcase-trail-mesh {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(39, 57, 47, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(39, 57, 47, 0.2) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Center Prompt / Watermark */
+.showcase-trail-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+  width: 90%;
+  max-width: 600px;
+}
+
+.showcase-trail-watermark-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px dashed rgba(8, 199, 122, 0.4);
+  background: rgba(8, 199, 122, 0.08);
+  color: #08C77A;
+  margin-bottom: 18px;
+  animation: showcase-pulse 3s ease-in-out infinite;
+}
+
+@keyframes showcase-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 1; box-shadow: 0 0 20px rgba(8, 199, 122, 0.3); }
+}
+
+.showcase-trail-watermark h3 {
+  font-family: Geist, Arial, sans-serif;
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: rgba(242, 241, 233, 0.4);
+  margin: 0 0 8px;
+}
+
+.showcase-trail-watermark p {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(163, 173, 164, 0.5);
+  margin: 0;
+}
+
+/* Caliper Corner Pins */
+.showcase-corner-pin {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: #08C77A;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.6;
+}
+
+.showcase-corner-pin.pin-tl { top: 10px; left: 10px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.showcase-corner-pin.pin-tr { top: 10px; right: 10px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.showcase-corner-pin.pin-bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.showcase-corner-pin.pin-br { bottom: 10px; right: 10px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+/* Canvas Bottom HUD */
+.showcase-trail-hud {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-top: 1px solid rgba(39, 57, 47, 0.6);
+  background: rgba(9, 18, 15, 0.75);
+  backdrop-filter: blur(8px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.showcase-trail-hud-left {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #68756C;
+}
+
+.showcase-trail-hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #08C77A;
+}
+
+.hud-status-dot {
+  width: 6px;
+  height: 6px;
+  background-color: #00E394;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #00E394;
+  animation: hud-dot-pulse 2s ease-in-out infinite;
+}
+
+@keyframes hud-dot-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@media (max-width: 680px) {
+  .showcase-trail-canvas-stage {
+    height: 420px;
+  }
+  .showcase-trail-hud {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+}

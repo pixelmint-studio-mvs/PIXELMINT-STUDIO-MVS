@@ -1,4 +1,6 @@
-import { LeafHero, StudioFilms } from './Editorial';
+import { ShowcaseTrail } from './ShowcaseTrail';
+import { PavilionHero } from './PavilionHero';
+import './home-cover.css';
 import { SelectedSites } from './SelectedSites';
 import { Label, Pillars, Process, Team, Upcoming, Communities, Cta } from './Studio';
 import { FAQ, Identity } from './Explore';
@@ -7,13 +9,13 @@ import { stats } from '@/config/community';
 import { Testimonials, Arrival } from './StudioMotion';
 export function Home() {
   const verified = stats.filter(x => x.verified);
-  return <>
+  return <div className="home-edition">
     <Arrival />
-    <LeafHero />
+    <PavilionHero />
     <SelectedSites />
-    <StudioFilms />
-    <div id="studio"><Identity /></div>
     <Pillars />
+    <ShowcaseTrail />
+    <div id="studio"><Identity /></div>
     <Team />
     <Upcoming />
     {verified.length > 0 && <section className="wrap section">{verified.map(x => <p key={x.name}>{x.value} {x.name}</p>)}</section>}
@@ -32,5 +34,5 @@ export function Home() {
     <Testimonials />
     <FAQ />
     <Cta />
-  </>;
+  </div>;
 }

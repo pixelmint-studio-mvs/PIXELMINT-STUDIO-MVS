@@ -1,0 +1,42 @@
+{
+  "canva": [
+    "Create a poster canvas at its intended output size. Set margins, place one image and group related objects. Duplicate the page before experimenting so you can compare the two versions.",
+    "Choose the first, second and third things a viewer should notice. Set the title first, then use size and spacing to connect the event details. Inspect the poster as a thumbnail and record what you read first.",
+    "Build a reusable event template with a fixed title area, image slot and date block. Replace the title with a much longer one and revise the spacing until both versions work.",
+    "Assemble a small brand sheet with your event mark, two colours and type roles. Apply it to a poster and a social graphic. Compare them side by side and correct one inconsistency.",
+    "Choose type for a title, body and caption. Set a paragraph at two line lengths and inspect it on a phone. Print a small proof to compare body size and spacing with the screen version.",
+    "Translate the poster into a square and a tall story. Recompose the image crop and title in each format. Check that the date and call to action remain readable without zooming.",
+    "Prepare both a screen image and a print PDF using the printer's requested dimensions and bleed. Open each export outside the editor, inspect its edges and confirm its dimensions.",
+    "Arrange the campaign outputs on one review sheet. Ask someone to identify the event and next step in five seconds. Record their response and revise the weakest version."
+  ],
+  "figma": [
+    "Create desktop and phone frames for a booking screen. Name each layer by its role. Build the same short form in both frames and compare the available width.",
+    "Choose a spacing scale and apply it to headings, field groups and buttons. Make related items sit closer together. Check that the groupings still read when all colour is removed.",
+    "Create a button component with default, focused and disabled variants. Place instances in two frames, change the base padding and check that both instances update.",
+    "Place a label and icon inside an Auto Layout button. Try a longer label, then nest the button in a responsive row. Inspect what happens when the row becomes narrower than its contents.",
+    "Define semantic roles for background, text, accent and error. Apply them to one form, then swap the surface from light to dark. Check text, borders and focus indicators in both.",
+    "Connect a booking form, review screen and confirmation screen. Include a route back from review that preserves the input. Ask another person to complete a booking without hints.",
+    "Trace the full booking flow using the keyboard order you intend to support. Annotate the visible focus state, field errors and a usable recovery path for a failed submission.",
+    "Prepare a component sheet with states, spacing, text wrapping and behaviour at two widths. Give it to a peer and note any question they cannot answer from the handoff."
+  ],
+  "antigravity": [
+    "Translate a small interface brief into a user action and an observable result. Ask an assistant for an implementation plan, review its assumptions and choose one change to try.",
+    "Read a project skill or workflow guide. Identify its trigger, inputs and expected output. Write a short task that fits the guide and a second task that would require other instructions.",
+    "Choose one small feature, name the files it should affect and write an acceptance example. Review the generated change against that example before running the application.",
+    "Give an assistant an existing component and a request to add a new state. Compare the result with the existing spacing, colour and accessibility conventions; document one correction.",
+    "Split a form feature into entry, validation, submission and confirmation. Write a testable result for each step, including what a visitor sees after a failed request.",
+    "Read a generated diff one file at a time. Trace where input enters, where it changes and what gets saved. Flag an assumption and verify it against the surrounding code.",
+    "Reproduce a defect using the smallest sequence of actions. Record the expected and actual result, make one change and replay both that sequence and a neighbouring successful flow.",
+    "Record a walkthrough showing the original brief, a successful interaction and a recoverable failure. Include a short handoff explaining how to run the build and what you verified."
+  ],
+  "portfolio": [
+    "Name one audience for the portfolio and the work you want them to commission. Select three projects that support that aim and sketch a navigation map that gets a viewer to them quickly.",
+    "Write a one-sentence introduction explaining your discipline and contribution. Pair it with a project link and a short biography. Ask a reader what kind of work they think you do.",
+    "Outline a case study with a problem, constraint, decision and outcome. Gather one artefact that illustrates each stage. Remove images that repeat the same point.",
+    "List the tools used on one project and explain what each contributed. Identify your own responsibilities and credit collaborators alongside the relevant output.",
+    "Arrange project images from context to detail. Write a caption for each that explains a decision the viewer cannot infer from the image alone. Review the sequence on a phone.",
+    "Write one outcome supported by evidence from the project. Clearly distinguish measured results from observations. Confirm the names, permissions and roles in your credits.",
+    "Check the page at a narrow width and with larger text. Navigate to each project using only a keyboard. Add concise descriptions to informative images and fix any clipped content.",
+    "Open the portfolio as a first-time visitor. Check every project and contact link, inspect social preview imagery and proofread the case study. Record one change made after peer review."
+  ]
+}

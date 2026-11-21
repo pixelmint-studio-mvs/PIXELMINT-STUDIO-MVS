@@ -28,6 +28,9 @@ writeFileSync(configPath, JSON.stringify({
     id: 'qa',
     name: 'QA challenge',
     open: true
+  },{
+    id:'brief-bank',name:'Private test bank',open:true,
+    briefs:[{id:'first',theme:'Education',prompt:'Fixture A'},{id:'second',theme:'Culture',prompt:'Fixture B'}]
   }]
 }));
 const api = createCommunity({
@@ -128,6 +131,15 @@ try {
     await call(g + '/logout', {}, cookie);
     assert.equal((await call(g + '/me', undefined, cookie)).code, 401);
   }
+  const entrant={...data,programme:'brief-bank',formVersion:'2'};
+  assert.equal((await call('arena/register',entrant)).code,400);
+  const entrants=await Promise.all(['first','second','third'].map(name=>call('arena/register',{
+    ...entrant,email:name+'@example.test',disclosureConsent:'on'
+  })));
+  assert.deepEqual(entrants.map(r=>r.code).sort(),[201,201,409]);
+  const receipts=entrants.filter(r=>r.code===201);
+  assert.equal(new Set(receipts.map(r=>r.json.assignment.prompt)).size,2);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM member WHERE programme='brief-bank'").get().count,2);
   db.close();
   console.log('Local test records passed registration, session isolation, exam persistence/grading, registry lookup, private upload validation, retry and logout.');
 } finally {

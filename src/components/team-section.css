@@ -1,0 +1,1214 @@
+/* ==========================================================================
+   PIXELMINT STUDIO MVS — THE STUDIO ROSTER
+   Aligned with Studio Theme Typography, Geometry, and Color Tokens
+   ========================================================================== */
+
+:root {
+  --roster-bg: var(--midnight, #0b0b0c);
+  --roster-surface: #121814;
+  --roster-elevated: #16201a;
+  --roster-border: var(--edge, #34372f);
+  --roster-border-hover: rgba(23, 183, 109, 0.45);
+  --roster-emerald: var(--green, #17b76d);
+  --roster-bright: var(--ring, #14c575);
+  --roster-lime: var(--lime, #c6f432);
+  --roster-text-main: var(--paper, #fdfef8);
+  --roster-text-secondary: var(--muted, #b3b6ad);
+  --roster-text-muted: #727a6f;
+}
+
+.studio-roster-section {
+  position: relative;
+  background-color: var(--roster-bg);
+  color: var(--roster-text-main);
+  padding-block: clamp(80px, 9vw, 140px);
+  border-block: 1px solid var(--roster-border);
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* Subtle architectural coordinate grid in background */
+.studio-roster-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(52, 55, 47, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 55, 47, 0.25) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Ambient glow orb behind founder */
+.roster-ambient-glow {
+  position: absolute;
+  top: 15%;
+  left: 5%;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(23, 183, 109, 0.08) 0%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ——— SECTION HEADER ——— */
+.roster-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: clamp(48px, 6vw, 84px);
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--roster-border);
+  padding-bottom: clamp(24px, 3vw, 40px);
+}
+
+.roster-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--roster-emerald);
+  margin-bottom: 16px;
+}
+
+.roster-kicker-dot {
+  width: 7px;
+  height: 7px;
+  background-color: var(--roster-bright);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--roster-bright);
+  animation: roster-dot-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes roster-dot-pulse {
+
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+    box-shadow: 0 0 14px var(--roster-bright);
+  }
+}
+
+.roster-header h2 {
+  font-family: Geist, Arial, sans-serif;
+  font-size: clamp(3rem, 6vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  margin: 0;
+  color: var(--roster-text-main);
+}
+
+.roster-header h2 em {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--roster-emerald);
+}
+
+.roster-header-meta {
+  max-width: 42ch;
+}
+
+.roster-header-meta p {
+  color: var(--roster-text-secondary);
+  font-size: clamp(0.96rem, 1.15vw, 1.12rem);
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.roster-directory-tag {
+  display: inline-block;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.72rem;
+  color: var(--roster-text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ——— ASYMMETRIC TWO-COLUMN COMPOSITION ——— */
+.roster-composition {
+  display: grid;
+  grid-template-columns: minmax(380px, 1.05fr) minmax(420px, 1.25fr);
+  gap: clamp(28px, 3.5vw, 56px);
+  align-items: start;
+}
+
+/* ==========================================================================
+   FOUNDER PROFILE (FEATURED IDENTITY ANCHOR)
+   ========================================================================== */
+.founder-anchor {
+  position: sticky;
+  top: 104px;
+}
+
+.founder-identity-frame {
+  position: relative;
+  background: var(--roster-surface);
+  border: 1px solid var(--roster-border);
+  border-radius: var(--radius-md, 16px);
+  overflow: hidden;
+  padding: clamp(28px, 3.6vw, 44px);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+}
+
+.founder-identity-frame:hover {
+  border-color: rgba(23, 183, 109, 0.45);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 45px rgba(23, 183, 109, 0.14);
+}
+
+/* Technical top bar */
+.founder-top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--roster-border);
+  padding-bottom: 18px;
+  margin-bottom: clamp(20px, 2.5vw, 28px);
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--roster-text-muted);
+}
+
+.founder-index-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--roster-emerald);
+  font-weight: 600;
+}
+
+.founder-index-badge span {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.founder-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--roster-emerald);
+}
+
+.founder-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--roster-bright);
+  box-shadow: 0 0 8px var(--roster-bright);
+}
+
+/* ==========================================================================
+   MONOGRAM & IDENTITY MARKS
+   ========================================================================== */
+.monogram-stage {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--roster-border);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(14, 30, 24, 0.95) 0%, rgba(9, 18, 15, 0.99) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+
+.founder-stage {
+  aspect-ratio: 1.35;
+  margin-bottom: clamp(22px, 3vw, 32px);
+}
+
+.founder-identity-frame:hover .monogram-stage {
+  border-color: rgba(23, 183, 109, 0.5);
+  box-shadow: inset 0 0 40px rgba(23, 183, 109, 0.12), 0 0 35px rgba(23, 183, 109, 0.15);
+}
+
+.monogram-ambient-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(23, 183, 109, 0.22) 0%, transparent 70%);
+  opacity: 0.6;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.founder-identity-frame:hover .monogram-ambient-glow,
+.roster-member-card:hover .monogram-ambient-glow {
+  opacity: 1;
+}
+
+.monogram-grid-mesh {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(39, 57, 47, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(39, 57, 47, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+  pointer-events: none;
+}
+
+.monogram-rings-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: monogram-spin 60s linear infinite;
+  transform-origin: center center;
+}
+
+@keyframes monogram-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.founder-monogram-display {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display, Geist, Arial, sans-serif);
+  font-size: clamp(4.5rem, 8vw, 7rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: linear-gradient(135deg, #F2F1E9 0%, #17b76d 50%, #c6f432 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(23, 183, 109, 0.3);
+  user-select: none;
+  transition: transform 0.4s ease;
+}
+
+.founder-identity-frame:hover .founder-monogram-display {
+  transform: scale(1.05);
+}
+
+.member-stage {
+  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+}
+
+.member-linework-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.member-monogram-display {
+  position: relative;
+  z-index: 2;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: clamp(2.4rem, 3.5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--roster-text-main);
+  background: linear-gradient(135deg, #F2F1E9 20%, #17b76d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+  transition: transform 0.35s ease;
+}
+
+.roster-member-card:hover .member-monogram-display {
+  transform: scale(1.08);
+}
+
+.open-seat-stage {
+  border-style: dashed !important;
+  border-color: rgba(23, 183, 109, 0.4) !important;
+}
+
+.open-seat-plus-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px dashed rgba(23, 183, 109, 0.5);
+  background: rgba(23, 183, 109, 0.08);
+  color: var(--roster-bright);
+  display: grid;
+  place-items: center;
+  transition: all 0.35s ease;
+  z-index: 2;
+}
+
+.roster-open-seat-card:hover .open-seat-plus-icon {
+  background: var(--roster-lime);
+  color: #08120e;
+  border-color: var(--roster-lime);
+  transform: rotate(90deg) scale(1.1);
+  box-shadow: 0 0 25px rgba(198, 244, 50, 0.4);
+}
+
+.open-seat-highlight {
+  color: var(--roster-lime) !important;
+}
+
+.open-seat-action-row {
+  margin-top: 20px;
+}
+
+.open-seat-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  background: rgba(23, 183, 109, 0.15);
+  border: 1px solid var(--roster-emerald);
+  color: var(--roster-bright);
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.open-seat-cta-button:hover,
+.roster-open-seat-card:hover .open-seat-cta-button {
+  background: var(--roster-lime);
+  border-color: var(--roster-lime);
+  color: #08120e;
+  box-shadow: 0 0 20px rgba(198, 244, 50, 0.35);
+}
+
+/* Precision Corner Pins */
+.sculpture-corner-pin {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  z-index: 2;
+  border-color: var(--roster-emerald);
+  opacity: 0.5;
+  transition: opacity 0.35s ease, border-color 0.35s ease;
+}
+
+.founder-identity-frame:hover .sculpture-corner-pin,
+.roster-member-card:hover .sculpture-corner-pin,
+.roster-open-seat-card:hover .sculpture-corner-pin {
+  opacity: 1;
+  border-color: var(--roster-bright);
+}
+
+.pin-tl {
+  top: 8px;
+  left: 8px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.pin-tr {
+  top: 8px;
+  right: 8px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.pin-bl {
+  bottom: 8px;
+  left: 8px;
+  border-bottom: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.pin-br {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.founder-sculpture-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--roster-text-secondary);
+  border: 1px solid var(--roster-border);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(9, 18, 15, 0.75);
+  backdrop-filter: blur(8px);
+  z-index: 2;
+}
+
+.founder-sculpture-badge span {
+  color: var(--roster-emerald);
+  font-weight: 600;
+}
+
+/* Founder Typography & Details */
+.founder-label-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--roster-lime);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.founder-identity-frame h3 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--roster-text-main);
+  margin: 0 0 6px;
+}
+
+.founder-designation {
+  display: block;
+  font-size: 1.04rem;
+  font-weight: 500;
+  color: var(--roster-emerald);
+  margin-bottom: 20px;
+}
+
+.founder-thesis {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: #dbe4dc;
+  border-left: 2px solid var(--roster-emerald);
+  padding-left: 18px;
+  margin: 0 0 20px;
+}
+
+.founder-description {
+  color: var(--roster-text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+
+.roster-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+  list-style: none;
+  padding: 0;
+}
+
+.roster-tag-item {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: rgba(39, 57, 47, 0.3);
+  border: 1px solid var(--roster-border);
+  color: var(--roster-text-secondary);
+  transition: all 0.25s;
+}
+
+.founder-identity-frame:hover .roster-tag-item,
+.roster-member-card:hover .roster-tag-item {
+  border-color: rgba(23, 183, 109, 0.35);
+  color: var(--roster-text-main);
+}
+
+.roster-links-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--roster-border);
+  padding-top: 20px;
+}
+
+.roster-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--roster-text-secondary);
+  text-decoration: none;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.roster-link:hover {
+  color: var(--roster-bright);
+  transform: translateY(-1px);
+}
+
+.roster-link svg {
+  transition: transform 0.25s ease;
+}
+
+.roster-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   CORE TEAM — EDITORIAL MEMBER DIRECTORY (VERTICAL STACK)
+   ========================================================================== */
+.roster-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3vw, 36px);
+}
+
+.roster-member-card {
+  position: relative;
+  background: var(--roster-surface);
+  border: 1px solid var(--roster-border);
+  border-radius: 16px;
+  padding: clamp(24px, 3vw, 36px);
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+}
+
+.roster-member-card:hover {
+  background: var(--roster-elevated);
+  border-color: var(--roster-border-hover);
+  transform: translateX(4px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 35px rgba(23, 183, 109, 0.12);
+}
+
+/* Upper Visual Area: Monogram Stage + Discipline Signature Visual */
+.member-card-upper {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) 1fr;
+  gap: clamp(20px, 2.5vw, 32px);
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.member-upper-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 0;
+  min-width: 0;
+}
+
+.member-meta-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--roster-border);
+  padding-bottom: 10px;
+}
+
+.member-index-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.roster-member-index {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--roster-emerald);
+  line-height: 1;
+}
+
+.member-spec-ref {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--roster-text-muted);
+}
+
+.member-discipline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--roster-emerald);
+  font-weight: 600;
+  background: rgba(23, 183, 109, 0.08);
+  border: 1px solid rgba(23, 183, 109, 0.25);
+  padding: 4px 9px;
+  border-radius: 4px;
+}
+
+.badge-pulse-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--roster-emerald);
+  box-shadow: 0 0 6px var(--roster-emerald);
+  display: inline-block;
+  animation: roster-dot-pulse 2.2s infinite ease-in-out;
+}
+
+.open-dot {
+  background: var(--roster-lime);
+  box-shadow: 0 0 6px var(--roster-lime);
+}
+
+/* ——— DISCIPLINE SIGNATURE CANVAS ——— */
+.discipline-signature-canvas {
+  position: relative;
+  width: 100%;
+  height: 105px;
+  background: rgba(8, 16, 12, 0.65);
+  border: 1px solid rgba(52, 55, 47, 0.45);
+  border-radius: 8px;
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.roster-member-card:hover .discipline-signature-canvas {
+  border-color: rgba(23, 183, 109, 0.45);
+  background: rgba(12, 24, 18, 0.85);
+  box-shadow: inset 0 0 24px rgba(23, 183, 109, 0.08);
+}
+
+.roster-open-seat-card:hover .discipline-signature-canvas {
+  border-color: rgba(198, 244, 50, 0.5);
+  background: rgba(15, 28, 20, 0.9);
+  box-shadow: inset 0 0 24px rgba(198, 244, 50, 0.1);
+}
+
+.signature-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.member-meta-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px dashed var(--roster-border);
+  padding-top: 8px;
+}
+
+.member-focus-pill {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--roster-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.open-focus {
+  color: var(--roster-lime);
+}
+
+.member-render-signature {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--roster-text-muted);
+  white-space: nowrap;
+}
+
+/* Member Body Details */
+.member-card-body h3 {
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--roster-text-main);
+  margin: 0 0 4px;
+}
+
+.roster-member-title {
+  display: block;
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--roster-emerald);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.roster-member-desc {
+  color: var(--roster-text-secondary);
+  font-size: 0.93rem;
+  line-height: 1.62;
+  margin-bottom: 20px;
+  max-width: 58ch;
+}
+
+/* ==========================================================================
+   OPEN SEAT / HIRING EXPERIENCE (INDEX 05)
+   ========================================================================== */
+.roster-open-seat-card {
+  position: relative;
+  background: linear-gradient(145deg, rgba(16, 26, 21, 0.85) 0%, rgba(9, 18, 15, 0.95) 100%);
+  border: 1.5px dashed rgba(23, 183, 109, 0.45);
+  border-radius: 16px;
+  padding: clamp(26px, 3.2vw, 38px);
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-align: left;
+}
+
+.roster-open-seat-card:hover {
+  border-color: var(--roster-bright);
+  background: linear-gradient(145deg, rgba(20, 36, 27, 0.95) 0%, rgba(12, 24, 18, 0.98) 100%);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5), 0 0 40px rgba(23, 183, 109, 0.18);
+  transform: translateX(4px);
+}
+
+/* ==========================================================================
+   TALENT REGISTRATION DIALOG / MODAL
+   ========================================================================== */
+.talent-modal-dialog {
+  width: min(620px, 94vw);
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--roster-border);
+  border-radius: 16px;
+  background: #0d1712;
+  color: var(--roster-text-main);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(23, 183, 109, 0.15);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.talent-modal-dialog::backdrop {
+  background: rgba(4, 9, 7, 0.85);
+  backdrop-filter: blur(14px);
+}
+
+.talent-modal-shell {
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.talent-modal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--roster-border);
+  padding-bottom: 18px;
+}
+
+.talent-modal-kicker {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--roster-emerald);
+}
+
+.talent-modal-title {
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--roster-text-main);
+  margin: 6px 0 0;
+}
+
+.talent-modal-close {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--roster-border);
+  color: var(--roster-text-secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.talent-modal-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--roster-text-main);
+}
+
+.talent-modal-intro {
+  color: var(--roster-text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+.talent-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.talent-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 580px) {
+  .talent-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.talent-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.talent-form-field label {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--roster-text-secondary);
+  font-weight: 550;
+}
+
+.talent-form-field input,
+.talent-form-field select,
+.talent-form-field textarea {
+  width: 100%;
+  background: rgba(16, 26, 21, 0.8);
+  border: 1px solid var(--roster-border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: var(--roster-text-main);
+  font-size: 0.92rem;
+  font-family: inherit;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.talent-form-field input:focus,
+.talent-form-field select:focus,
+.talent-form-field textarea:focus {
+  outline: none;
+  border-color: var(--roster-emerald);
+  background: rgba(20, 34, 26, 0.95);
+  box-shadow: 0 0 0 3px rgba(23, 183, 109, 0.15);
+}
+
+.talent-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.talent-form-note {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.7rem;
+  color: var(--roster-text-muted);
+}
+
+.talent-modal-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--roster-emerald);
+  color: #08120e;
+  padding: 12px 22px;
+  border-radius: 6px;
+  font-weight: 650;
+  font-size: 0.92rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.talent-modal-primary-btn:hover {
+  background: var(--roster-bright);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(23, 183, 109, 0.35);
+}
+
+.talent-success-view {
+  text-align: center;
+  padding: 24px 8px;
+}
+
+.talent-success-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(23, 183, 109, 0.12);
+  color: var(--roster-emerald);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border: 1px solid rgba(23, 183, 109, 0.35);
+  box-shadow: 0 0 24px rgba(23, 183, 109, 0.25);
+}
+
+.talent-success-view h4 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--roster-text-main);
+  margin: 0 0 10px;
+}
+
+.talent-success-view p {
+  color: var(--roster-text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  max-width: 48ch;
+  margin: 0 auto 18px;
+}
+
+.talent-success-lead strong {
+  color: var(--roster-emerald);
+}
+
+/* Success View Receipt Card */
+.talent-success-receipt {
+  background: rgba(11, 11, 12, 0.75);
+  border: 1px solid var(--roster-border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 0 auto 18px;
+  text-align: left;
+  max-width: 460px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.receipt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed rgba(52, 55, 47, 0.6);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--roster-text-muted);
+}
+
+.receipt-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--roster-emerald);
+  box-shadow: 0 0 8px var(--roster-emerald);
+}
+
+.receipt-title {
+  flex: 1;
+}
+
+.receipt-badge {
+  background: rgba(23, 183, 109, 0.15);
+  color: var(--roster-emerald);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border: 1px solid rgba(23, 183, 109, 0.3);
+  letter-spacing: 0.06em;
+}
+
+.receipt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  gap: 12px;
+}
+
+.receipt-label {
+  color: var(--roster-text-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt-val {
+  color: var(--roster-text-main);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-all;
+}
+
+.receipt-email {
+  color: var(--roster-emerald);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+}
+
+.receipt-link {
+  color: var(--roster-emerald);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+}
+
+.receipt-status-ok {
+  color: var(--roster-lime);
+  font-size: 0.76rem;
+}
+
+.talent-review-note {
+  font-size: 0.8rem !important;
+  color: var(--roster-text-muted) !important;
+  margin-bottom: 22px !important;
+  max-width: 48ch !important;
+}
+
+.talent-review-note code {
+  color: var(--roster-emerald);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  background: rgba(23, 183, 109, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(23, 183, 109, 0.2);
+}
+
+.talent-success-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.talent-modal-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--roster-border);
+  background: rgba(22, 32, 26, 0.65);
+  color: var(--roster-text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.talent-modal-secondary-link:hover {
+  border-color: var(--roster-emerald);
+  color: var(--roster-text-main);
+  background: rgba(23, 183, 109, 0.12);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .roster-composition {
+    grid-template-columns: 1fr;
+  }
+
+  .founder-anchor {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .member-card-upper {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .member-stage {
+    aspect-ratio: 1.25;
+    min-height: 180px;
+  }
+  .discipline-signature-canvas {
+    height: 95px;
+  }
+
+  .member-upper-meta {
+    padding: 0;
+  }
+
+
+  .roster-links-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .open-seat-action-row {
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .roster-kicker-dot,
+  .founder-identity-frame,
+  .roster-member-card,
+  .roster-open-seat-card,
+  .open-seat-plus-icon,
+  .roster-link svg,
+  .monogram-rings-svg {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

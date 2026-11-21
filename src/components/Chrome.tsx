@@ -47,13 +47,16 @@ export function Header() {
       mq.removeEventListener('change', onWidth);
     };
   }, [open]);
-  return <header className="masthead">
+  return <header className="masthead" data-home={path === '/' ? true : undefined}>
     <div className="wrap navrow">
       <div onClick={() => setOpen(false)}>
         <Wordmark />
       </div>
       <nav id="menu" aria-label="Main" className={'navlinks ' + (open ? 'open' : '')}>
-        {nav.map(([name, href]) => <Link key={href} href={href} aria-current={path?.startsWith(href) ? 'page' : undefined} onClick={() => setOpen(false)}>{name}</Link>)}
+        {nav.map(([name, href]) => {
+          const isCurrent = href === '/' ? path === '/' : path?.startsWith(href);
+          return <Link key={href} href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => setOpen(false)}>{name}</Link>;
+        })}
         <Link className="button primary mobile-cta" onClick={() => setOpen(false)} href="/contact">Start a project <Plus size={16} /></Link>
       </nav>
       <Link className="button primary header-cta" href="/contact">Start a project <Plus size={16} /></Link>
@@ -72,13 +75,13 @@ export function Footer() {
         </div>
         <div>
           <h3>Studio</h3>
-          {nav.slice(0, 4).map(([x, h]) => <Link key={x} href={h}>{x}</Link>)}
+          {nav.slice(0, 5).map(([x, h]) => <Link key={x} href={h}>{x}</Link>)}
         </div>
         <div>
           <h3>Community</h3>
           <Link href="/society">PixelMint Society</Link>
           <Link href="/arena">AI Creative Arena</Link>
-          <Link href="/work/archi-draft">Upcoming projects</Link>
+          <Link href="/work/archidraft">ARCHI DRAFT Platform</Link>
         </div>
         <div>
           <h3>Contact</h3>

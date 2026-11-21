@@ -24,34 +24,9 @@ All paths below are relative to `public/`. Blank spaces reserve the final media 
 
 ## Design archive
 
-The 24 reserved destination names are listed below. Original filenames, categories, credits and display titles should be taken from the authentic artwork when supplied. Aim for a long edge of 1600 px or more and retain the original aspect ratio.
+The Showcase reads the generated collection in `content/media.manifest.json`. Add source artwork to the sibling logos, posters, thumbnails, visiting cards or motion folders, edit `content/media.overrides.json` and run `npm run assets:ingest`. Responsive image sizes, redacted print copies, video posters and film previews are generated in `public/media/`.
 
-- `showcase/piece-01.webp`
-- `showcase/piece-02.webp`
-- `showcase/piece-03.webp`
-- `showcase/piece-04.webp`
-- `showcase/piece-05.webp`
-- `showcase/piece-06.webp`
-- `showcase/piece-07.webp`
-- `showcase/piece-08.webp`
-- `showcase/piece-09.webp`
-- `showcase/piece-10.webp`
-- `showcase/piece-11.webp`
-- `showcase/piece-12.webp`
-- `showcase/piece-13.webp`
-- `showcase/piece-14.webp`
-- `showcase/piece-15.webp`
-- `showcase/piece-16.webp`
-- `showcase/piece-17.webp`
-- `showcase/piece-18.webp`
-- `showcase/piece-19.webp`
-- `showcase/piece-20.webp`
-- `showcase/piece-21.webp`
-- `showcase/piece-22.webp`
-- `showcase/piece-23.webp`
-- `showcase/piece-24.webp`
-
-Create the relevant directory when adding the first asset. For an archive piece, also set its title, category and alt text in `src/config/community.ts`. The page shows only complete entries. Real portfolio images can use a different filename through the project's `media` field. Team portraits should keep the face in the centre of the crop. The concept projects use editable CSS compositions and do not require external artwork.
+Real portfolio images can use a different filename through the project's `media` field. Team portraits should keep the face in the centre of the crop. The concept projects use editable CSS compositions and do not require external artwork.
 
 ## Typography
 

@@ -1,0 +1,14 @@
+.studio-desk{max-width:62rem;margin:auto;padding:clamp(6rem,13vh,10rem) max(1.25rem,4vw) 6rem;min-height:85vh}
+.studio-desk h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1.02;margin:0 0 1rem;letter-spacing:-.045em}
+.studio-desk h2,.member-record h3{margin:1.6em 0 .55em}
+.desk-tabs,.record-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.25rem 0}
+.studio-desk button,.record-actions a{font:inherit;padding:.65rem 1rem;min-height:44px;border:1px solid currentColor;border-radius:.6rem;cursor:pointer}
+.desk-tabs button[aria-pressed=true]{background:#c3ff56;color:#141914}
+.desk-card,.record-panel{padding:1rem 1.2rem;border:1px solid currentColor;border-radius:.8rem;margin:1rem 0}
+.desk-card summary{cursor:pointer;display:flex;gap:.75rem;flex-wrap:wrap;align-items:baseline}
+.desk-card summary strong{margin-right:auto}.desk-record,.member-record,.receipt-code{overflow-wrap:anywhere}
+.desk-record p,.member-record p{line-height:1.55}
+.member-record .module-list{list-style:none;padding:0}.module-list li{border-bottom:1px solid #89979555}
+.module-list label{display:flex;align-items:center;gap:.85rem;min-height:48px;cursor:pointer}.module-list input{width:1.15rem;height:1.15rem;accent-color:#598818}
+.gallery-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:1.4rem;margin:2rem 0}
+.gallery-wall figure{margin:0}.gallery-wall img{width:100%;height:auto;max-height:65vh;object-fit:contain;background:#12181a}.gallery-wall figcaption{padding:.7rem 0}

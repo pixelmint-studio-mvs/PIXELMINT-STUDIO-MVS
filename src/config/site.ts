@@ -1,6 +1,6 @@
 export const studio = {
   name: 'PixelMint Studio MVS',
-  email: 'pixelmintstudio01@gmail.com',
+  email: 'pixelmintstudiomvs@gmail.com',
   whatsapp: 'https://wa.me/message/MXDTOQYESBIAF1',
   linkedin: 'https://www.linkedin.com/company/pixelmintstudiomvs/',
   instagram: 'https://www.instagram.com/_pixelmint_studio',
@@ -9,7 +9,7 @@ export const studio = {
   positioning: 'Pixelmint Studio helps creators, businesses, and startups build their presence through visual design and digital products—from posters and thumbnails to websites, apps, and SaaS solutions.',
   origin: process.env.NEXT_PUBLIC_SITE_URL || 'https://pixelmint-studio-mvs.squarefrost32.chatgpt.site'
 };
-export const nav = [['Services', '/services'], ['Work', '/work'], ['Showcase', '/showcase'], ['About', '/about'], ['Society', '/society'], ['Arena', '/arena']] as const;
+export const nav = [['Home', '/'], ['Services', '/services'], ['Work', '/work'], ['Showcase', '/showcase'], ['About', '/about'], ['Society', '/society'], ['Arena', '/arena']] as const;
 export const services = [{
   slug: 'visual-design',
   name: 'Visual & graphic design',
@@ -60,13 +60,13 @@ export const team = [{
   url: 'https://www.linkedin.com/in/mohammed-anas-30110b35b',
   extra: [['Portfolio', 'https://anasbio.vercel.app/'], ['GitHub', 'https://github.com/ansuu27tech']]
 }, {
-  name: 'P Mohammed Janis',
-  initials: 'PJ',
-  role: 'Lead Full Stack Developer',
-  bio: 'Builds the digital products, cloud infrastructure and integrations behind the studio’s work.',
-  tags: ['React / Next.js', 'Node.js', 'Cloud'],
-  url: 'https://www.linkedin.com/in/pmdjanis07',
-  extra: [['Portfolio', 'https://shadebio.vercel.app/']]
+  name: 'Ashraf Bari',
+  initials: 'AB',
+  role: 'Marketing & Growth Strategist',
+  bio: 'Connects the studio’s work with audiences through search, campaigns and business development.',
+  tags: ['SEO', 'Growth marketing', 'Lead generation'],
+  url: 'https://www.linkedin.com/in/ashraf-bari007',
+  extra: []
 }, {
   name: 'Ajmal Basheer A',
   initials: 'AB',
@@ -76,13 +76,13 @@ export const team = [{
   url: 'https://www.linkedin.com/in/ajmal-basheer-00a942340',
   extra: []
 }, {
-  name: 'Ashraf Bari',
-  initials: 'AB',
-  role: 'Marketing & Growth Strategist',
-  bio: 'Connects the studio’s work with audiences through search, campaigns and business development.',
-  tags: ['SEO', 'Growth marketing', 'Lead generation'],
-  url: 'https://www.linkedin.com/in/ashraf-bari007',
-  extra: []
+  name: 'P Mohammed Janis',
+  initials: 'PJ',
+  role: 'Lead Full Stack Developer',
+  bio: 'Builds the digital products, cloud infrastructure and integrations behind the studio’s work.',
+  tags: ['React / Next.js', 'Node.js', 'Cloud'],
+  url: 'https://www.linkedin.com/in/pmdjanis07',
+  extra: [['Portfolio', 'https://shadebio.vercel.app/']]
 }];
 export const steps = [['Discovery & consultation', 'We listen to the idea, the audience and the problem you want to solve.', 'Project brief'], ['Research & strategy', 'We review the landscape and agree on the project’s priorities.', 'Creative direction'], ['Wireframing', 'We map the content and the paths people will take.', 'Wireframes'], ['Visual & UI design', 'We turn the structure into a coherent look across screens and media.', 'Design system'], ['Development', 'We build the agreed features and connect the parts that need to work together.', 'Working build'], ['Testing & optimisation', 'We check real journeys, device layouts and the details that affect everyday use.', 'Tested release'], ['Launch', 'We prepare the approved work for its audience and hand over the essentials.', 'Launch handover'], ['Ongoing support', 'We agree on any maintenance, updates or follow-on work the project needs.', 'Support plan']];
 export const faq = [['Studio', 'What does MVS stand for?', 'Media and Visual Systems. It describes how we carry a brand’s ideas from visual communication into websites, apps and digital products.'], ['Studio', 'Who can work with PixelMint?', 'We work with creators, businesses, founders and growing brands. Share your location and project requirements through the planner to discuss working together remotely.'], ['Services', 'Can I request just a poster or thumbnail?', 'Yes. The visual design service includes individual posters, thumbnails and campaign assets, as well as full brand identities.'], ['Services', 'Do you build websites, Android apps and SaaS products?', 'Yes. We scope the design, development and integrations around the product you need.'], ['Projects', 'How long does a project take?', 'The team reviews the brief, deliverables and dependencies before agreeing a timeline with you.'], ['Projects', 'How do revisions and maintenance work?', 'Revision rounds and any post-launch support are agreed as part of your project scope.'], ['Community', 'What is PixelMint Society?', 'Society is the studio’s learning community. Its free learning tracks bring creative and technical skills together. Course and intake details appear on the Society page when confirmed.'], ['Community', 'How do I enter the AI Creative Arena?', 'Visit Arena to check the current challenge, rules and entry status. Registration opens when a challenge is announced.']];

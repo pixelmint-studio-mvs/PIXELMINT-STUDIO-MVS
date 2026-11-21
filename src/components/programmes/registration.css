@@ -1,0 +1,63 @@
+.programme-registration {
+  --reg-ink:#131816; --reg-paper:#fff; --reg-line:#ced5cc;
+  color:var(--reg-ink); display:grid; grid-template-columns:minmax(0,1.45fr) minmax(240px,.85fr);
+  gap:clamp(16px,3vw,48px); align-items:start; text-align:left; color-scheme:light;
+}
+.reg-paper {background:var(--reg-paper); min-width:0; padding:clamp(20px,3.35vw,48px); border:1px solid var(--reg-line); border-radius:20px;}
+.reg-head h2,.reg-group h3,.reg-exam-guide h3 {margin:0;color:var(--reg-ink);font-family:Geist,Arial,sans-serif;letter-spacing:-.045em;text-transform:none;}
+.reg-head h2 {font-size:clamp(1.8rem,3.4vw,3.1rem);line-height:1.04;}
+.reg-head>p,.reg-exam-guide p {color:#424c42;max-width:52ch;font-size:1rem;margin:12px 0 0;line-height:1.55;}
+.reg-head .reg-closed {display:flex;align-items:flex-start;gap:9px;background:#f4f6ef;color:#394336;padding:12px 14px;border-radius:7px;}
+.reg-closed svg {flex:none;margin-top:3px;}
+.reg-all {border:0;padding:0;margin:12px 0 0;min-width:0;}
+.reg-sr,.reg-honey {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;}
+.reg-group {padding:22px 0;border-bottom:1px solid var(--reg-line);}
+.reg-group h3 {font-size:1.15rem;line-height:1.3;margin:0 0 15px;font-weight:650;}
+.reg-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;}
+.reg-field {min-width:0;}
+.reg-field>label {display:block;color:var(--reg-ink);font:560 .9rem/1.4 Geist,Arial,sans-serif;margin:0 0 5px;}
+.reg-field>label span {color:#586456;font-weight:400;}
+.reg-field input,.reg-field select,.reg-field textarea {box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:46px;border:1px solid #aab4a7;background:white;color:var(--reg-ink);border-radius:5px;padding:9px 10px;font:400 1rem/1.3 Geist,Arial,sans-serif;}
+.reg-field select {appearance:auto;}
+.reg-field :is(input,select,textarea):disabled {opacity:1;background:#f1f3ee;color:#596456;border-color:#ced4c8;cursor:default;}
+.reg-group [aria-invalid="true"] {border-color:#a42d23;}
+.reg-feedback {display:block;color:#922d25;font-size:.875rem;line-height:1.35;margin-top:5px;}
+.reg-check {display:grid;grid-template-columns:20px 1fr;align-items:baseline;gap:0 9px;min-height:44px;margin:4px 0;font-size:.95rem;line-height:1.5;}
+.reg-check>input {align-self:start;width:19px;height:19px;margin:2px 0 0;padding:0;accent-color:#164c37;}
+.reg-check label {display:block;color:var(--reg-ink);margin:0;padding:0 0 8px;font-weight:400;}
+.reg-check .reg-feedback {grid-column:2;}
+.reg-check a,.reg-return,.reg-exam-guide a,.reg-summary a {color:inherit;text-decoration:underline;text-underline-offset:.2em;}
+.reg-return,.reg-exam-guide a {display:inline-flex;align-items:center;min-height:44px;font-size:.94rem;}
+.reg-actions {display:flex;align-items:center;margin-top:20px;}
+.reg-submit {border:0;border-radius:7px;background:#17251c;color:#fff;min-height:48px;padding:9px 18px;font-weight:650;}
+.reg-arena .reg-submit:enabled {color:#11160e;background:var(--lime);}
+.reg-submit:disabled {cursor:default;background:#e0e5da;color:#495046;}
+.reg-return {margin-top:6px;}
+.reg-summary {background:#fff3ec;border:1px solid #c18d75;color:#672d20;border-radius:6px;padding:12px;margin-top:14px;}
+.reg-summary ul {padding-left:20px;margin:6px 0 0;}
+.reg-summary:focus,.programme-registration :is(a,button,input,select,textarea):focus-visible {outline:3px solid #1a5d3c;outline-offset:3px;}
+.programme-verify-widget {margin-top:16px;}
+.brief-machine {position:relative;color:#f5f7ec;background:#151914;border:1px solid #3b4737;border-radius:18px;overflow:hidden;text-align:left;min-width:0;align-self:start;color-scheme:dark;}
+.brief-machine-top {display:flex;align-items:center;justify-content:space-between;min-height:62px;padding:8px clamp(15px,2.3vw,30px);border-bottom:1px solid #3d4939;}
+.brief-machine-top>span {display:flex;align-items:center;gap:9px;font:500 .88rem/1.35 var(--mono);}
+.brief-machine-top svg {color:var(--lime);}
+.brief-machine-top button,.brief-skip {display:inline-flex;align-items:center;justify-content:center;color:#e9efdc;background:transparent;border:1px solid #65725e;border-radius:9px;min-height:44px;min-width:44px;}
+.brief-window {position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:clamp(155px,23vw,320px);padding:clamp(20px,2.6vw,42px);background:radial-gradient(ellipse at 92% 4%,#32432b 0%,#1c241b 35%,#151914 78%);}
+.brief-window::before {content:"";position:absolute;inset:0;z-index:-1;opacity:.26;background-image:linear-gradient(90deg,#5a6c4b 1px,transparent 1px),linear-gradient(#5a6c4b 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(150deg,transparent 36%,black);}
+.brief-registration-mark {color:var(--lime);letter-spacing:-.065em;font:710 clamp(2.2rem,4.1vw,4rem)/.94 var(--serif);margin:0 0 .12em;}
+.brief-machine-title {color:#f8f9ed;display:block;max-width:100%;font:710 clamp(2.3rem,4.1vw,4.25rem)/.93 var(--serif);letter-spacing:-.025em;text-transform:uppercase;overflow-wrap:break-word;animation:brief-step .35s cubic-bezier(.22,1,.36,1) both;}
+.brief-fiducials {position:absolute;right:17px;top:17px;width:12px;height:12px;border-top:1px solid #a8b995;border-right:1px solid #a8b995;}
+.brief-machine-foot {border-top:1px solid #3d4939;padding:17px clamp(15px,2.3vw,30px) 20px;}
+.brief-machine-foot p {color:#d7ddcf;margin:0;font-size:.97rem;line-height:1.5;max-width:45ch;}
+.brief-machine button:focus-visible {outline:3px solid var(--lime);outline-offset:2px;}
+.brief-skip {padding:0 13px;}
+.reg-exam-guide {background:#edf2e5;border:1px solid #c5d2b9;border-radius:18px;padding:clamp(20px,3vw,36px);color:#1b3322;}
+.reg-exam-guide>svg {width:42px;height:42px;padding:8px;border-radius:50%;background:#d9e5cc;margin-bottom:10px;}
+.reg-exam-guide h3 {font-size:clamp(1.5rem,2.1vw,2.2rem);line-height:1.08;}
+.reg-exam-guide a {margin-top:9px;}
+@keyframes brief-step {from {transform:translateY(.24em);opacity:.3;}to {transform:none;opacity:1;}}
+@media(min-width:761px) {.programme-registration>.brief-machine,.programme-registration>.reg-exam-guide {position:sticky;top:95px;}}
+@media(max-width:760px) {.programme-registration {grid-template-columns:minmax(0,1fr);}.reg-paper {border-radius:13px;}.brief-window {min-height:160px;}.reg-fields {gap:14px 12px;}}
+@media(max-width:455px) {.reg-fields {grid-template-columns:1fr;}.reg-paper {padding:18px 15px;}}
+@media(prefers-reduced-motion:reduce) {.brief-machine-title {animation:none;}}
+

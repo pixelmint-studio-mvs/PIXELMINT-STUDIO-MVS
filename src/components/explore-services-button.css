@@ -1,0 +1,332 @@
+/* ==========================================================================
+   PIXELMINT STUDIO MVS — EXPLORE SERVICES SIGNATURE ANIMATED BUTTON
+   Aligned with Studio Theme: Dark Emerald Chassis, Micro Pixel Matrix &
+   Kinetic Dual-Layer Typographic Roller
+   ========================================================================== */
+
+.pixelmint-explore-btn {
+  --btn-bg: #0c1812;
+  --btn-bg-hover: #12241b;
+  --btn-border: rgba(23, 183, 109, 0.35);
+  --btn-border-hover: rgba(198, 244, 50, 0.75);
+  --btn-emerald: var(--green, #17b76d);
+  --btn-bright: var(--ring, #14c575);
+  --btn-lime: var(--lime, #c6f432);
+  --btn-text: var(--paper, #fdfef8);
+  --btn-muted: #7fa189;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px 10px 14px;
+  margin-top: clamp(1.4rem, 2.2vw, 2.2rem);
+  background: linear-gradient(145deg, var(--btn-bg) 0%, #15291e 100%);
+  border: 1px solid var(--btn-border);
+  border-radius: 12px;
+  color: var(--btn-text);
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  box-shadow: 
+    0 4px 22px rgba(12, 24, 18, 0.18),
+    0 1px 3px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: 
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.35s ease;
+  user-select: none;
+  max-width: fit-content;
+}
+
+.pixelmint-explore-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--btn-border-hover);
+  background: linear-gradient(145deg, var(--btn-bg-hover) 0%, #193627 100%);
+  box-shadow: 
+    0 16px 38px rgba(12, 24, 18, 0.32),
+    0 0 28px rgba(23, 183, 109, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.pixelmint-explore-btn:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 
+    0 4px 12px rgba(12, 24, 18, 0.2),
+    0 0 12px rgba(23, 183, 109, 0.15);
+}
+
+.pixelmint-explore-btn:focus-visible {
+  outline: none;
+  border-color: var(--btn-lime);
+  box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.35);
+}
+
+/* ——— CORNER CALIPER PRECISION PINS ——— */
+.exp-caliper {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: var(--btn-emerald);
+  pointer-events: none;
+  opacity: 0.6;
+  transition: opacity 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  z-index: 3;
+}
+
+.exp-tl { top: 4px; left: 4px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.exp-tr { top: 4px; right: 4px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.exp-bl { bottom: 4px; left: 4px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.exp-br { bottom: 4px; right: 4px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+.pixelmint-explore-btn:hover .exp-caliper {
+  opacity: 1;
+  border-color: var(--btn-lime);
+}
+.pixelmint-explore-btn:hover .exp-tl { transform: translate(-1px, -1px); }
+.pixelmint-explore-btn:hover .exp-tr { transform: translate(1px, -1px); }
+.pixelmint-explore-btn:hover .exp-bl { transform: translate(-1px, 1px); }
+.pixelmint-explore-btn:hover .exp-br { transform: translate(1px, 1px); }
+
+/* ——— AMBIENT PHOSPHOR SCANLINE SHEEN ——— */
+.exp-sheen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 30%,
+    rgba(198, 244, 50, 0.16) 48%,
+    rgba(23, 183, 109, 0.26) 54%,
+    transparent 72%,
+    transparent 100%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pixelmint-explore-btn:hover .exp-sheen {
+  transform: translateX(130%);
+}
+
+/* ——— 3x3 ANIMATED PIXEL MATRIX ——— */
+.exp-pixel-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 6px);
+  grid-template-rows: repeat(3, 6px);
+  gap: 3px;
+  padding: 5px;
+  background: rgba(7, 15, 11, 0.85);
+  border: 1px solid rgba(23, 183, 109, 0.3);
+  border-radius: 6px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pixelmint-explore-btn:hover .exp-pixel-matrix {
+  border-color: rgba(198, 244, 50, 0.6);
+  background: rgba(7, 15, 11, 0.95);
+  box-shadow: 0 0 14px rgba(23, 183, 109, 0.25);
+}
+
+.exp-px {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: rgba(23, 183, 109, 0.22);
+  transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Default active pattern resembles PixelMint leaf / digital stamp */
+.exp-px.px-1 { background: var(--btn-emerald); }
+.exp-px.px-4 { background: var(--btn-emerald); }
+.exp-px.px-5 { background: var(--btn-emerald); }
+.exp-px.px-7 { background: var(--btn-emerald); }
+.exp-px.px-8 { background: var(--btn-bright); }
+.exp-px.px-9 { background: var(--btn-lime); }
+
+/* On button hover: kinetic pixel wave animation */
+.pixelmint-explore-btn:hover .exp-px {
+  animation: exp-pixel-cascade 1.1s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pixelmint-explore-btn:hover .px-1 { animation-delay: 0.0s; }
+.pixelmint-explore-btn:hover .px-2 { animation-delay: 0.08s; }
+.pixelmint-explore-btn:hover .px-3 { animation-delay: 0.16s; }
+.pixelmint-explore-btn:hover .px-4 { animation-delay: 0.12s; }
+.pixelmint-explore-btn:hover .px-5 { animation-delay: 0.2s; }
+.pixelmint-explore-btn:hover .px-6 { animation-delay: 0.28s; }
+.pixelmint-explore-btn:hover .px-7 { animation-delay: 0.24s; }
+.pixelmint-explore-btn:hover .px-8 { animation-delay: 0.32s; }
+.pixelmint-explore-btn:hover .px-9 { animation-delay: 0.4s; }
+
+@keyframes exp-pixel-cascade {
+  0% {
+    background: rgba(23, 183, 109, 0.25);
+    transform: scale(0.85);
+    box-shadow: none;
+  }
+  50% {
+    background: var(--btn-emerald);
+    transform: scale(1.18);
+    box-shadow: 0 0 6px var(--btn-emerald);
+  }
+  100% {
+    background: var(--btn-lime);
+    transform: scale(1);
+    box-shadow: 0 0 8px var(--btn-lime);
+  }
+}
+
+/* ——— MECHANICAL ROLLING TYPOGRAPHY ——— */
+.exp-content {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.exp-roller {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pixelmint-explore-btn:hover .exp-roller {
+  transform: translateY(-42px);
+}
+
+.exp-row {
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3px;
+  box-sizing: border-box;
+}
+
+.exp-title {
+  font-family: Geist, Arial, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--btn-text);
+  white-space: nowrap;
+}
+
+.exp-title-accent {
+  color: var(--btn-lime);
+  text-shadow: 0 0 14px rgba(198, 244, 50, 0.35);
+}
+
+.exp-meta {
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.69rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--btn-muted);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.exp-meta-accent {
+  color: var(--btn-bright);
+  font-weight: 600;
+}
+
+/* ——— KINETIC ARROW CAPSULE ——— */
+.exp-arrow-capsule {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(23, 183, 109, 0.14);
+  border: 1px solid rgba(23, 183, 109, 0.35);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: 
+    background 0.3s ease, 
+    border-color 0.3s ease, 
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.pixelmint-explore-btn:hover .exp-arrow-capsule {
+  background: var(--btn-lime);
+  border-color: var(--btn-lime);
+  box-shadow: 0 0 18px rgba(198, 244, 50, 0.45);
+  transform: rotate(5deg) scale(1.06);
+}
+
+.exp-arrow-track {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.exp-arrow {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+.arrow-default {
+  color: var(--btn-bright);
+  transform: translate(0, 0);
+  opacity: 1;
+}
+
+.pixelmint-explore-btn:hover .arrow-default {
+  transform: translate(14px, -14px);
+  opacity: 0;
+}
+
+.arrow-hover {
+  color: #0c1a13;
+  transform: translate(-14px, 14px);
+  opacity: 0;
+}
+
+.pixelmint-explore-btn:hover .arrow-hover {
+  transform: translate(0, 0);
+  opacity: 1;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .exp-sheen,
+  .exp-px,
+  .exp-roller,
+  .exp-arrow,
+  .exp-arrow-capsule,
+  .pixelmint-explore-btn {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .exp-content {
+    height: auto;
+  }
+  .exp-row-hover {
+    display: none;
+  }
+}

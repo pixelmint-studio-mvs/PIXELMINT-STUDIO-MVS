@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Check, Copy, Mail, MessageCircle } from 'lucide-react';
 import { studio } from '@/config/site';
 import { budgetRanges } from '@/config/community';
@@ -22,11 +23,23 @@ const initial = {
   timeline: 'Flexible timeline'
 };
 export function Planner() {
+  return <Suspense fallback={<PlannerForm initialService={null} artwork={null}/>}><PlannerEntry /></Suspense>;
+}
+function PlannerEntry() {
+  const params = useSearchParams();
+  const service = params.get('service');
+  const artwork = params.get('ref');
+  return <PlannerForm key={JSON.stringify([service, artwork])} initialService={service} artwork={artwork}/>;
+}
+function PlannerForm({initialService,artwork}:{initialService:string|null;artwork:string|null}) {
   const [step, setStep] = useState(0),
-    [form, setForm] = useState(initial),
+    [form, setForm] = useState(() => {
+      if (!artwork || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(artwork)) return initial;
+      const origin = typeof window === 'undefined' ? studio.origin : window.location.origin;
+      return {...initial, links: new URL('/showcase/?item=' + encodeURIComponent(artwork), origin).href};
+    }),
     [needs, setNeeds] = useState<string[]>(() => {
-      if (typeof window === 'undefined') return [];
-      const initialService = new URLSearchParams(location.search).get('service');
+      if (initialService === 'visual') return ['Visual design'];
       return initialService && options.includes(initialService) ? [initialService] : [];
     }),
     [error, setError] = useState(''),

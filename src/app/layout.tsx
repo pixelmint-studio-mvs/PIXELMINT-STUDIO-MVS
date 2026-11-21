@@ -4,6 +4,11 @@ import './interior.css';
 import './editorial.css';
 import { studio } from '@/config/site';
 import { Header, Footer } from '@/components/Chrome';
+import { SiteWorld } from '@/components/media/SiteWorld';
+import { StudioSting } from '@/components/media/StudioSting';
+import { getMedia } from '@/lib/catalog';
+import { routes } from '@/config/routes';
+import { EntryArt } from '@/components/programmes/EntryArt';
 export const metadata: Metadata = {
   metadataBase: new URL(studio.origin),
   title: {
@@ -39,12 +44,17 @@ export default function Layout({
 }: {
   children: React.ReactNode;
 }) {
+  const [sting] = getMedia({role: 'studio-sting', limit: 1});
   return <html lang="en" data-scroll-behavior="smooth">
     <body id="top">
+      <SiteWorld>
       <a className="skip" href="#main">Skip to content</a>
       <Header />
+      <EntryArt sting={sting} titles={Object.fromEntries(Object.entries(routes).filter(([path])=>path.startsWith('work/') || ['arena','society','showcase'].includes(path)).map(([path,[title]])=>[path,title]))}/>
+      {sting?.sting && sting.poster && <StudioSting src={sting.sting} poster={sting.poster} intro />}
       <main id="main">{children}</main>
       <Footer />
+      </SiteWorld>
     </body>
   </html>;
 }
