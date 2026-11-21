@@ -1,0 +1,54 @@
+# PixelMint Studio asset manifest
+
+All paths below are relative to `public/`. Blank spaces reserve the final media proportions. The build indexes available image files in `src/generated/media.json`.
+
+| Asset | Purpose | Dimensions / ratio | Status |
+| --- | --- | --- | --- |
+| `brand/pms-logo.png` | Complete supplied studio badge | 1536 × 1536 | Authentic |
+| `brand/pms-logo-header.webp` | Header and footer badge | 120 × 120 | Optimised from the supplied badge |
+| `brand/favicon.png`, `brand/apple-touch-icon.png` | Browser and device icons | 96 × 96 and 180 × 180 | Derived from the supplied leaf |
+| `brand/social-card.png` | Link sharing preview | 1200 × 630 | Studio-branded composition |
+| `brand/pixel-leaf.webp` | Static preview of the interactive 3D sculpture | 1050 × 850 | Original render of the site’s geometric model |
+| `projects/draughtsman-studio.webp` | Architecture studio preview | 1600 × 1000 recommended | Awaiting approved screenshot |
+| `projects/amjath-talks.webp` | Creator preview | 1600 × 1000 recommended | Awaiting approved screenshot |
+| `projects/anas-portfolio.webp` | Founder portfolio preview | 1600 × 1000 recommended | Awaiting approved screenshot |
+| `projects/archi-draft.webp` | Upcoming product preview | 1600 × 1000 recommended | Awaiting approved screenshot |
+| `team/mohammed-anas-n.webp` | Founder portrait | 900 × 900 | Monogram until supplied |
+| `team/p-mohammed-janis.webp` | Development lead portrait | 900 × 900 | Monogram until supplied |
+| `team/ajmal-basheer-a.webp` | Designer portrait | 900 × 900 | Monogram until supplied |
+| `team/ashraf-bari.webp` | Marketing lead portrait | 900 × 900 | Monogram until supplied |
+
+## Design archive
+
+The 24 reserved destination names are listed below. Original filenames, categories, credits and display titles should be taken from the authentic artwork when supplied. Aim for a long edge of 1600 px or more and retain the original aspect ratio.
+
+- `showcase/piece-01.webp`
+- `showcase/piece-02.webp`
+- `showcase/piece-03.webp`
+- `showcase/piece-04.webp`
+- `showcase/piece-05.webp`
+- `showcase/piece-06.webp`
+- `showcase/piece-07.webp`
+- `showcase/piece-08.webp`
+- `showcase/piece-09.webp`
+- `showcase/piece-10.webp`
+- `showcase/piece-11.webp`
+- `showcase/piece-12.webp`
+- `showcase/piece-13.webp`
+- `showcase/piece-14.webp`
+- `showcase/piece-15.webp`
+- `showcase/piece-16.webp`
+- `showcase/piece-17.webp`
+- `showcase/piece-18.webp`
+- `showcase/piece-19.webp`
+- `showcase/piece-20.webp`
+- `showcase/piece-21.webp`
+- `showcase/piece-22.webp`
+- `showcase/piece-23.webp`
+- `showcase/piece-24.webp`
+
+Create the relevant directory when adding the first asset. For an archive piece, also set its title, category and alt text in `src/config/community.ts`. The page shows only complete entries. Real portfolio images can use a different filename through the project's `media` field. Team portraits should keep the face in the centre of the crop. The concept projects use editable CSS compositions and do not require external artwork.
+
+## Typography
+
+Geist and Geist Mono are local variable fonts. The Roboto Flex display cut is a condensed Latin subset. The corresponding SIL Open Font License notices are included in `fonts/`.
