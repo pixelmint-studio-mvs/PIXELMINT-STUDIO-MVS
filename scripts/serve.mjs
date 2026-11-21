@@ -31,6 +31,7 @@ const mime = {
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.avif': 'image/avif',
+  '.mp4': 'video/mp4',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml',
@@ -76,11 +77,30 @@ http.createServer(async (req, res) => {
       file = path.join(root, '404.html');
       status = 404;
     }
+    let streamRange;
+    if (status === 200 && path.extname(file) === '.mp4') {
+      const size = statSync(file).size;
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Content-Length', size);
+      if (req.headers.range) {
+        const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+        const start = range?.[1] ? Number(range[1]) : Math.max(0, size - Number(range?.[2]));
+        const end = range?.[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+        if (!range || (!range[1] && !range[2]) || !Number.isSafeInteger(start) || start > end || start >= size) {
+          res.writeHead(416, { 'Content-Range': 'bytes */' + size, 'Content-Length': 0 });
+          return res.end();
+        }
+        streamRange = { start, end };
+        status = 206;
+        res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+        res.setHeader('Content-Length', end - start + 1);
+      }
+    }
     res.writeHead(status, {
       'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
       'Cache-Control': pathname.startsWith('/_next/static/') ? 'public, max-age=31536000, immutable' : 'no-cache'
     });
-    if (req.method === 'HEAD') res.end();else createReadStream(file).on('error', () => res.destroy()).pipe(res);
+    if (req.method === 'HEAD') res.end();else createReadStream(file, streamRange).on('error', () => res.destroy()).pipe(res);
   } catch {
     if (!res.headersSent) res.writeHead(400);
     res.end();

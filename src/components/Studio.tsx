@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Plus, Layers, CodeXml, PanelsTopLeft, Smartphone, MessagesSquare } from 'lucide-react';
-import { team, studio, services, steps } from '@/config/site';
+import { studio, services, steps } from '@/config/site';
 import { upcoming, type Project } from '@/config/projects';
 import { media } from '@/lib/media';
 export function Mark() {
@@ -152,25 +152,7 @@ export function Pillars() {
     </div>
   </section>;
 }
-export function Team() {
-  return <section id="team" className="section">
-    <div className="wrap">
-      <Label>The people</Label>
-      <h2>Meet the studio.</h2>
-      <div className="team-grid">{team.map((p, i) => <article key={p.name}>
-          <div className={'monogram mc' + i}>{media.includes('team/' + p.name.toLowerCase().replaceAll(' ', '-') + '.webp') ? <Image src={'/team/' + p.name.toLowerCase().replaceAll(' ', '-') + '.webp'} width={360} height={360} alt={p.name} /> : p.initials}</div>
-          <h3>{p.name}</h3>
-          <small>{p.role}</small>
-          <p>{p.bio}</p>
-          <div className="tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div>
-          <div className="team-links">
-            <a href={p.url} rel="noreferrer" target="_blank">LinkedIn</a>
-            {p.extra.map(([n, h]) => <a key={n} href={h} rel="noreferrer" target="_blank">{n}</a>)}
-          </div>
-        </article>)}</div>
-    </div>
-  </section>;
-}
+export { StudioTeam as Team } from './Editorial';
 export function Process() {
   return <section id="process" className="section paper">
     <div className="wrap split">

@@ -9,10 +9,6 @@ import { media } from '@/lib/media';
 export function Arrival() {
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (location.pathname === '/' && location.hash === '#team') {
-      location.replace('/about/#team');
-      return;
-    }
     try {
       if (sessionStorage.getItem('pm-arrived') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       sessionStorage.setItem('pm-arrived', '1');

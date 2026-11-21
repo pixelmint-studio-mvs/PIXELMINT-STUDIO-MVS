@@ -886,9 +886,6 @@ dialog>img {
     animation: none;
   }
 
-  .scene-tools button[aria-label$="rotation"] {
-    display: none;
-  }
 }
 
 .scene-poster {

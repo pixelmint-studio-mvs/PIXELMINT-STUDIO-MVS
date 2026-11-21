@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, RotateCcw, Move, Pause, Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { drawModel } from '@/lib/sculpture';
-const names = ['Pixel leaf', 'Pixel field', 'Open system'];
+const names = ['Mint leaf', 'Pixel field', 'Open system'];
 export function Specimen() {
   const canvas = useRef<HTMLCanvasElement>(null),
     rot = useRef({
@@ -37,17 +37,17 @@ export function Specimen() {
     function tick(now: number) {
       frame = 0;
       if (!visible || document.hidden) return;
-      if (playing && !drag.current && !media.matches) {
+      if (playing && !drag.current) {
         rot.current.y += Math.min(now - last, 50) * .00027;
         draw();
       }
       last = now;
-      if (playing && !media.matches) frame = requestAnimationFrame(tick);
+      if (playing) frame = requestAnimationFrame(tick);
     }
     function start() {
       cancelAnimationFrame(frame);
       draw();
-      if (playing && visible && !media.matches && !document.hidden) frame = requestAnimationFrame(tick);
+      if (playing && visible && !document.hidden) frame = requestAnimationFrame(tick);
     }
     const resize = new ResizeObserver(() => {
       const box = el.getBoundingClientRect(),
@@ -67,13 +67,14 @@ export function Specimen() {
     obs.observe(el);
     resize.observe(el);
     repaint.current = draw;
-    media.addEventListener('change', start);
+    const motionChanged = () => { if (media.matches) setPlaying(false); };
+    media.addEventListener('change', motionChanged);
     document.addEventListener('visibilitychange', start);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
       obs.disconnect();
-      media.removeEventListener('change', start);
+      media.removeEventListener('change', motionChanged);
       document.removeEventListener('visibilitychange', start);
     };
   }, [model, playing]);
@@ -130,7 +131,7 @@ export function Specimen() {
     }} onPointerCancel={() => {
       drag.current = null;
       setGrabbed(false);
-    }}>An emerald mint leaf built from three-dimensional pixels.</canvas>
+    }}>A three-dimensional emerald mint leaf with a silver midrib and branching veins.</canvas>
     <div className="scene-floor" aria-hidden="true" />
     <figcaption>
       <div>

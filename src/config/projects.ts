@@ -8,15 +8,35 @@ export type Project = {
   url?: string;
   tech?: string[];
   media?: string;
+  gallery?: string;
+  discipline?: string;
+  galleryCaption?: string;
   concept?: boolean;
 };
 export const projects: Project[] = [{
+  slug: 'ss-builders',
+  name: 'SS Builders MVS',
+  kind: 'Studio project',
+  categories: ['Business'],
+  discipline: 'Construction / Website',
+  description: 'A construction website that helps future homeowners explore projects, compare materials, and plan their build.',
+  context: 'The project gallery, kitchen collection, and materials library give visitors a way to explore the builder’s work before using the cost estimator or arranging a consultation.',
+  url: 'https://ssbuildersmvs.com/',
+  media: 'projects/ss-builders.webp',
+  gallery: 'projects/ss-builders-gallery.webp',
+  galleryCaption: 'The project gallery on the live SS Builders MVS website.'
+}, {
   slug: 'draughtsman-studio',
   name: 'Draughtsman Studio',
   kind: 'Studio project',
   categories: ['Business'],
-  description: 'A digital presence for an architecture and engineering studio.',
-  context: 'The project brings an architecture and engineering practice into a dedicated digital space.'
+  discipline: 'Architecture / Website',
+  description: 'An architectural portfolio bringing interiors, façades, and structural design into one browsable collection.',
+  context: 'Visitors can filter selected work by discipline, explore the studio’s ARCHI DRAFT initiative, and book a consultation from the same website.',
+  url: 'https://www.draughtsmanstudio.com/',
+  media: 'projects/draughtsman-studio.webp',
+  gallery: 'projects/draughtsman-studio-gallery.webp',
+  galleryCaption: 'Selected Works on the live Draughtsman Studio website.'
 }, {
   slug: 'amjath-talks',
   name: 'Amjath Talks',

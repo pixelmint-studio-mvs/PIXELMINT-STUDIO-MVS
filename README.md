@@ -1,6 +1,6 @@
 # PixelMint Studio MVS
 
-A responsive studio portfolio built around Media and Visual Systems, the official PixelMint badge and a draggable, keyboard-operable 3D mint leaf. The interface uses locally hosted fonts and a lightweight canvas renderer with a static image fallback. It includes the studio’s work, service comparison, design archive, team, ARCHI DRAFT preview, six-step project planner, PixelMint Society and AI Creative Arena.
+A responsive studio portfolio built around Media and Visual Systems, the official PixelMint badge and a draggable, keyboard-operable 3D mint leaf. The interface uses locally hosted fonts and a WebGL leaf with canvas and static-image fallbacks. Two original eight-second films, screenshot case studies and four discipline still lifes anchor the homepage. It also includes service comparison, design archive, team, ARCHI DRAFT preview, six-step project planner, PixelMint Society and AI Creative Arena.
 
 ## Run the website
 
@@ -30,7 +30,7 @@ The downloadable package includes a prebuilt `out/` directory. On Node 24 it can
 | Area | Pages |
 | --- | --- |
 | Studio | Home, Services, Work, Showcase, About, Contact, Privacy, Terms |
-| Portfolio | Six case-study pages under `/work/<slug>/`, with three original concepts explicitly identified |
+| Portfolio | Seven case-study pages under `/work/<slug>/`, with three original concepts explicitly identified |
 | Upcoming | `/work/archi-draft/` covers CAD workflows, Student Academy and its integrated PIXMINT BOT 2.0 assistant |
 | Society | Overview, registration, exam, status, portal login, portal, verification, privacy and terms |
 | Arena | Overview, registration, rules, submissions and gallery |
@@ -43,7 +43,7 @@ The application pre-renders every public page, with page-specific metadata, soci
 | --- | --- |
 | `src/app` | Next.js App Router, layouts, clean routes, metadata, design tokens and responsive styles |
 | `src/components` | Navigation, reusable sections, 3D interaction, accessible archive viewer, filters, planner and community workflows |
-| `src/lib/sculpture.ts` | Three geometric models, projection, lighting and painter’s algorithm |
+| `src/lib/sculpture.ts` | Geometry, WebGL lighting and a canvas fallback for the interactive models |
 | `src/config/site.ts` | Brand, public contacts, team, services, process and FAQs |
 | `src/config/projects.ts` | Real projects, concept classification and upcoming work |
 | `src/config/community.ts` | Public programme information, integration URLs, budget options, verification flags and archive manifest |

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './interior.css';
+import './editorial.css';
 import { studio } from '@/config/site';
 import { Header, Footer } from '@/components/Chrome';
 export const metadata: Metadata = {

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Plus } from 'lucide-react';
 import { projects, upcoming } from '@/config/projects';
 import { services, studio } from '@/config/site';
@@ -43,7 +44,7 @@ export function Pages({
     <Intro label={'Work / ' + p.kind} title={p.name + '.'} body={p.description} />
     <section className="section paper">
       <div className="wrap">
-        <div className="case-art">
+        <div className={'case-art' + (p.gallery ? ' live-case-art' : '')}>
           <ProjectArt project={p} />
         </div>
         <div className="split case-info">
@@ -68,11 +69,18 @@ export function Pages({
               </div>}
             </dl>
             <div className="actions">
-              {p.url && <a className="button secondary" href={p.url} target="_blank" rel="noreferrer">Visit portfolio</a>}
+              {p.url && <a className="button secondary" href={p.url} target="_blank" rel="noreferrer">{p.gallery ? 'Visit live website' : 'Visit portfolio'}</a>}
               <Button href="/contact">Start a similar project</Button>
             </div>
           </div>
         </div>
+        {p.gallery && <figure className="case-gallery">
+          <picture>
+            <source media="(max-width:700px)" srcSet={'/' + p.gallery.replace('.webp', '-small.webp')} />
+            <Image src={'/' + p.gallery} width={1432} height={895} alt={p.galleryCaption || p.name} />
+          </picture>
+          <figcaption>{p.galleryCaption}</figcaption>
+        </figure>}
         <h2 className="smaller">Related work.</h2>
         <div className="project-grid">{projects.filter(v => v.slug !== p.slug).slice(0, 2).map(x => <ProjectCard p={x} key={x.slug} />)}</div>
       </div>
