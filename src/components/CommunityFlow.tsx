@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Registration, BriefReveal } from './programmes/Registration';
 import Link from 'next/link';
-import {request} from './programmes/client-api';
+import {isWorkerApiMode, request} from './programmes/client-api';
+import {WorkerCommunityFlow} from './WorkerCommunityFlow';
 import {StudentRecord, type StudentSession} from './programmes/StudentRecord';
 import './programmes/desk.css';
 import { useRouter } from 'next/navigation';
@@ -46,6 +47,17 @@ function payload(f: HTMLFormElement) {
   return Object.fromEntries(new FormData(f));
 }
 export function CommunityFlow({
+  path
+}: {
+  path: string;
+}) {
+  if (isWorkerApiMode()) {
+    return <WorkerCommunityFlow path={path} />;
+  }
+  return <LegacyCommunityFlow path={path} />;
+}
+
+function LegacyCommunityFlow({
   path
 }: {
   path: string;

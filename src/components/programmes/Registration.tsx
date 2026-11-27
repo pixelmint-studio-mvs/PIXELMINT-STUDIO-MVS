@@ -15,7 +15,7 @@ type RegistrationProps = {
   arena: boolean;
   items: {id: string; name: string; courseId?:string}[];
   loading: boolean;
-  onRegister: (data: Record<string,string>) => void;
+  onRegister: (data: Record<string,string>, docFile?: File | null) => void;
   busy: boolean;
   enabled: boolean;
   error: string;
@@ -122,6 +122,7 @@ function CourseRegistration(props:RegistrationProps) {
 function RegistrationForm({arena,items,onRegister,busy,enabled,error,loading,course}:RegistrationProps & {course?:{id:string;name:string}}) {
   const id = useId();
   const [errors,setErrors] = useState<Errors>({}), [attempted,setAttempted] = useState(false);
+  const [docFile, setDocFile] = useState<File | null>(null);
   const summary = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const open = enabled && items.length > 0;
@@ -153,7 +154,7 @@ function RegistrationForm({arena,items,onRegister,busy,enabled,error,loading,cou
       requestAnimationFrame(() => summary.current?.focus());
       return;
     }
-    onRegister(data);
+    onRegister(data, docFile);
   }
   const nameId = (name: string) => id+'-'+name;
   const attributes = (name: string, label: string) => ({
@@ -201,6 +202,8 @@ function RegistrationForm({arena,items,onRegister,busy,enabled,error,loading,cou
               {!items.length && <option value="">{arena?'No open challenge':'No open intake'}</option>}
               {items.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}</select>{feedback('programme')}</div>
             {field('experience','Relevant experience','text',false)}
+            {!arena && <div className="reg-field"><label htmlFor={nameId('document')}>Supporting portfolio or ID document <span>(optional · PDF or image, max 10 MB)</span></label>
+              <input id={nameId('document')} type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={e => setDocFile(e.currentTarget.files?.[0] ?? null)} /></div>}
           </div></div>
           <div className="reg-group"><h3>Creative profiles</h3><div className="reg-fields">
             {arena ? <>{field('portfolio','Portfolio','url',false)}{field('instagram','Instagram profile','url',false)}</> : field('github','GitHub profile','url',false)}{field('linkedin','LinkedIn profile','url',false)}

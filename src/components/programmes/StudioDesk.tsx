@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useState, type FormEvent} from 'react';
-import {communityApi, request} from './client-api';
+import {communityApi, isWorkerApiMode, request} from './client-api';
 import './desk.css';
 
 type Entry = {id:string; group:'society'|'arena'; name:string; email:string; programme:string; status:string; score:number|null;
@@ -9,6 +9,25 @@ type Entry = {id:string; group:'society'|'arena'; name:string; email:string; pro
   published:boolean; coursework?:{link:string;note:string}; paymentReference?:string; paymentVerified:boolean; liveUrl:string; certificate?:string};
 
 export function StudioDesk() {
+  if (isWorkerApiMode() || process.env.NEXT_PUBLIC_CONSOLE_URL) {
+    const consoleUrl = process.env.NEXT_PUBLIC_CONSOLE_URL || 'https://console.pixelmintstudiomvs.com';
+    return (
+      <section className="studio-desk">
+        <header>
+          <h1>PIXELMINT CONSOLE</h1>
+          <p>Studio administration, student review, keys, certificates, and Arena moderation run on the isolated PIXELMINT CONSOLE application.</p>
+        </header>
+        <div className="record-panel">
+          <p>For security isolation, admin authentication uses Firebase RBAC on the dedicated Console deployment.</p>
+          <a className="button primary" href={consoleUrl} target="_blank" rel="noreferrer">Open PIXELMINT CONSOLE</a>
+        </div>
+      </section>
+    );
+  }
+  return <LegacyStudioDesk />;
+}
+
+function LegacyStudioDesk() {
   const [rows,setRows]=useState<Entry[]|null>(null),[group,setGroup]=useState<'society'|'arena'>('society');
   const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   useEffect(()=>{

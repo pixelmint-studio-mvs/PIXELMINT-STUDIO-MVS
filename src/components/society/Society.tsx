@@ -4,6 +4,7 @@ import { getMedia } from '@/lib/catalog';
 import { society } from '@/config/society';
 import { studio } from '@/config/site';
 import { SocietyCover, SocietyCourses, SocietyWorkshops } from './SocietyArt';
+import { SocietyLiveNotices } from './SocietyLiveNotices';
 
 export function Society() {
   const seal=getMedia({role:'society-logo',limit:1})[0]?.roundel;
@@ -13,6 +14,7 @@ export function Society() {
   return <>
     <SocietyCover seal={seal?.['64']} enrolling={society.enrolling} cohort={society.cohort} courseCount={courses.length} lessonCount={lessons}/>
     <SocietyCourses courses={courses}/>
+    <SocietyLiveNotices/>
     <section className="programme-band"><div className="programme-wrap programme-section programme-split"><div className="journey-title"><h2>Your path through<br/>the Society.</h2><Link className="programme-link" href="/society/register/">Application details</Link></div>
       <ol className="journey-list">{journey.map(([name,detail])=><li key={name}><h3>{name}</h3><p>{detail}</p></li>)}</ol></div></section>
     <SocietyWorkshops/>

@@ -101,7 +101,12 @@ function PlannerForm({initialService,artwork}:{initialService:string|null;artwor
       return;
     }
     if (!agreed || busy || sent) return;
-    const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
+    const apiBase = (process.env.NEXT_PUBLIC_COMMUNITY_API || '').replace(/\/$/, '');
+    const workerContactEndpoint =
+      apiBase && (apiBase.endsWith('/api/v1') || /^https?:\/\//i.test(apiBase))
+        ? `${apiBase}/public/contact`
+        : '';
+    const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || workerContactEndpoint;
     if (!endpoint) return;
     setBusy(true);
     setError('');
@@ -113,6 +118,9 @@ function PlannerForm({initialService,artwork}:{initialService:string|null;artwor
         },
         body: JSON.stringify({
           ...form,
+          service: needs.join(', '),
+          sourcePage: '/contact/',
+          message: brief,
           services: needs,
           consent: true
         })
@@ -167,7 +175,7 @@ function PlannerForm({initialService,artwork}:{initialService:string|null;artwor
           </div>)}</dl>
         {sent ? <p role="status">Your enquiry was received by the studio.</p> : <>
           <label className="consent"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />I’m ready to share these details with PixelMint Studio.</label>
-          <p>{process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ? 'Send the reviewed enquiry to the studio.' : 'Open an email draft and send it from your email app, or copy the brief and paste it into WhatsApp.'}</p>
+          <p>{(process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || process.env.NEXT_PUBLIC_COMMUNITY_API) ? 'Send the reviewed enquiry to the studio.' : 'Open an email draft and send it from your email app, or copy the brief and paste it into WhatsApp.'}</p>
           <div className="actions">
             <button type="button" className="button secondary" onClick={copy}><Copy size={16} />Copy brief</button>
             {agreed && <>
@@ -179,7 +187,7 @@ function PlannerForm({initialService,artwork}:{initialService:string|null;artwor
       </>}
       {error && <p className="error" role="alert">{error}</p>}
       <p role="status">{notice}</p>
-      <div className="form-nav">{step > 0 && !sent && <button type="button" className="button secondary" onClick={() => go(step - 1)}>Back</button>}{step < 5 ? <button className="button primary">Continue</button> : process.env.NEXT_PUBLIC_CONTACT_ENDPOINT && !sent && <button className="button primary" disabled={!agreed || busy}>{busy ? 'Sending…' : 'Send enquiry'}</button>}</div>
+      <div className="form-nav">{step > 0 && !sent && <button type="button" className="button secondary" onClick={() => go(step - 1)}>Back</button>}{step < 5 ? <button className="button primary">Continue</button> : (process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || process.env.NEXT_PUBLIC_COMMUNITY_API) && !sent && <button className="button primary" disabled={!agreed || busy}>{busy ? 'Sending…' : 'Send enquiry'}</button>}</div>
     </form>
   </div>;
 }
