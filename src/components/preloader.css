@@ -15,6 +15,15 @@
   display: grid;
   opacity: 1;
   pointer-events: auto;
+  animation: pm-preloader-failsafe 0.3s ease forwards 2s;
+}
+
+@keyframes pm-preloader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 .pm-preloader[data-stage="leave"] {

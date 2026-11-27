@@ -14,30 +14,56 @@ export function Preloader() {
         sessionStorage.getItem('pm-preloader-v1') ||
         matchMedia('(prefers-reduced-motion: reduce)').matches
       ) {
+        node.dataset.stage = 'done';
         return;
       }
-      sessionStorage.setItem('pm-preloader-v1', '1');
     } catch {
+      node.dataset.stage = 'done';
       return;
     }
 
+    let completed = false;
     node.dataset.stage = 'play';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        completed = true;
+        node.dataset.stage = 'done';
+        try {
+          sessionStorage.setItem('pm-preloader-v1', '1');
+        } catch {}
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     const leaveTimer = window.setTimeout(() => {
+      try {
+        sessionStorage.setItem('pm-preloader-v1', '1');
+      } catch {}
       node.dataset.stage = 'leave';
-    }, 920);
+    }, 820);
+
     const doneTimer = window.setTimeout(() => {
+      completed = true;
       node.dataset.stage = 'done';
-    }, 1180);
+    }, 1080);
 
     return () => {
+      window.removeEventListener('keydown', onKeyDown);
       window.clearTimeout(leaveTimer);
       window.clearTimeout(doneTimer);
+      if (!completed) {
+        node.dataset.stage = 'done';
+      }
     };
   }, []);
 
   function skip() {
     const node = rootRef.current;
     if (node) node.dataset.stage = 'done';
+    try {
+      sessionStorage.setItem('pm-preloader-v1', '1');
+    } catch {}
   }
 
   return (
@@ -47,6 +73,7 @@ export function Preloader() {
       data-stage="idle"
       role="status"
       aria-label="Loading PixelMint Studio MVS"
+      onClick={skip}
     >
       <div className="pm-preloader-inner">
         <div className="pm-preloader-mark" aria-hidden="true">
@@ -72,7 +99,14 @@ export function Preloader() {
           <strong>PixelMint</strong>
           <span className="mono">STUDIO MVS</span>
         </div>
-        <button type="button" className="pm-preloader-skip" onClick={skip}>
+        <button
+          type="button"
+          className="pm-preloader-skip"
+          onClick={(e) => {
+            e.stopPropagation();
+            skip();
+          }}
+        >
           Skip intro
         </button>
       </div>

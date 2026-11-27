@@ -20,10 +20,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
   height: clamp(440px, calc(100svh - var(--pavilion-header)), 1080px);
-  perspective: 1400px;
-  transform-style: preserve-3d;
   background: linear-gradient(180deg, #f5f3ec 0%, #efeee7 36%, #f2eddf 68%, #efdfc3 100%);
 }
 
