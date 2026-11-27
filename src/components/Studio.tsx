@@ -1,16 +1,27 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Plus, MessagesSquare } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Plus, MessagesSquare, Trophy } from 'lucide-react';
 import { studio, services, steps } from '@/config/site';
 import { upcoming, type Project } from '@/config/projects';
 import { media } from '@/lib/media';
 import { ExploreServicesButton } from './ExploreServicesButton';
+import { InvitationCovers } from './DigitalInvitations';
+import './community-invite.css';
 export function Mark() {
   return <span aria-hidden="true" className="pixels">
     <i />
     <i />
     <i />
   </span>;
+}
+const tickerItems = ['Posters', 'Thumbnails', 'Social creatives', 'Brand identity', 'Websites', 'Apps', 'SaaS', 'Dashboards'];
+export function ServiceTicker() {
+  return <div className="ticker" aria-label="Studio capabilities">
+    <div>{[0, 1, 2, 3].map(i => <div key={i} aria-hidden={i > 0 || undefined}>{tickerItems.map(v => <span key={v}>
+      {v}
+      <b aria-hidden="true">✳</b>
+    </span>)}</div>)}</div>
+  </div>;
 }
 export function Label({
   children
@@ -80,6 +91,7 @@ export function ProjectArt({
 }: {
   project: Project;
 }) {
+  if (p.slug === 'digital-invitations') return <InvitationCovers />;
   return p.concept ? <div className={'concept-art art-' + p.slug} aria-hidden="true">{p.slug === 'form-supply' ? <>
       <small>FORM / SUPPLY</small>
       <b>Form.</b>
@@ -170,23 +182,46 @@ export function Process() {
   </section>;
 }
 export function Communities() {
-  return <section className="section">
+  const programmes = [
+    {
+      slug: 'society',
+      name: 'PixelMint Society',
+      category: 'Learning community',
+      icon: BookOpen,
+      description: 'Build your creative and technical skills through structured learning tracks.',
+      action: 'Explore Society'
+    },
+    {
+      slug: 'arena',
+      name: 'AI Creative Arena',
+      category: 'Creative competition',
+      icon: Trophy,
+      description: 'Create. Compete. Get Recognized. Explore briefs and share original work.',
+      action: 'Explore Arena'
+    }
+  ];
+  return <section id="community" className="section community-invite" aria-labelledby="community-heading">
     <div className="wrap">
       <Label>PixelMint community</Label>
-      <h2>Create with us.</h2>
-      <div className="community-grid">
-        <Link href="/society">
-          <span className="mono">Learning community</span>
-          <h3>PixelMint Society</h3>
-          <p>Build practical creative and technical skills through structured learning.</p>
-          <b>Explore Society <Plus size={14} /></b>
-        </Link>
-        <Link href="/arena">
-          <span className="mono">Creative competition</span>
-          <h3>AI Creative Arena</h3>
-          <p>Explore creative briefs, make original work and share ideas with other creators.</p>
-          <b>Explore Arena <Plus size={14} /></b>
-        </Link>
+      <h2 id="community-heading">Create <em>with us.</em></h2>
+      <div className="community-portals">
+        {programmes.map(({ slug, name, category, icon: Icon, description, action }) => (
+          <Link key={slug} className={`community-portal community-portal--${slug}`} href={`/${slug}/`}
+            aria-labelledby={`community-${slug}-title`} aria-describedby={`community-${slug}-description`}>
+            <div className="community-portal-cover">
+              <picture>
+                <source media="(max-width: 600px)" srcSet={`/programmes/${slug}/cover-small.webp`} />
+                <Image src={`/programmes/${slug}/cover.webp`} fill sizes="(max-width: 760px) 100vw, 50vw" alt="" />
+              </picture>
+              <span className="community-category mono"><Icon size={17} aria-hidden="true" />{category}</span>
+              <h3 id={`community-${slug}-title`}>{name}</h3>
+            </div>
+            <div className="community-portal-foot">
+              <p id={`community-${slug}-description`}>{description}</p>
+              <span className="community-portal-action">{action}<ArrowUpRight size={18} aria-hidden="true" /></span>
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   </section>;

@@ -64,6 +64,13 @@ export const projects: Project[] = [{
   galleryCaption: 'Experience and studio practice overview on the live Anas Portfolio.',
   tech: ['HTML', 'CSS', 'JavaScript', 'Vercel']
 }, {
+  slug: 'digital-invitations',
+  name: 'Digital Invitations',
+  kind: 'Studio collection',
+  categories: ['Digital Invitations'],
+  description: 'Explore three coded Nikah and Walima invitations, from ribbon-tied opening gates to the reception card.',
+  context: 'Wedding invitation websites designed and coded by PixelMint Studio.'
+}, {
   slug: 'form-supply',
   name: 'Form Supply',
   kind: 'Concept',
@@ -88,7 +95,7 @@ export const projects: Project[] = [{
   context: 'An independent study of how teams can see project status at a glance.',
   concept: true
 }];
-export const filters = ['All', 'Business', 'E-commerce', 'Portfolio', 'Landing Pages', 'UI/UX', 'Applications', 'SaaS', 'Concept Projects'];
+export const filters = ['All', 'Business', 'E-commerce', 'Portfolio', 'Digital Invitations', 'Landing Pages', 'UI/UX', 'Applications', 'SaaS', 'Concept Projects'];
 export const upcoming = {
   name: 'ARCHI DRAFT',
   status: 'In development',

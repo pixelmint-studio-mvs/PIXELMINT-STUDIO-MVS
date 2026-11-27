@@ -39,32 +39,151 @@ export const community = {
   }
 };
 export const archiveCategories = ['Posters', 'Thumbnails', 'Social Media', 'Branding', 'Logos', 'Marketing Creatives', 'Other Visuals'];
-// Paths are reserved destinations, not claims about the filenames of the missing originals.
 export const archiveSlots = [
-  { file: 'showcase/piece-01.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-02.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-03.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-04.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-05.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-06.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-07.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-08.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-09.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-10.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-11.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-12.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-13.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-14.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-15.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-16.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-17.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-18.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-19.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-20.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-21.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-22.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-23.webp', title: '', category: 'Other Visuals', alt: '' },
-  { file: 'showcase/piece-24.webp', title: '', category: 'Other Visuals', alt: '' }
+  {
+    file: 'media/brand/pixelmint-society-logo/800.webp',
+    title: 'PixelMint Society emblem',
+    category: 'Branding',
+    alt: 'Circular PixelMint Society mark with a mint leaf, three pixels and the academy wordmark.'
+  },
+  {
+    file: 'media/logos/draughtsmanstudio-logo/791.webp',
+    title: 'Draughtsman Studio · Monogram',
+    category: 'Logos',
+    alt: 'A geometric black monogram over architectural construction lines.'
+  },
+  {
+    file: 'media/logos/archidraft-app-logo/800.webp',
+    title: 'ArchiDraft app logo',
+    category: 'Logos',
+    alt: 'A white interlocking monogram and fine construction lines on black.'
+  },
+  {
+    file: 'media/logos/braight-construction-logo/800.webp',
+    title: 'Bright Constructions · Gold monogram',
+    category: 'Logos',
+    alt: 'A polished gold B formed from high-rise silhouettes on black.'
+  },
+  {
+    file: 'media/logos/barakah-hampers-logo/800.webp',
+    title: 'Barakah Hampers identity',
+    category: 'Branding',
+    alt: 'A pink envelope and floral wreath frame a gold Barakah Hampers wordmark.'
+  },
+  {
+    file: 'media/logos/fs-travels-logo/800.webp',
+    title: 'FS Travels logo',
+    category: 'Logos',
+    alt: 'A gold car silhouette flows into the FS Travels lettering.'
+  },
+  {
+    file: 'media/logos/sg-gravy-logo/800.webp',
+    title: 'Spicy Gravy monogram',
+    category: 'Logos',
+    alt: 'A chef’s hat and red chillies frame the Spicy Gravy monogram.'
+  },
+  {
+    file: 'media/logos/vxt-logo/800.webp',
+    title: 'VXT sports crest',
+    category: 'Logos',
+    alt: 'A gold VXT sports crest on green turf, flanked by a batter and a football.'
+  },
+  {
+    file: 'media/posters/archidraft-launch-poster/800.webp',
+    title: 'Archi Draft · Launch poster',
+    category: 'Posters',
+    alt: 'An architectural model rises from a drafting board beneath the Archi Draft wordmark.'
+  },
+  {
+    file: 'media/posters/draughtsman-studio-poster/800.webp',
+    title: 'Draughtsman Studio poster',
+    category: 'Posters',
+    alt: 'A drafting-services list laid out like an architectural drawing.'
+  },
+  {
+    file: 'media/posters/perfume-poster/800.webp',
+    title: 'Botanical fragrance poster',
+    category: 'Posters',
+    alt: 'A teal perfume bottle surrounded by looping cyan ribbons.'
+  },
+  {
+    file: 'media/posters/big-bites-poster/800.webp',
+    title: 'Big Bites campaign poster',
+    category: 'Posters',
+    alt: 'A stacked burger fills a dark, warmly lit Big Bites poster.'
+  },
+  {
+    file: 'media/posters/vxt-poster1/800.webp',
+    title: 'Visharam Xpress Premier League',
+    category: 'Posters',
+    alt: 'Emerald auction-day artwork featuring a gold gavel on a floodlit pitch.'
+  },
+  {
+    file: 'media/posters/watches-poster/800.webp',
+    title: 'Chronograph podium visual',
+    category: 'Posters',
+    alt: 'A gold and silver watch collection displayed on a black podium.'
+  },
+  {
+    file: 'media/posters/nirray-poster/800.webp',
+    title: 'Nirray architectural poster',
+    category: 'Posters',
+    alt: 'A modern house at dusk beside a cream architectural services column.'
+  },
+  {
+    file: 'media/posters/shewarma-corner-poster/800.webp',
+    title: 'Shawarma Corner · Ramadan edition',
+    category: 'Posters',
+    alt: 'A steaming bowl of chicken haleem with gold type on black.'
+  },
+  {
+    file: 'media/posters/100k-celebration-poster/800.webp',
+    title: '100K celebration poster',
+    category: 'Marketing Creatives',
+    alt: 'Portrait framed by a gold 100K and an emerald ribbon.'
+  },
+  {
+    file: 'media/posters/chennai-keys-banner/800.webp',
+    title: 'Chennai Keys showcase banner',
+    category: 'Marketing Creatives',
+    alt: 'A red car and key fob on a charcoal banner above a row of vehicle emblems.'
+  },
+  {
+    file: 'media/posters/as-overses-education/800.webp',
+    title: 'AS Overseas Education · Study abroad',
+    category: 'Social Media',
+    alt: 'Blue and white overseas medical education poster with a group of students.'
+  },
+  {
+    file: 'media/posters/zan-cafe-poster/800.webp',
+    title: 'Zan Café franchise creative',
+    category: 'Social Media',
+    alt: 'Zan Café franchise poster in hot pink and green with pizza and burgers.'
+  },
+  {
+    file: 'media/thumbnails/youtube-thumbnails-2/800.webp',
+    title: 'Start your own bakery',
+    category: 'Thumbnails',
+    alt: 'A chef between a wood-fired oven and modern bakery equipment.'
+  },
+  {
+    file: 'media/thumbnails/instgram-thumbnails-2/800.webp',
+    title: 'Ranipet · Festival feature',
+    category: 'Thumbnails',
+    alt: 'A festive presenter portrait against fireworks over Ranipet.'
+  },
+  {
+    file: 'media/cards/as-supplies-visting-card-front/800.webp',
+    title: 'AS Supplies · Visiting card',
+    category: 'Other Visuals',
+    alt: 'AS Supplies card with blue waves and a row of disposable products.'
+  },
+  {
+    file: 'media/cards/shewarma-corner-visting-card-front/800.webp',
+    title: 'Shawarma Corner · Visiting card',
+    category: 'Other Visuals',
+    alt: 'Black and orange card with the Shawarma Corner emblem beside a grilled wrap.'
+  }
 ];
 export const pricing = {
   verified: false,

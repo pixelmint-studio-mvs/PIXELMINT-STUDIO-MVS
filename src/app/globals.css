@@ -36,6 +36,10 @@
   color-scheme: dark;
   --ink: #0b0b0c;
   --paper: #fdfef8;
+  --stock: #f5f5e9;
+  --press-ink: #11281d;
+  --deep-mint: #176446;
+  --display-serif: Georgia, 'Times New Roman', serif;
   --lime: #c6f432;
   --green: #17b76d;
   --ring: #14c575;
@@ -65,6 +69,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
+  overflow-x: clip;
 }
 
 body {
@@ -73,6 +78,7 @@ body {
   color: var(--paper);
   font: 400 16px/1.55 Geist,Arial,sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 button,input,textarea,select {
@@ -759,6 +765,13 @@ em {
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
+}
+
+.identity-positioning {
+  margin-top: 14px;
+  max-width: 52ch;
+  font-size: .98rem;
+  line-height: 1.55;
 }
 
 .identity-display {

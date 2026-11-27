@@ -37,6 +37,13 @@
   letter-spacing: -.065em;
   text-transform: none;
 }
+.pavilion-tagline {
+  margin: .55rem auto 0;
+  max-width: 50ch;
+  font: 460 clamp(.84rem, 1vw, .98rem)/1.4 Geist, Arial, sans-serif;
+  letter-spacing: -.015em;
+  color: #2c5240;
+}
 .pavilion-line {
   display: block;
   overflow: hidden;
@@ -198,6 +205,7 @@
   .pavilion-stage { min-height: 185px; height: calc(100svh - var(--pavilion-header) - var(--pavilion-dock)); }
   .pavilion-copy { padding-top: 10px; }
   .pavilion-hero .pavilion-copy h1 { font-size: clamp(1.85rem,4.6vw,2.5rem); }
+  .pavilion-tagline { display: none; }
   .pavilion-dock { display: flex; justify-content: space-between; padding-block: 6px; }
   .pavilion-scroll { display: none!important; }
 }

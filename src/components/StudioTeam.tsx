@@ -63,18 +63,25 @@ export function StudioTeam() {
   const [submitting, setSubmitting] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
+  const closeModal = () => {
+    setModalOpen(false);
+    setSubmitted(false);
+  };
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     if (modalOpen) {
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       document.body.style.overflow = 'hidden';
     } else {
-      dialog.close();
+      if (dialog.open) dialog.close();
       document.body.style.overflow = '';
-      setSubmitted(false);
     }
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [modalOpen]);
 
   const founder = team[0];
@@ -178,7 +185,7 @@ export function StudioTeam() {
               {/* Technical Top Bar */}
               <div className="founder-top-meta">
                 <div className="founder-index-badge">
-                  <span>01</span> // CORE.LEADERSHIP
+                  <span>01</span> {'//'} CORE.LEADERSHIP
                 </div>
                 <span className="founder-status-indicator">
                   <span className="founder-status-dot" /> LEADERSHIP
@@ -649,8 +656,8 @@ export function StudioTeam() {
       <dialog
         ref={dialogRef}
         className="talent-modal-dialog"
-        onCancel={() => setModalOpen(false)}
-        onClick={(e) => { if (e.target === dialogRef.current) setModalOpen(false); }}
+        onCancel={closeModal}
+        onClick={(e) => { if (e.target === dialogRef.current) closeModal(); }}
       >
         <div className="talent-modal-shell">
           <div className="talent-modal-bar">
@@ -661,7 +668,7 @@ export function StudioTeam() {
             <button
               type="button"
               className="talent-modal-close"
-              onClick={() => setModalOpen(false)}
+              onClick={closeModal}
               aria-label="Close modal"
             >
               <X size={20} />
@@ -717,7 +724,7 @@ export function StudioTeam() {
                 <button
                   type="button"
                   className="talent-modal-primary-btn"
-                  onClick={() => setModalOpen(false)}
+                  onClick={closeModal}
                 >
                   Close Handover
                 </button>

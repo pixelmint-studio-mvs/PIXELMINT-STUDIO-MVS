@@ -261,3 +261,103 @@
     padding: 10px 14px;
   }
 }
+
+.archive-strip-wrap {
+  margin-top: clamp(28px, 3.4vw, 44px);
+}
+
+.archive-strip-wrap .filmstrip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 10px;
+  scrollbar-color: #3a4a3f transparent;
+  scrollbar-width: thin;
+}
+
+.archive-strip-wrap .filmstrip:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 6px;
+  border-radius: 10px;
+}
+
+.archive-strip-wrap .filmstrip-card {
+  flex: 0 0 clamp(200px, 21vw, 260px);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #28352c;
+  border-radius: 10px;
+  background: #101713;
+  transition: border-color .22s ease, transform .22s ease;
+}
+
+.archive-strip-wrap .filmstrip-card:hover {
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+.archive-strip-wrap .filmstrip-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #16201a;
+}
+
+.archive-strip-wrap .filmstrip-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.archive-strip-wrap .filmstrip-cat {
+  font-size: .64rem;
+  color: #8cc9a4;
+  letter-spacing: .09em;
+}
+
+.archive-strip-wrap .filmstrip-title {
+  font-size: .92rem;
+  font-weight: 560;
+  color: #edf4ea;
+  line-height: 1.3;
+}
+
+.archive-strip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.archive-strip-footer .strip-controls {
+  margin-top: 0;
+}
+
+.archive-strip-footer .strip-controls button {
+  color: #dfece0;
+  border-color: #46584b;
+  width: 40px;
+  height: 40px;
+}
+
+.archive-all-link {
+  color: var(--lime);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-trail-watermark-icon,
+  .hud-status-dot,
+  .archive-strip-wrap .filmstrip-card {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

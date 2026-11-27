@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { studio } from '@/config/site';
 import './pavilion-hero.css';
 
 const views = [
@@ -90,6 +91,7 @@ export function PavilionHero() {
     <div ref={stage} className="pavilion-stage">
       <div className="pavilion-copy">
         <h1 key={view}>{shot.lines.map((line,i)=><span className="pavilion-line" key={line}><span>{line}</span>{i===0?' ':null}</span>)}</h1>
+        <p className="pavilion-tagline">{studio.tagline}</p>
       </div>
       <div className="pavilion-scene">
         <div className="pavilion-plate">

@@ -18,25 +18,25 @@ const descriptions: Record<string, string> = {
   'arena/register': 'Choose an open brief and register to take part.',
   'arena/submit': 'Registered participants can send their creative work, disclose AI assistance and confirm originality.'
 };
-export function CommunityPage({path}:{path:string}) {
-  if(path==='arena')return <Arena/>;
-  if(path==='society')return <Society/>;
-  const arena=path.startsWith('arena/'), group=arena?'arena':'society';
-  const slug=path.split('/').pop()!;
-  if(path==='arena/rules')return <section className="programme-wrap programme-section">
+export function CommunityPage({ path }: { path: string }) {
+  if (path === 'arena') return <Arena />;
+  if (path === 'society') return <Society />;
+  const arena = path.startsWith('arena/'), group = arena ? 'arena' : 'society';
+  const slug = path.split('/').pop()!;
+  if (path === 'arena/rules') return <section className="programme-wrap programme-section">
     <header className="desk-heading"><h1>Competition rules</h1><p>Read the participation rules, then check the requirements in your assigned brief.</p></header>
-    <ol className="journey-list rules-list">{arenaRules.map(([title,detail])=><li key={title}><h2>{title}</h2><p>{detail}</p></li>)}</ol>
+    <ol className="journey-list rules-list">{arenaRules.map(([title, detail]) => <li key={title}><h2>{title}</h2><p>{detail}</p></li>)}</ol>
     <Link className="prog-button" href="/arena/register/">Registration details</Link></section>;
-  if(path==='arena/gallery')return <section className="programme-wrap programme-section"><header className="desk-heading"><h1>Arena gallery</h1><p>Competition artwork shared with participant permission.</p></header>
-    <ReviewedGallery>{community.arena.gallery.length ? <Gallery entries={community.arena.gallery} categories={[...new Set(community.arena.gallery.map(i=>i.category))]}/> :
-    <div className="gallery-wait arena-gallery-preview"><Image src="/programmes/arena/gallery.webp" width={512} height={512} alt="Framed concept prints in a softly lit exhibition space."/>
-      <div><h2>The first entries land after judging</h2><p>Selected entries will appear here with their creator's credit. Until then, explore the visual studies made for the Arena.</p><Link className="prog-button" href="/arena/#arena-studies">Explore the Arena studies</Link></div></div>}</ReviewedGallery></section>;
-  const urls:Record<string,string>=community[group].urls;
-  const external=urls[slug];
-  const direct=external && /^https:\/\//.test(external);
+  if (path === 'arena/gallery') return <section className="programme-wrap programme-section"><header className="desk-heading"><h1>Arena gallery</h1><p>Competition artwork shared with participant permission.</p></header>
+    <ReviewedGallery>{community.arena.gallery.length ? <Gallery entries={community.arena.gallery} categories={[...new Set(community.arena.gallery.map(i => i.category))]} /> :
+      <div className="gallery-wait arena-gallery-preview"><Image src="/programmes/arena/gallery.webp" width={512} height={512} alt="Framed concept prints in a softly lit exhibition space." />
+        <div><h2>The first entries land after judging</h2><p>Selected entries will appear here with their creator’s credit. Until then, explore the visual studies made for the Arena.</p><Link className="prog-button" href="/arena/#arena-studies">Explore the Arena studies</Link></div></div>}</ReviewedGallery></section>;
+  const urls: Record<string, string> = community[group].urls;
+  const external = urls[slug];
+  const direct = external && /^https:\/\//.test(external);
   return <section className="programme-wrap programme-section flow-desk">
     <header className="desk-heading"><h1>{routes[path][0]}</h1><p>{descriptions[path]}</p></header>
     {direct ? <a className="prog-button" href={external}>Continue to {routes[path][0].toLowerCase()}</a> :
-      <CommunityFlow key={path} path={path}/>}
+      <CommunityFlow key={path} path={path} />}
   </section>;
 }

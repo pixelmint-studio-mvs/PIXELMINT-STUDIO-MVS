@@ -8,6 +8,7 @@ import { Intro, Label, Button, MediaSlot, Cta, Upcoming, Team, ProjectArt, Proje
 import { Compare, FAQ, Identity, WorkGrid } from './Explore';
 import { Planner } from './Planner';
 import { CommunityPage } from './Community';
+import { DigitalInvitations } from './DigitalInvitations';
 import { StudioDesk } from './programmes/StudioDesk';
 import { StudioSting } from './media/StudioSting';
 import { getMedia } from '@/lib/catalog';
@@ -33,6 +34,7 @@ export function Pages({
     <Upcoming />
     <Cta />
   </>;
+  if (path === 'work/digital-invitations') return <DigitalInvitations />;
   if (path.startsWith('work/')) {
     const rawSlug = path.slice(5);
     const slug = rawSlug === 'archi-draft' ? 'archidraft' : rawSlug;
@@ -167,9 +169,20 @@ function Legal({
 }) {
   const society = path.startsWith('society'),
     privacy = path.endsWith('privacy');
-  const items = privacy ? [['Information you provide', society ? 'Applications, course progress and assessments are handled through the Society services enabled for your intake.' : 'The project planner keeps your draft in the current page while you review it. You choose when to share it with the studio.'], ['How information is used', society ? 'Student records support registration, learning access and assessment. Certificate verification displays only the approved public fields.' : 'The studio uses enquiry details to understand your requirements and communicate about the project.'], ['External services', 'Email, WhatsApp, social links and any connected student services open with their own privacy practices. The studio site does not add advertising trackers.'], ['Access and corrections', 'Contact the studio to ask about information you have shared or request a correction.']] : [['Using the site', 'The studio portfolio provides information about services, work and community programmes.'], ['Creative work', 'Portfolio and community work is shown for viewing. Contact the rights holder for permission before reusing it.'], [society ? 'Course participation' : 'Project scope', society ? 'Each intake specifies its own admission and assessment details. Follow the published course requirements and respect other learners.' : 'Deliverables, fees, revisions, timing and maintenance are agreed in the individual project proposal.'], ['Questions', 'Contact the studio to discuss an enquiry or request clarification before proceeding.']];
+  const items = privacy ? [
+    ['Information you provide', society ? 'Applications, entrance exam responses, course progress and assessments are stored strictly to administer your participation in PixelMint Society.' : 'The project planner keeps your draft in the current page while you review it. You choose whether to open an email draft, message on WhatsApp, or send the brief when an endpoint is configured.'],
+    ['How information is used', society ? 'Student records support registration, identity verification, course access keys, assessments and certificate issuance. Public certificate verification displays only the approved public fields and validity status.' : 'The studio uses enquiry details solely to understand your scope, prepare proposals and communicate about your project.'],
+    ...(!society ? [['Team applications', 'Role applications submitted through the studio roster modal are transmitted only for review of creative or technical collaboration enquiries with PixelMint Studio.']] : []),
+    ['Retention & external services', 'Enquiries, student records and certificates are retained only as long as required for active communication, learning verification or studio records. Third-party services such as email or WhatsApp open under their own policies; this site does not embed third-party ad trackers.'],
+    ['Access and corrections', 'Contact the studio to ask about information you have shared, or to request updates, correction or removal where applicable.']
+  ] : [
+    ['Using the site', 'The studio portfolio provides information about services, work and community programmes. Availability, intakes and scope are confirmed directly by the studio.'],
+    ['Creative work', 'Portfolio work, invitations and showcase pieces are displayed for viewing. Contact the rights holder before reproducing or redistributing any artwork.'],
+    [society ? 'Course participation' : 'Project scope', society ? 'Each Society intake publishes its syllabus, assessment rules and completion criteria. Certificates reflect programme completion and do not constitute formal government accreditation unless separately stated.' : 'Deliverables, pricing, revisions, launch schedules and ongoing maintenance are confirmed per project proposal.'],
+    ['Questions & review status', 'This legal notice is a draft awaiting formal legal review. Contact the studio for clarifications prior to proceeding.']
+  ];
   return <>
-    <Intro label={society ? 'PixelMint Society' : 'PixelMint Studio'} title={privacy ? 'Privacy notice.' : 'Terms of use.'} body="Studio draft for review." />
+    <Intro label={society ? 'PixelMint Society' : 'PixelMint Studio'} title={privacy ? 'Privacy notice.' : 'Terms of use.'} body="Studio draft for review — pending formal legal review." />
     <section className="section paper">
       <div className="wrap policy-grid">
         {items.map(([n, b]) => <article key={n}>

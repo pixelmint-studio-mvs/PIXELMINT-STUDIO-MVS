@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Globe } from 'lucide-react';
 import { projects } from '@/config/projects';
+import { InvitationFeature } from './DigitalInvitations';
 
 function Screen({ file, alt, detail = false }: { file: string; alt: string; detail?: boolean }) {
   return <picture className={detail ? 'case-screen screen-detail' : 'case-screen screen-home'}>
@@ -35,6 +36,7 @@ export function SelectedSites() {
             </div>
           </div>
         </article>)}</div>
+      <InvitationFeature />
     </div>
   </section>;
 }

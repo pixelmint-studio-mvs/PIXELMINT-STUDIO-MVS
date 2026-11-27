@@ -76,10 +76,12 @@ export function Footer() {
         <div>
           <h3>Studio</h3>
           {nav.slice(0, 5).map(([x, h]) => <Link key={x} href={h}>{x}</Link>)}
+          <Link href="/contact">Contact</Link>
         </div>
         <div>
           <h3>Community</h3>
           <Link href="/society">PixelMint Society</Link>
+          <Link href="/society/verify">Verify certificate</Link>
           <Link href="/arena">AI Creative Arena</Link>
           <Link href="/work/archidraft">ARCHI DRAFT Platform</Link>
         </div>

@@ -1,0 +1,225 @@
+.invitation-edition {
+  background: #f5f1e8;
+  color: #24271f;
+  padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(4rem, 8vw, 8rem);
+}
+
+.invitation-back,
+.invitation-open {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: inherit;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.invitation-heading {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: end;
+  gap: 2rem;
+  margin: clamp(1.5rem, 4vw, 3rem) 0 2.25rem;
+  padding-bottom: 1.8rem;
+  border-bottom: 1px solid #9e9d90;
+}
+
+.invitation-heading h1,
+.invitation-feature h3,
+.invitation-caption h2 {
+  margin: 0;
+  letter-spacing: -.05em;
+  line-height: 1.04;
+}
+
+.invitation-heading h1 {
+  font-size: clamp(3rem, 7vw, 6rem);
+}
+
+.invitation-heading h1 em {
+  display: block;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: #365a48;
+}
+
+.invitation-heading p,
+.invitation-caption p,
+.invitation-feature p {
+  line-height: 1.55;
+  margin: 0;
+}
+
+.invitation-heading p {
+  max-width: 38ch;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+}
+
+.invitation-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2.4rem);
+}
+
+.invitation-item {
+  display: flex;
+  flex-direction: column;
+  --mount: #392b2d;
+}
+
+.invite-raisa-owaise {
+  --mount: #bcb8a5;
+}
+
+.invite-riyazur-walima {
+  --mount: #3c2229;
+}
+
+.invitation-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4/5;
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--mount), white 21%), var(--mount));
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.invitation-plate img {
+  display: block;
+  width: auto;
+  height: 88%;
+  max-width: 90%;
+  object-fit: contain;
+  box-shadow: 0 .75rem 1.7rem #170e103f;
+  transition: transform .35s ease;
+}
+
+.invitation-caption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  padding: 1.25rem 0 0;
+}
+
+.invitation-caption > span {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: #535a4b;
+}
+
+.invitation-caption h2 {
+  margin: .5rem 0 .7rem;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 2.6vw, 2.65rem);
+  text-transform: none;
+}
+
+.invitation-caption p {
+  color: #485043;
+  margin-bottom: .75rem;
+}
+
+.invitation-open {
+  margin-top: auto;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+
+.invitation-feature {
+  display: grid;
+  grid-template-columns: minmax(8rem, 15rem) 1fr auto;
+  align-items: center;
+  gap: clamp(.9rem, 3vw, 3rem);
+  margin-top: clamp(2rem, 5vw, 4rem);
+  padding: 1rem clamp(.8rem, 2.5vw, 2rem);
+  border: 1px solid #62746570;
+  border-radius: 14px;
+  color: inherit;
+}
+
+.invitation-feature h3 {
+  font-size: clamp(1.25rem, 3vw, 2.6rem);
+}
+
+.invitation-feature p {
+  margin-top: .4rem;
+}
+
+.invitation-covers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1.55;
+  background: radial-gradient(ellipse at top, #405044, #1c2824);
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid #c8cec2;
+}
+
+.invitation-covers img {
+  display: block;
+  width: auto;
+  height: 72%;
+  max-width: 34%;
+  object-fit: contain;
+  box-shadow: 0 .2rem .65rem #0005;
+  transform: rotate(-8deg) translateY(.15rem);
+}
+
+.invitation-covers img + img {
+  margin-left: -7%;
+  z-index: 1;
+  transform: translateY(-.2rem);
+}
+
+.invitation-covers img:last-child {
+  z-index: 0;
+  transform: rotate(8deg) translateY(.15rem);
+}
+
+.invitation-feature .invitation-covers {
+  border-radius: .4rem;
+}
+
+.invitation-edition a:focus-visible,
+.invitation-feature:focus-visible {
+  outline: 3px solid #538a54;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .invitation-plate:hover img {
+    transform: translateY(-3px) scale(1.02);
+  }
+}
+
+@media (max-width: 740px) {
+  .invitation-heading,
+  .invitation-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .invitation-gallery {
+    gap: 2.4rem;
+  }
+
+  .invitation-feature {
+    grid-template-columns: clamp(5rem, 22vw, 8rem) 1fr auto;
+  }
+
+  .invitation-feature p {
+    font-size: .9rem;
+  }
+
+  .invitation-heading {
+    gap: 1rem;
+  }
+
+  .invitation-plate {
+    max-height: 34rem;
+  }
+}

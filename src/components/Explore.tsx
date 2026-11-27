@@ -5,7 +5,7 @@ import { Search, Plus, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { filters, projects } from '@/config/projects';
-import { faq, services } from '@/config/site';
+import { faq, services, studio } from '@/config/site';
 import { archiveCategories, archiveSlots } from '@/config/community';
 import { media } from '@/lib/media';
 import { ProjectCard, Label, Mark } from './Studio';
@@ -46,7 +46,8 @@ export function WorkGrid({
   }
   return <div>
     <Chips items={filters} value={filter} onChange={choose} />
-    <div className="project-grid" aria-live="polite">{list.map(p => <ProjectCard key={p.slug} p={p} />)}</div>
+    {list.length ? <div className="project-grid" aria-live="polite">{list.map(p => <ProjectCard key={p.slug} p={p} />)}</div> :
+      <p className="archive-empty" aria-live="polite">No projects match this filter yet.</p>}
   </div>;
 }
 export function FAQ() {
@@ -78,9 +79,10 @@ export function Identity() {
   return <section className="section paper identity">
     <div className="wrap split">
       <div>
-        <Label>Media & visual systems</Label>
+        <Label>Media &amp; visual systems</Label>
         <h2>One identity.<br />Many surfaces.</h2>
         <p className="lede">Media carries the message. Visual design gives it a recognisable identity. Systems bring it to the screens people use.</p>
+        <p className="identity-positioning">{studio.positioning}</p>
         <Chips items={['Poster', 'Website', 'App', 'Dashboard']} value={surface} onChange={setSurface} />
       </div>
       <div className={'identity-display identity-' + surface.toLowerCase()}>

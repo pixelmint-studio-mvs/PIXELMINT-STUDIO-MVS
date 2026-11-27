@@ -884,6 +884,14 @@ dialog>img {
 
   .ticker>div {
     animation: none;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 0;
+  }
+
+  .ticker>div>div[aria-hidden="true"] {
+    display: none;
   }
 
 }

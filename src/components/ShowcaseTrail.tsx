@@ -2,6 +2,7 @@
 
 import { Sparkles } from 'lucide-react';
 import { PixelatedImageTrail } from './PixelatedImageTrail';
+import { ArchiveStrip } from './StudioMotion';
 import { trailShowcaseImages } from '@/config/showcase-trail-images';
 import './showcase-trail.css';
 
@@ -78,6 +79,9 @@ export function ShowcaseTrail() {
             </span>
           </div>
         </div>
+
+        {/* Accessible 24-Piece Scrollable Design Archive Strip */}
+        <ArchiveStrip />
       </div>
     </section>
   );
