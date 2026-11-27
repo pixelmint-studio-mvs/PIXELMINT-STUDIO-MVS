@@ -10,9 +10,12 @@ Branch: `feat/pixelmint-platform-rebuild` (inside `studio-site/`)
   - `worker/` package built with Hono + strict TypeScript + `jose` Firebase JWKS verification + 6-role RBAC + CSPRNG `PMS-STU-` HMAC access keys + server-authoritative exam timer & auto-grading + pluggable R2/Supabase/Memory storage + pure-Worker `%PDF-1.4` certificate + QR generator + notification pipeline.
   - 9 versioned D1 migrations (`worker/migrations/0001..0009`) + idempotent `worker/scripts/seed.mjs` + lossless `worker/scripts/migrate-from-sqlite.mjs` + `worker/API.md` + `worker/wrangler.toml.example`.
   - Audited against local SQLite D1 shim (`node:sqlite`, `PRAGMA foreign_keys = ON`) and an isolated copy of `community.sqlite`.
+- **Phase 4 — PixelMint Console (`console/`, Project B)**:
+  - Self-contained Next.js 16 static export application (`console/` -> Vercel Root Directory `console`), protected with `X-Robots-Tag: noindex, nofollow, noarchive`, Firebase Email/Password + Google Auth, first-time Owner `SUPER_ADMIN` bootstrap, and client + server RBAC verification.
+  - Full operational modules: Operations Overview (`/`, live D1 counts & CSV export), Society & Students Timeline (`/society/`, documents, exam overrides, access key issuance/revoke, coursework approval, in-app notices), Access Keys & Certificates Registry (`/certificates/`, PDF/QR download, revoke/reissue), Courses & Exams Authoring (`/courses/`), AI Arena Moderation & Results (`/arena/`), Website CMS with verified-only testimonials/statistics gate (`/cms/`), Inquiries & Sealed Talent Inbox (`/inquiries/`), and RBAC Team Management + Immutable Audit Trail (`/admins/`).
 
-## Pending Owner Actions / Approvals Before Remote Provisioning
+## Pending Owner Actions / Approvals Before Remote Provisioning & Phase 5
 1. **D1 Database Provisioning (`bc74bf0241a722c9c86261fd7fc51fd1`)**: Confirm creating remote `pixelmint-studio-db` and `pixelmint-studio-db-staging` via `wrangler d1 create` and pushing migrated local snapshot data.
-2. **Object Storage Option**: Choose **Cloudflare R2** on `bc74bf...` (requires payment method on file in dashboard; $0 within 10 GB) OR **Supabase Storage Free** (`1 GB`, zero card, server-only service key).
+2. **Object Storage Option**: Choose **Cloudflare R2** on `bc74bf...` (requires payment method on file in dashboard; $0 within 10 GB) **or** **Supabase Storage Free** (`1 GB`, zero card, server-only service key).
 3. **Firebase Spark Project**: Create dedicated Firebase Spark project (`pixelmint-studio`) under `mohdanas53n@gmail.com` with Email/Password + Google Sign-In enabled and share public Web SDK config + project ID.
-4. **Next Phase**: **Phase 4 — PixelMint Console (`console/`)** separate Vercel admin application connected to `/api/v1/console/*`.
+4. **Next Phase**: **Phase 5 — Website Cutover, Society & Arena Firebase Integration & E2E Journey Verification** (connecting public `studio-site/` `/society/` & `/arena/` flows to Worker API + Firebase Auth).
