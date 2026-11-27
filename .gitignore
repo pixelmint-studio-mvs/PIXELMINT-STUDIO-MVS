@@ -13,6 +13,7 @@ next-env.d.ts
 worker/node_modules/
 worker/.wrangler/
 worker/.test-dist/
+worker/wrangler.dev.toml
 worker/.dev.vars
 worker/.env*
 console/node_modules/
