@@ -17,9 +17,11 @@ Branch: `feat/pixelmint-platform-rebuild` (inside `studio-site/`)
   - Added browser Firebase Web SDK integration (`src/lib/firebase-client.ts`), reusable sign-in/up component (`src/components/programmes/MemberAuthPanel.tsx`), and dual-mode Worker/local API layer (`src/components/WorkerCommunityFlow.tsx`).
   - Connected Society registration + optional doc upload, server-timed exams, access key verification & lost-key recovery, lesson progress, assessments, PDF/QR certificate download, public `?ref=` verification, Arena brief registration + multipart image upload + moderated gallery/results, Contact planner submission, and Console pointer on `/studio/review/`.
   - Added `DEPLOYMENT.md` covering Vercel A/B deployments, Worker secrets, D1 migrations, R2 vs Supabase Free, and D1 Time Travel rollback.
+- **Phase 7 — Integration, E2E QA & Documentation (`tests/`, `worker/test/`, `WORKFLOWS.md`)**:
+  - Verified full end-to-end Society lifecycle, Arena moderation/results lifecycle, Contact/CORS production guards, certificate PDF/QR lifecycle, responsive viewport/asset integrity across all exported static routes (`studio-site/out/` & `console/out/`), and live Worker local health (`http://127.0.0.1:8787/api/v1/health`).
+  - Added `WORKFLOWS.md` with Mermaid Student Enrollment state diagram, Certificate verification sequence, and free-tier quota reference.
 
-## Pending Owner Actions / Approvals Before Remote Deployment
-1. **D1 Database Provisioning (`bc74bf0241a722c9c86261fd7fc51fd1`)**: Confirm creating remote `pixelmint-studio-db` and `pixelmint-studio-db-staging` via `wrangler d1 create` and migrating `community.sqlite` data.
+## Pending Owner Actions / Approvals Before Phase 8 Remote Deployment
+1. **D1 Database Provisioning (`bc74bf0241a722c9c86261fd7fc51fd1`)**: Confirm creating remote `pixelmint-studio-db` and `pixelmint-studio-db-staging` via `wrangler d1 create` and pushing migrated `community.sqlite` snapshot.
 2. **Object Storage Option**: Choose **Cloudflare R2** on `bc74bf...` (requires payment method on file; $0 within 10 GB) **or** **Supabase Storage Free** (`1 GB`, zero card, server-only service key).
-3. **Firebase Spark Project**: Create dedicated Firebase Spark project (`pixelmint-studio`) under `mohdanas53n@gmail.com` (Email/Password + Google Sign-In enabled) and provide the 4 public `NEXT_PUBLIC_FIREBASE_*` keys + `OWNER_BOOTSTRAP_EMAIL`.
-4. **Final Deployment & Handover (Phase 6+)**: Populate `.env.local` / Vercel & Cloudflare secrets, deploy Worker (`wrangler deploy`), deploy Website & Console to Vercel, bootstrap `SUPER_ADMIN`, and run end-to-end production QA.
+3. **Production Deployment Approval (Phase 8)**: Confirm deploying Worker API (`pixelmint-studio-api`) on Cloudflare + Project A (`studio-site`) and Project B (`console`) as separate projects on Vercel (`mohdanas53n-4921`).

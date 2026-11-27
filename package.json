@@ -8,7 +8,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint src",
     "start": "node scripts/serve.mjs",
-    "test": "node tests/community.mjs && node --test tests/worker-cutover.mjs",
+    "test": "node tests/community.mjs && node --test tests/worker-cutover.mjs tests/qa-site-audit.test.mjs",
     "assets:ingest": "node scripts/ingest-assets.mjs",
     "assets:check": "node scripts/check-assets.mjs"
   },
