@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { mkdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { localProgrammes } from './local-programmes.mjs';
+import { programmeStore } from './programme-store.mjs';
 import { reviewDesk } from './review-desk.mjs';
 import { availableBriefs, challengePassed, reserveBrief, emailBrief, shuffled } from './arena-briefs.mjs';
 const hash = v => createHash('sha256').update(v).digest('hex');
@@ -55,8 +55,28 @@ export function createCommunity({
     }
     if (++bucket.count > max) reject(429, 'Too many requests. Try again later.');
   }
-  const cfg = () => configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : local ? localProgrammes : {society:[],arena:[]};
-  const desk = reviewDesk({db, dir, local, origin, limit, uploads});
+  const cfg = programmeStore(db, configPath, local);
+  function finishExam(e) {
+    const qs = JSON.parse(e.snapshot).questions,
+      a = JSON.parse(e.answers);
+    const score = Math.round(100 * qs.filter(q => a[q.id] === String(q.correct)).length / qs.length);
+    db.exec('BEGIN');
+    try {
+      db.prepare('UPDATE exam SET score=? WHERE member=?').run(score, e.member);
+      db.prepare("UPDATE member SET status='Examination completed' WHERE id=? AND status='Examination pending'").run(e.member);
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+    return { ...e, score };
+  }
+  function finishExpired(id) {
+    const sql = 'SELECT * FROM exam WHERE score IS NULL AND deadline IS NOT NULL AND deadline<=?';
+    const expired = id ? db.prepare(sql + ' AND member=?').all(Date.now(), id) : db.prepare(sql).all(Date.now());
+    for (const attempt of expired) finishExam(attempt);
+  }
+  const desk = reviewDesk({db, dir, local, origin, limit, uploads, finishExpired});
   const within = p => p?.open === true && (!p.starts || Date.parse(p.starts) <= Date.now()) && (!p.ends || Date.parse(p.ends) > Date.now());
   async function body(req, max) {
     const parts = [];
@@ -141,8 +161,12 @@ export function createCommunity({
           ...(group==='society' && typeof courseId==='string' ? {courseId} : {})
       })));
       if (req.method === 'GET' && act === 'me') {
-        const m = member(),
-          p = programmes.find(v => v.id === m.programme);
+        let m = member();
+        if (group === 'society' && m.status === 'Examination pending') {
+          finishExpired(m.id);
+          m = member();
+        }
+        const p = programmes.find(v => v.id === m.programme);
         const enrolled = m.status === 'Selected';
         const assignment=group==='arena'?db.prepare('SELECT theme,prompt FROM arena_assignment WHERE member=?').get(m.id):null;
         const details=JSON.parse(m.details);
@@ -330,6 +354,7 @@ export function createCommunity({
         const m = member(),
           p = programmes.find(x => x.id === m.programme);
         if (!['Examination pending', 'Examination completed', 'Selected'].includes(m.status)) reject(403, 'An entrance test has not been assigned to this applicant.');
+        finishExpired(m.id);
         let e = db.prepare('SELECT * FROM exam WHERE member=?').get(m.id);
         if (!e && act === 'exam/start') {
           if (!p?.exam?.questions?.length) reject(409, 'No assessment is open.');
@@ -356,22 +381,7 @@ export function createCommunity({
         }
         if (act === 'exam/finish') {
           if (e.score !== null) return reply(publicExam(e));
-          const qs = JSON.parse(e.snapshot).questions,
-            a = JSON.parse(e.answers);
-          const score = Math.round(100 * qs.filter(q => a[q.id] === String(q.correct)).length / qs.length);
-          db.exec('BEGIN');
-          try {
-            db.prepare('UPDATE exam SET score=? WHERE member=?').run(score, m.id);
-            db.prepare("UPDATE member SET status='Examination completed' WHERE id=? AND status='Examination pending'").run(m.id);
-            db.exec('COMMIT');
-          } catch (err) {
-            db.exec('ROLLBACK');
-            throw err;
-          }
-          return reply(publicExam({
-            ...e,
-            score
-          }));
+          return reply(publicExam(finishExam(e)));
         }
       }
       reject(404, 'Service unavailable.');

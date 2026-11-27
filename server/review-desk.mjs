@@ -6,7 +6,7 @@ const random = () => randomBytes(24).toString('base64url');
 const digest = value => createHash('sha256').update(value).digest();
 function fail(status, message) { throw Object.assign(new Error(message), {status}); }
 
-export function reviewDesk({db, dir, local, origin, limit, uploads}) {
+export function reviewDesk({db, dir, local, origin, limit, uploads, finishExpired}) {
   let secret = process.env.COMMUNITY_STAFF_KEY;
   if (!secret && local) {
     const file = join(dir, 'staff-access.txt');
@@ -57,6 +57,7 @@ export function reviewDesk({db, dir, local, origin, limit, uploads}) {
       return reply({signedIn:false});
     }
     if (req.method === 'GET' && act === 'records') {
+      finishExpired?.();
       const rows = db.prepare(`SELECT m.id,m.grp,m.name,m.email,m.details,m.programme,m.status,e.score,s.id AS entry,s.details AS entryDetails,
         p.public_id,w.link,w.note FROM member m LEFT JOIN exam e ON e.member=m.id LEFT JOIN submission s ON s.member=m.id
         LEFT JOIN published_art p ON p.submission=s.id LEFT JOIN coursework w ON w.member=m.id ORDER BY m.rowid DESC`).all();

@@ -107,10 +107,35 @@ export function CommunityFlow({
   }, [slug, group, router]);
   useEffect(() => {
     if (!exam?.deadline || exam.complete) return;
-    const tick = () => setClock(Math.max(0, Math.ceil((exam.deadline! - Date.now()) / 1000)));
+    let active = true;
+    let finishing = false;
+    let retryAfter = 0;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((exam.deadline! - Date.now()) / 1000));
+      setClock(remaining);
+      if (remaining || finishing || pending.current || Date.now() < retryAfter) return;
+      finishing = true;
+      request<Exam>('/society/exam/finish', {})
+        .then(result => {
+          if (active) {
+            setExam(result);
+            setError('');
+          }
+        })
+        .catch(() => {
+          if (active) setError('Time is up. Reconnecting to retrieve your saved result.');
+          retryAfter = Date.now() + 5000;
+        })
+        .finally(() => {
+          finishing = false;
+        });
+    };
     tick();
     const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
+    return () => {
+      active = false;
+      clearInterval(t);
+    };
   }, [exam?.deadline, exam?.complete]);
   async function action(task: () => Promise<void>) {
     if (pending.current) return;
