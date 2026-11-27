@@ -15,3 +15,8 @@ worker/.wrangler/
 worker/.test-dist/
 worker/.dev.vars
 worker/.env*
+console/node_modules/
+console/.next/
+console/out/
+console/.env*
+!console/.env.example

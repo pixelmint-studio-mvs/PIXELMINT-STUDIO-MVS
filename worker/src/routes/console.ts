@@ -960,6 +960,184 @@ consoleRoutes.put('/society/courses/:id', requireAdminPermission('society.course
   return c.json({ ok: true, updatedAt: ts });
 });
 
+consoleRoutes.patch('/society/cohorts/:id', requireAdminPermission('society.courses'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const id = c.req.param('id');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const status = optionalString(body.status, 30);
+  if (status && !['upcoming', 'open', 'closed', 'completed', 'archived'].includes(status)) {
+    throw new HttpError(400, 'INVALID_COHORT_STATUS', 'Unsupported cohort status.');
+  }
+  const res = await c.env.DB.prepare(
+    `UPDATE cohorts
+     SET name = COALESCE(?, name),
+         status = COALESCE(?, status),
+         exam_required = COALESCE(?, exam_required)
+     WHERE id = ?`
+  )
+    .bind(
+      optionalString(body.name, 140),
+      status,
+      typeof body.examRequired === 'boolean' ? (body.examRequired ? 1 : 0) : null,
+      id
+    )
+    .run();
+  if ((res.meta?.changes ?? 0) === 0) {
+    throw new HttpError(404, 'COHORT_NOT_FOUND', 'Cohort not found.');
+  }
+  await auditStatement(c.env.DB, {
+    actorUserId: admin.userId,
+    actorRole: admin.primaryRole,
+    action: 'cohort.update',
+    targetType: 'cohort',
+    targetId: id,
+    metadata: { status: status ?? undefined },
+  }).run();
+  return c.json({ ok: true });
+});
+
+consoleRoutes.post('/society/courses/:courseId/modules', requireAdminPermission('society.courses'), async (c) => {
+  const courseId = c.req.param('courseId');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const title = requireString(body.title, 'title', 160);
+  const position = typeof body.position === 'number' && Number.isInteger(body.position) ? body.position : 1;
+  const id = optionalString(body.id, 80) ?? randomId();
+  await c.env.DB.prepare(
+    `INSERT INTO course_modules (id, course_id, position, title, summary)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, summary = excluded.summary`
+  )
+    .bind(id, courseId, position, title, optionalString(body.summary, 600))
+    .run();
+  return c.json({ ok: true, id }, 201);
+});
+
+consoleRoutes.post('/society/modules/:moduleId/lessons', requireAdminPermission('society.courses'), async (c) => {
+  const moduleId = c.req.param('moduleId');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const title = requireString(body.title, 'title', 160);
+  const contentMd = requireString(body.contentMd, 'contentMd', 8000);
+  const position = typeof body.position === 'number' && Number.isInteger(body.position) ? body.position : 1;
+  const id = optionalString(body.id, 80) ?? randomId();
+  await c.env.DB.prepare(
+    `INSERT INTO course_lessons (id, module_id, position, title, content_md, published)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, content_md = excluded.content_md, published = excluded.published`
+  )
+    .bind(id, moduleId, position, title, contentMd, body.published === false ? 0 : 1)
+    .run();
+  return c.json({ ok: true, id }, 201);
+});
+
+consoleRoutes.get('/society/exams/:examId', requireAdminPermission('society.courses'), async (c) => {
+  const examId = c.req.param('examId');
+  const [exam, questions] = await Promise.all([
+    c.env.DB.prepare('SELECT * FROM entrance_exams WHERE id = ?').bind(examId).first(),
+    c.env.DB.prepare('SELECT * FROM exam_questions WHERE exam_id = ?').bind(examId).all(),
+  ]);
+  if (!exam) throw new HttpError(404, 'EXAM_NOT_FOUND', 'Entrance exam not found.');
+  return c.json({ exam, questions: questions.results ?? [] });
+});
+
+consoleRoutes.post('/society/announcements', requireAdminPermission('society.courses'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const scope = requireString(body.scope, 'scope', 20);
+  if (!['society', 'arena', 'global'].includes(scope)) {
+    throw new HttpError(400, 'INVALID_SCOPE', 'Scope must be society, arena, or global.');
+  }
+  const id = randomId();
+  const ts = nowIso();
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      `INSERT INTO announcements (id, scope, cohort_id, title, body, published, created_by, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      id,
+      scope,
+      optionalString(body.cohortId, 80),
+      requireString(body.title, 'title', 160),
+      requireString(body.body, 'body', 3000),
+      body.published === false ? 0 : 1,
+      admin.userId,
+      ts
+    ),
+    auditStatement(c.env.DB, {
+      actorUserId: admin.userId,
+      actorRole: admin.primaryRole,
+      action: 'announcement.create',
+      targetType: 'announcement',
+      targetId: id,
+    }),
+  ]);
+  return c.json({ ok: true, id }, 201);
+});
+
+consoleRoutes.post('/society/enrollments/:id/notify', requireAdminPermission('society.review'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const enrollmentId = c.req.param('id');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const title = requireString(body.title, 'title', 160);
+  const message = requireString(body.body, 'body', 2000);
+
+  const enr = await c.env.DB.prepare('SELECT id, user_id FROM enrollments WHERE id = ? AND archived_at IS NULL')
+    .bind(enrollmentId)
+    .first<{ id: string; user_id: string }>();
+  if (!enr) throw new HttpError(404, 'ENROLLMENT_NOT_FOUND', 'Enrollment not found.');
+
+  const notif = buildNotificationStatement(c.env.DB, {
+    userId: enr.user_id,
+    category: 'admin_notice',
+    title,
+    body: message,
+    linkPath: '/society/',
+  });
+  await c.env.DB.batch([
+    notif.statement,
+    auditStatement(c.env.DB, {
+      actorUserId: admin.userId,
+      actorRole: admin.primaryRole,
+      action: 'enrollment.notify',
+      targetType: 'enrollment',
+      targetId: enr.id,
+    }),
+  ]);
+  return c.json({ ok: true, notificationId: notif.id }, 201);
+});
+
+consoleRoutes.post('/society/documents/:docId/review', requireAdminPermission('society.review'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const docId = c.req.param('docId');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const reviewStatus = requireString(body.reviewStatus, 'reviewStatus', 30);
+  if (!['pending', 'approved', 'rejected'].includes(reviewStatus)) {
+    throw new HttpError(400, 'INVALID_REVIEW_STATUS', 'reviewStatus must be pending, approved, or rejected.');
+  }
+  const res = await c.env.DB.prepare('UPDATE application_documents SET review_status = ? WHERE id = ?')
+    .bind(reviewStatus, docId)
+    .run();
+  if ((res.meta?.changes ?? 0) === 0) throw new HttpError(404, 'DOCUMENT_NOT_FOUND', 'Document not found.');
+  await auditStatement(c.env.DB, {
+    actorUserId: admin.userId,
+    actorRole: admin.primaryRole,
+    action: 'document.review',
+    targetType: 'application_document',
+    targetId: docId,
+    metadata: { reviewStatus },
+  }).run();
+  return c.json({ ok: true, reviewStatus });
+});
+
+consoleRoutes.get('/society/certificates', requireAdminPermission('society.certificates'), async (c) => {
+  const rows = await c.env.DB.prepare(
+    `SELECT cert.*, e.reference_code
+     FROM certificates cert
+     JOIN enrollments e ON e.id = cert.enrollment_id
+     ORDER BY cert.issued_at DESC LIMIT 200`
+  ).all();
+  return c.json({ certificates: rows.results ?? [] });
+});
+
 consoleRoutes.post('/society/cohorts', requireAdminPermission('society.courses'), async (c) => {
   const admin = c.get('adminCtx')!;
   const body = await parseJsonBody<Record<string, unknown>>(c);
@@ -1365,6 +1543,187 @@ consoleRoutes.get('/cms/talent', requireAdminPermission('cms.write'), async (c) 
     'SELECT reference, received, delivery, attempts, reviewed FROM talent_applications ORDER BY received DESC LIMIT 100'
   ).all();
   return c.json({ applications: rows.results ?? [] });
+});
+
+consoleRoutes.patch('/cms/inquiries/:id', requireAdminPermission('cms.write'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const id = c.req.param('id');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const status = requireString(body.status, 'status', 30);
+  if (!['new', 'in_progress', 'closed', 'archived'].includes(status)) {
+    throw new HttpError(400, 'INVALID_STATUS', 'Unsupported inquiry status.');
+  }
+  const res = await c.env.DB.prepare('UPDATE contact_inquiries SET status = ? WHERE id = ?')
+    .bind(status, id)
+    .run();
+  if ((res.meta?.changes ?? 0) === 0) throw new HttpError(404, 'INQUIRY_NOT_FOUND', 'Inquiry not found.');
+  await auditStatement(c.env.DB, {
+    actorUserId: admin.userId,
+    actorRole: admin.primaryRole,
+    action: 'cms.inquiry.status',
+    targetType: 'contact_inquiry',
+    targetId: id,
+    metadata: { status },
+  }).run();
+  return c.json({ ok: true, status });
+});
+
+consoleRoutes.patch('/cms/talent/:ref', requireAdminPermission('cms.write'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const reference = c.req.param('ref');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const reviewed = body.reviewed === true ? 1 : 0;
+  const res = await c.env.DB.prepare('UPDATE talent_applications SET reviewed = ? WHERE reference = ?')
+    .bind(reviewed, reference)
+    .run();
+  if ((res.meta?.changes ?? 0) === 0) throw new HttpError(404, 'TALENT_NOT_FOUND', 'Talent application not found.');
+  await auditStatement(c.env.DB, {
+    actorUserId: admin.userId,
+    actorRole: admin.primaryRole,
+    action: 'cms.talent.reviewed',
+    targetType: 'talent_application',
+    targetId: reference,
+    metadata: { reviewed },
+  }).run();
+  return c.json({ ok: true, reviewed: reviewed === 1 });
+});
+
+consoleRoutes.get('/cms/overview', requireAdminPermission('cms.write'), async (c) => {
+  const [settings, pages, projects, showcase, faqs, testimonials, statistics] = await Promise.all([
+    c.env.DB.prepare('SELECT key, value_json, updated_at FROM site_settings').all(),
+    c.env.DB.prepare('SELECT slug, title, sections_json, status, updated_at FROM site_pages').all(),
+    c.env.DB.prepare('SELECT * FROM projects ORDER BY sort_order ASC, name ASC').all(),
+    c.env.DB.prepare('SELECT * FROM showcase_items ORDER BY sort_order ASC').all(),
+    c.env.DB.prepare('SELECT * FROM faqs ORDER BY sort_order ASC').all(),
+    c.env.DB.prepare('SELECT * FROM testimonials ORDER BY id ASC').all(),
+    c.env.DB.prepare('SELECT * FROM statistics ORDER BY id ASC').all(),
+  ]);
+  return c.json({
+    settings: settings.results ?? [],
+    pages: pages.results ?? [],
+    projects: projects.results ?? [],
+    showcase: showcase.results ?? [],
+    faqs: faqs.results ?? [],
+    testimonials: testimonials.results ?? [],
+    statistics: statistics.results ?? [],
+  });
+});
+
+consoleRoutes.put('/cms/faqs/:id', requireAdminPermission('cms.write'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const id = sanitizeSlug(c.req.param('id')) || randomId();
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      `INSERT INTO faqs (id, category, question, answer, sort_order, published)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         category = excluded.category, question = excluded.question, answer = excluded.answer,
+         sort_order = excluded.sort_order, published = excluded.published`
+    ).bind(
+      id,
+      requireString(body.category, 'category', 80),
+      requireString(body.question, 'question', 500),
+      requireString(body.answer, 'answer', 3000),
+      typeof body.sortOrder === 'number' ? body.sortOrder : 0,
+      body.published === false ? 0 : 1
+    ),
+    auditStatement(c.env.DB, {
+      actorUserId: admin.userId,
+      actorRole: admin.primaryRole,
+      action: 'cms.faq.upsert',
+      targetType: 'faq',
+      targetId: id,
+    }),
+  ]);
+  return c.json({ ok: true, id });
+});
+
+consoleRoutes.put('/cms/projects/:slug', requireAdminPermission('cms.write'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const slug = sanitizeSlug(c.req.param('slug'));
+  if (!slug) throw new HttpError(400, 'INVALID_SLUG', 'Project slug required.');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const ts = nowIso();
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      `INSERT INTO projects
+       (slug, name, kind, categories_json, description, context, live_url, tech_json, media_path, gallery_path,
+        is_concept, featured_home, sort_order, published, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(slug) DO UPDATE SET
+         name = excluded.name, kind = excluded.kind, categories_json = excluded.categories_json,
+         description = excluded.description, context = excluded.context, live_url = excluded.live_url,
+         is_concept = excluded.is_concept, featured_home = excluded.featured_home,
+         sort_order = excluded.sort_order, published = excluded.published, updated_at = excluded.updated_at`
+    ).bind(
+      slug,
+      requireString(body.name, 'name', 140),
+      requireString(body.kind, 'kind', 80),
+      JSON.stringify(Array.isArray(body.categories) ? body.categories : []),
+      requireString(body.description, 'description', 2000),
+      optionalString(body.context, 2000) ?? '',
+      optionalString(body.liveUrl, 400),
+      JSON.stringify(Array.isArray(body.tech) ? body.tech : []),
+      optionalString(body.mediaPath, 240),
+      optionalString(body.galleryPath, 240),
+      body.isConcept ? 1 : 0,
+      body.featuredHome ? 1 : 0,
+      typeof body.sortOrder === 'number' ? body.sortOrder : 0,
+      body.published === false ? 0 : 1,
+      ts
+    ),
+    auditStatement(c.env.DB, {
+      actorUserId: admin.userId,
+      actorRole: admin.primaryRole,
+      action: 'cms.project.upsert',
+      targetType: 'project',
+      targetId: slug,
+    }),
+  ]);
+  return c.json({ ok: true, slug, updatedAt: ts });
+});
+
+consoleRoutes.get('/arena/challenges', requireAdminPermission('arena.moderate'), async (c) => {
+  const [challenges, results] = await Promise.all([
+    c.env.DB.prepare('SELECT * FROM arena_challenges ORDER BY created_at DESC').all(),
+    c.env.DB.prepare('SELECT * FROM arena_results ORDER BY published_at DESC').all(),
+  ]);
+  return c.json({
+    challenges: challenges.results ?? [],
+    results: results.results ?? [],
+  });
+});
+
+consoleRoutes.patch('/arena/challenges/:id', requireAdminPermission('arena.moderate'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const id = c.req.param('id');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const status = optionalString(body.status, 30);
+  if (status && !['upcoming', 'open', 'closed', 'judging', 'completed', 'archived'].includes(status)) {
+    throw new HttpError(400, 'INVALID_STATUS', 'Unsupported challenge status.');
+  }
+  const ts = nowIso();
+  const res = await c.env.DB.prepare(
+    `UPDATE arena_challenges
+     SET status = COALESCE(?, status),
+         title = COALESCE(?, title),
+         description = COALESCE(?, description),
+         updated_at = ?
+     WHERE id = ?`
+  )
+    .bind(status, optionalString(body.title, 160), optionalString(body.description, 3000), ts, id)
+    .run();
+  if ((res.meta?.changes ?? 0) === 0) throw new HttpError(404, 'CHALLENGE_NOT_FOUND', 'Arena challenge not found.');
+  await auditStatement(c.env.DB, {
+    actorUserId: admin.userId,
+    actorRole: admin.primaryRole,
+    action: 'arena.challenge.update',
+    targetType: 'arena_challenge',
+    targetId: id,
+    metadata: { status: status ?? undefined },
+  }).run();
+  return c.json({ ok: true, updatedAt: ts });
 });
 
 // ==================== EXPORTS, AUDIT LOGS & ADMIN RBAC ====================

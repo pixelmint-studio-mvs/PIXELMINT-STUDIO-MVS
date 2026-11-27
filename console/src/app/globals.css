@@ -1,0 +1,235 @@
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #0b0b0c;
+  --press-ink: #11281d;
+  --deep-mint: #176446;
+  --green: #17b76d;
+  --lime: #c6f432;
+  --paper: #fdfef8;
+  --stock: #f5f5e9;
+  --surface: #ffffff;
+  --line: #dcded2;
+  --line-dark: #253d31;
+  --muted: #5a635d;
+  --danger: #b91c1c;
+  --warn: #b45309;
+  --mono: 'Geist Mono', Consolas, monospace;
+  --sans: Geist, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--stock);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.pm-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+
+.pm-rail {
+  background: var(--press-ink);
+  color: var(--paper);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-right: 1px solid var(--line-dark);
+}
+
+.pm-main {
+  min-width: 0;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pm-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.pm-card-dark {
+  background: var(--press-ink);
+  color: var(--paper);
+  border: 1px solid var(--line-dark);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.pm-grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 14px;
+}
+
+.pm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--press-ink);
+  background: var(--press-ink);
+  color: var(--paper);
+  font-weight: 500;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pm-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.pm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pm-btn-lime {
+  background: var(--lime);
+  color: var(--press-ink);
+  border-color: var(--lime);
+}
+
+.pm-btn-ghost {
+  background: transparent;
+  color: var(--press-ink);
+  border-color: var(--line);
+}
+
+.pm-btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+.pm-input,
+.pm-select,
+.pm-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.pm-input:focus,
+.pm-select:focus,
+.pm-textarea:focus {
+  outline: 2px solid var(--deep-mint);
+  outline-offset: 1px;
+}
+
+.pm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--stock);
+  color: var(--press-ink);
+  border: 1px solid var(--line);
+}
+
+.pm-badge-ok {
+  background: #e3f8ec;
+  color: #115e38;
+  border-color: #9be0bd;
+}
+
+.pm-badge-warn {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.pm-badge-danger {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.pm-table-wrap {
+  overflow-x: auto;
+}
+
+table.pm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+table.pm-table th,
+table.pm-table td {
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+table.pm-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .pm-shell {
+    grid-template-columns: 1fr;
+  }
+  .pm-rail {
+    border-right: none;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .pm-main {
+    padding: 18px 16px;
+  }
+}

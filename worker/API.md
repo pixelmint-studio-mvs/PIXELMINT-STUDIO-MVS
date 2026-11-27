@@ -45,13 +45,15 @@ All authenticated endpoints expect `Authorization: Bearer <firebase_id_token>`. 
 - `GET /api/v1/console/dashboard`: Live DB aggregate counts + recent audit trail (`audit.read`).
 - `GET /api/v1/console/society/enrollments` & `/:id`: List & full timeline (`society.review`).
 - `PATCH /api/v1/console/society/enrollments/:id/status`: Audited status transitions (`society.review`).
+- `POST /api/v1/console/society/enrollments/:id/notify`: Send direct in-app notification to student (`society.review`).
+- `POST /api/v1/console/society/documents/:docId/review`: Approve or reject uploaded student document (`society.review`).
 - `POST /api/v1/console/society/assessments/:submissionId/review`: Review coursework (`society.review`).
 - `POST /api/v1/console/society/exams/attempts/:attemptId/override`: Audited exam override (`society.exam.override`).
 - `POST /api/v1/console/society/keys/issue` & `/:keyId/revoke`: Student access keys (`society.keys`).
-- `POST /api/v1/console/society/certificates/issue`, `/:id/revoke`, `/:id/reissue`: Lifecycle registry (`society.certificates`).
-- `GET|POST|PUT /api/v1/console/society/courses*`, `/cohorts`, `/exams*`: Course & exam authoring (`society.courses`).
-- `GET|POST /api/v1/console/arena/submissions`, `/challenges`, `/submissions/:id/moderate`, `/results`: Moderation & winners (`arena.moderate`).
-- `GET|PUT /api/v1/console/cms/*`: Settings, verified-only testimonials/statistics, inquiries, talent list (`cms.write`).
+- `GET /api/v1/console/society/certificates`, `POST /issue`, `/:id/revoke`, `/:id/reissue`: Lifecycle registry (`society.certificates`).
+- `GET|POST|PUT /api/v1/console/society/courses*`, `cohorts*`, `modules*`, `lessons*`, `exams*`, `announcements`: Course & exam authoring (`society.courses`).
+- `GET|POST|PATCH /api/v1/console/arena/challenges*`, `/submissions`, `/submissions/:id/moderate`, `/results`: Moderation & winners (`arena.moderate`).
+- `GET|PUT|PATCH /api/v1/console/cms/overview`, `/settings/:key`, `/projects/:slug`, `/faqs/:id`, `/testimonials/:id`, `/statistics/:id`, `/inquiries*`, `/talent*`: Website CMS & inbox (`cms.write`).
 - `GET /api/v1/console/exports/enrollments.csv`: Formula-safe audited CSV export (`export.csv`).
 - `GET /api/v1/console/audit-logs`: Immutable audit logs (`audit.read`).
 - `GET|POST|PATCH /api/v1/console/admins*`: RBAC team management (`admin.manage`).
