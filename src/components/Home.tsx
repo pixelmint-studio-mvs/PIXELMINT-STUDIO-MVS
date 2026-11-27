@@ -4,8 +4,6 @@ import { PavilionHero } from './PavilionHero';
 import './home-cover.css';
 import { SelectedSites } from './SelectedSites';
 import { Pillars, Process, ServiceTicker, Team, Upcoming, Communities, Cta } from './Studio';
-import { StudioStudies } from './StudioStudies';
-import { StudioFilms } from './Editorial';
 import { WhyPixelMint } from './WhyPixelMint';
 import { FAQ, Identity } from './Explore';
 import { stats } from '@/config/community';
@@ -23,13 +21,11 @@ export function Home() {
     <ShowcaseTrail />
     <div id="studio"><Identity /></div>
     <Upcoming />
-    <StudioStudies />
+    <WhyPixelMint />
     <Team />
     {verified.length > 0 && <section className="wrap section">{verified.map(x => <p key={x.name}>{x.value} {x.name}</p>)}</section>}
-    <WhyPixelMint />
-    <Communities />
     <Process />
-    <StudioFilms />
+    <Communities />
     <Testimonials />
     <FAQ />
     <Cta />
