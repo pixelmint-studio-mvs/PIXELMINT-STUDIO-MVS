@@ -12,5 +12,6 @@ content/.ingest.lock
 next-env.d.ts
 worker/node_modules/
 worker/.wrangler/
+worker/.test-dist/
 worker/.dev.vars
 worker/.env*

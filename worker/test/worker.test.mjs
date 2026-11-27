@@ -1,0 +1,553 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import test from 'node:test';
+import { createApp } from '../.test-dist/index.js';
+import { resetRateLimitsForTests } from '../.test-dist/security/middleware.js';
+import { seedDatabase } from '../scripts/seed.mjs';
+import { applyMigrationsToD1, createNodeD1Database } from './d1-shim.mjs';
+
+process.env.NODE_ENV = 'test';
+
+const MIGRATIONS_DIR = path.resolve(import.meta.dirname, '..', 'migrations');
+
+const PNG_MAGIC = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+const PDF_MAGIC = new TextEncoder().encode('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n');
+
+function bearer(claims) {
+  return `Bearer test-token:${JSON.stringify(claims)}`;
+}
+
+function createTestEnv(d1, overrides = {}) {
+  return {
+    DB: d1,
+    ENVIRONMENT: 'staging',
+    STORAGE_PROVIDER: 'memory',
+    ALLOWED_ORIGINS: 'https://pixelmintstudiomvs.com,https://console.pixelmintstudiomvs.com,http://localhost:3000',
+    FIREBASE_PROJECT_ID: 'pixelmint-studio',
+    PUBLIC_VERIFY_BASE_URL: 'https://pixelmintstudiomvs.com/society/verify/',
+    ACCESS_KEY_PEPPER: 'unit-test-access-key-pepper-0123456789abcdef',
+    OWNER_BOOTSTRAP_EMAIL: 'owner@pixelmintstudiomvs.com',
+    SKIP_TURNSTILE_IN_TEST: 'true',
+    ...overrides,
+  };
+}
+
+async function reqJson(app, env, urlPath, init = {}) {
+  const res = await app.request(`http://localhost${urlPath}`, init, env);
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = text;
+  }
+  return { res, json, text };
+}
+
+test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, arena & exports', async () => {
+  resetRateLimitsForTests();
+  const d1 = createNodeD1Database(':memory:');
+  const memoryStorage = new Map();
+  const app = createApp({ memoryStorage });
+  const env = createTestEnv(d1);
+
+  try {
+    // 1. Migrations + Seed
+    const applied = applyMigrationsToD1(d1, MIGRATIONS_DIR);
+    assert.equal(applied.length, 9);
+    const seedRes = await seedDatabase(d1);
+    assert.equal(seedRes.coursesSeeded, 4);
+    assert.equal(seedRes.challengesSeeded, 1);
+
+    // Public challenges NEVER expose private briefs_json
+    const pubChallenges = await reqJson(app, env, '/api/v1/public/arena/challenges');
+    assert.equal(pubChallenges.res.status, 200);
+    assert.equal(pubChallenges.json.challenges.length, 1);
+    assert.equal(pubChallenges.json.challenges[0].briefs, undefined);
+    assert.equal(pubChallenges.json.challenges[0].briefs_json, undefined);
+
+    // 2. Auth guards & production test-token defense
+    const unauthMe = await reqJson(app, env, '/api/v1/society/me');
+    assert.equal(unauthMe.res.status, 401);
+
+    const prodTokenAttempt = await reqJson(
+      app,
+      { ...env, ENVIRONMENT: 'production', FIREBASE_PROJECT_ID: 'pixelmint-studio' },
+      '/api/v1/society/me',
+      { headers: { Authorization: bearer({ uid: 'u1', email: 's1@example.com', emailVerified: true }) } }
+    );
+    assert.equal(prodTokenAttempt.res.status, 401);
+
+    // Non-owner cannot bootstrap Console
+    const nonOwnerBootstrap = await reqJson(app, env, '/api/v1/console/auth/bootstrap', {
+      method: 'POST',
+      headers: {
+        Authorization: bearer({ uid: 'hacker', email: 'attacker@example.com', emailVerified: true }),
+      },
+    });
+    assert.equal(nonOwnerBootstrap.res.status, 403);
+
+    // Owner bootstraps once, second attempt blocked 409
+    const ownerAuth = {
+      Authorization: bearer({
+        uid: 'uid-owner',
+        email: 'owner@pixelmintstudiomvs.com',
+        emailVerified: true,
+        fullName: 'Studio Owner',
+      }),
+    };
+    const boot1 = await reqJson(app, env, '/api/v1/console/auth/bootstrap', {
+      method: 'POST',
+      headers: ownerAuth,
+    });
+    assert.equal(boot1.res.status, 201);
+    assert.deepEqual(boot1.json.roles, ['SUPER_ADMIN']);
+
+    const boot2 = await reqJson(app, env, '/api/v1/console/auth/bootstrap', {
+      method: 'POST',
+      headers: ownerAuth,
+    });
+    assert.equal(boot2.res.status, 409);
+
+    // Cannot suspend or strip last SUPER_ADMIN
+    const sessionRes = await reqJson(app, env, '/api/v1/console/auth/session', { headers: ownerAuth });
+    assert.equal(sessionRes.res.status, 200);
+    const ownerUserId = sessionRes.json.user.userId;
+
+    const demoteLastSuper = await reqJson(app, env, `/api/v1/console/admins/${ownerUserId}`, {
+      method: 'PATCH',
+      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ roles: ['ADMIN'] }),
+    });
+    assert.equal(demoteLastSuper.res.status, 409);
+
+    // Owner invites CONTENT_EDITOR + ARENA_MODERATOR; strict RBAC enforcement check
+    const inviteRes = await reqJson(app, env, '/api/v1/console/admins/invite', {
+      method: 'POST',
+      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'editor@pixelmintstudiomvs.com',
+        fullName: 'Content & Arena Mod',
+        roles: ['CONTENT_EDITOR', 'ARENA_MODERATOR'],
+      }),
+    });
+    assert.equal(inviteRes.res.status, 201);
+
+    const editorAuth = {
+      Authorization: bearer({
+        uid: 'uid-editor',
+        email: 'editor@pixelmintstudiomvs.com',
+        emailVerified: true,
+      }),
+    };
+    const forbiddenSociety = await reqJson(app, env, '/api/v1/console/society/enrollments', {
+      headers: editorAuth,
+    });
+    assert.equal(forbiddenSociety.res.status, 403);
+
+    const forbiddenAudits = await reqJson(app, env, '/api/v1/console/audit-logs', {
+      headers: editorAuth,
+    });
+    assert.equal(forbiddenAudits.res.status, 403);
+
+    // Verified vs unverified testimonial gating
+    await reqJson(app, env, '/api/v1/console/cms/testimonials/t-unverified', {
+      method: 'PUT',
+      headers: { ...editorAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        authorName: 'Fake Client',
+        quote: 'Unverified quote',
+        verified: false,
+        published: true,
+      }),
+    });
+    await reqJson(app, env, '/api/v1/console/cms/testimonials/t-verified', {
+      method: 'PUT',
+      headers: { ...editorAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        authorName: 'Real Client',
+        organisation: 'Verified Co',
+        quote: 'Verified collaboration note',
+        verified: true,
+        published: true,
+      }),
+    });
+    const pubContent = await reqJson(app, env, '/api/v1/public/content');
+    assert.equal(pubContent.res.status, 200);
+    assert.equal(pubContent.json.testimonials.length, 1);
+    assert.equal(pubContent.json.testimonials[0].id, 't-verified');
+
+    // 3. Society Enrollment + IDOR + Doc Upload + Exam Engine
+    const studentAAuth = {
+      Authorization: bearer({
+        uid: 'uid-student-a',
+        email: 'student.a@example.com',
+        emailVerified: true,
+        fullName: '=SUM(1,1) Student A',
+      }),
+    };
+    const studentBAuth = {
+      Authorization: bearer({
+        uid: 'uid-student-b',
+        email: 'student.b@example.com',
+        emailVerified: true,
+        fullName: 'Student B',
+      }),
+    };
+
+    const applyA = await reqJson(app, env, '/api/v1/society/applications', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cohortId: 'alpha-canva',
+        fullName: '=SUM(1,1) Student A',
+        consentAccepted: true,
+        honestyAccepted: true,
+        userId: 'forged-user-id', // must be ignored by server
+        status: 'Enrolled', // must be ignored by server
+      }),
+    });
+    assert.equal(applyA.res.status, 201);
+    const enrollmentAId = applyA.json.enrollment.id;
+    assert.equal(applyA.json.enrollment.status, 'Exam Pending');
+    assert.notEqual(applyA.json.enrollment.user_id, 'forged-user-id');
+
+    // Duplicate enrollment blocked
+    const dupApplyA = await reqJson(app, env, '/api/v1/society/applications', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cohortId: 'alpha-canva', fullName: 'Student A', consentAccepted: true }),
+    });
+    assert.equal(dupApplyA.res.status, 409);
+
+    // Document magic-byte upload + IDOR check
+    const docForm = new FormData();
+    docForm.set('file', new File([PDF_MAGIC], '../../evil.pdf', { type: 'application/pdf' }));
+    const docUploadRes = await app.request(
+      `http://localhost/api/v1/society/applications/${enrollmentAId}/documents`,
+      { method: 'POST', headers: studentAAuth, body: docForm },
+      env
+    );
+    assert.equal(docUploadRes.status, 201);
+    const docJson = await docUploadRes.json();
+
+    const idorDocRes = await reqJson(
+      app,
+      env,
+      `/api/v1/society/applications/${enrollmentAId}/documents/${docJson.documentId}`,
+      { headers: studentBAuth }
+    );
+    assert.equal(idorDocRes.res.status, 403);
+
+    const badDocForm = new FormData();
+    badDocForm.set(
+      'file',
+      new File([new TextEncoder().encode('MZ-not-a-pdf')], 'spoof.pdf', { type: 'application/pdf' })
+    );
+    const spoofDocRes = await app.request(
+      `http://localhost/api/v1/society/applications/${enrollmentAId}/documents`,
+      { method: 'POST', headers: studentAAuth, body: badDocForm },
+      env
+    );
+    assert.equal(spoofDocRes.status, 415);
+
+    // Entrance exam: starts with NO correct_index leaked
+    const examStart = await reqJson(app, env, '/api/v1/society/exam/start', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId }),
+    });
+    assert.equal(examStart.res.status, 201);
+    assert.equal(examStart.json.questions.length, 30);
+    assert.equal(examStart.json.questions[0].correct, undefined);
+    assert.equal(examStart.json.questions[0].correct_index, undefined);
+    const attemptId = examStart.json.attemptId;
+
+    const saveAns = await reqJson(app, env, '/api/v1/society/exam/save', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        attemptId,
+        questionId: examStart.json.questions[0].id,
+        selectedIndex: 0,
+      }),
+    });
+    assert.equal(saveAns.res.status, 200);
+
+    // Simulate expired deadline -> save triggers auto-grade & 409 lock
+    await d1
+      .prepare('UPDATE exam_attempts SET deadline_ms = ? WHERE id = ?')
+      .bind(Date.now() - 30_000, attemptId)
+      .run();
+
+    const saveAfterExpiry = await reqJson(app, env, '/api/v1/society/exam/save', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        attemptId,
+        questionId: examStart.json.questions[1].id,
+        selectedIndex: 1,
+      }),
+    });
+    assert.equal(saveAfterExpiry.res.status, 409);
+
+    const gradedRow = await d1
+      .prepare('SELECT submitted_at_ms, score_pct FROM exam_attempts WHERE id = ?')
+      .bind(attemptId)
+      .first();
+    assert.notEqual(gradedRow.submitted_at_ms, null);
+    assert.equal(typeof gradedRow.score_pct, 'number');
+
+    // 4. Reviewer enrollment approval -> Access Key Issue (once) -> Lost-key recovery -> Portal -> Certificate
+    const approveStatus = await reqJson(
+      app,
+      env,
+      `/api/v1/console/society/enrollments/${enrollmentAId}/status`,
+      {
+        method: 'PATCH',
+        headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Enrolled', reviewNotes: 'Approved after exam' }),
+      }
+    );
+    assert.equal(approveStatus.res.status, 200);
+
+    const issueKey1 = await reqJson(app, env, '/api/v1/console/society/keys/issue', {
+      method: 'POST',
+      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId }),
+    });
+    assert.equal(issueKey1.res.status, 201);
+    const rawKey1 = issueKey1.json.rawKey;
+    assert.ok(rawKey1.startsWith('PMS-STU-'));
+
+    // Ensure DB NEVER stores plaintext key
+    const dbKeyRow = await d1
+      .prepare('SELECT key_prefix, key_hash FROM student_access_keys WHERE id = ?')
+      .bind(issueKey1.json.keyId)
+      .first();
+    assert.notEqual(dbKeyRow.key_hash, rawKey1);
+    assert.equal(dbKeyRow.key_hash.length, 64);
+
+    // Student B cannot access Student A's portal (IDOR)
+    const idorPortal = await reqJson(app, env, `/api/v1/society/portal/${enrollmentAId}`, {
+      headers: studentBAuth,
+    });
+    assert.equal(idorPortal.res.status, 404);
+
+    // Student A key verify + lost-key recovery rotates key cleanly
+    const verify1 = await reqJson(app, env, '/api/v1/society/keys/verify', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId, accessKey: rawKey1 }),
+    });
+    assert.equal(verify1.res.status, 200);
+
+    const recoverRes = await reqJson(app, env, '/api/v1/society/keys/recover', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId }),
+    });
+    assert.equal(recoverRes.res.status, 200);
+    const rawKey2 = recoverRes.json.rawKey;
+    assert.notEqual(rawKey2, rawKey1);
+
+    // Old key revoked immediately
+    const verifyOldFail = await reqJson(app, env, '/api/v1/society/keys/verify', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId, accessKey: rawKey1 }),
+    });
+    assert.equal(verifyOldFail.res.status, 403);
+
+    // New key verifies
+    const verify2 = await reqJson(app, env, '/api/v1/society/keys/verify', {
+      method: 'POST',
+      headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId, accessKey: rawKey2 }),
+    });
+    assert.equal(verify2.res.status, 200);
+
+    // 5. Certificate gating: incomplete lessons blocked -> completed -> issued -> PDF+QR -> revoked
+    const prematureCert = await reqJson(app, env, '/api/v1/console/society/certificates/issue', {
+      method: 'POST',
+      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId }),
+    });
+    assert.equal(prematureCert.res.status, 409);
+
+    const portalA = await reqJson(app, env, `/api/v1/society/portal/${enrollmentAId}`, {
+      headers: studentAAuth,
+    });
+    assert.equal(portalA.res.status, 200);
+    for (const lesson of portalA.json.lessons) {
+      await reqJson(app, env, `/api/v1/society/portal/${enrollmentAId}/progress`, {
+        method: 'POST',
+        headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lessonId: lesson.id, completed: true }),
+      });
+    }
+    for (const assn of portalA.json.assessments) {
+      await reqJson(app, env, `/api/v1/society/portal/${enrollmentAId}/assessments/${assn.id}`, {
+        method: 'POST',
+        headers: { ...studentAAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectUrl: 'https://example.com/work', notes: 'Completed deliverables' }),
+      });
+    }
+    const detailA = await reqJson(app, env, `/api/v1/console/society/enrollments/${enrollmentAId}`, {
+      headers: ownerAuth,
+    });
+    for (const sub of detailA.json.assessmentSubmissions) {
+      await reqJson(app, env, `/api/v1/console/society/assessments/${sub.id}/review`, {
+        method: 'POST',
+        headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reviewStatus: 'approved', feedback: 'Approved' }),
+      });
+    }
+
+    const issuedCert = await reqJson(app, env, '/api/v1/console/society/certificates/issue', {
+      method: 'POST',
+      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId }),
+    });
+    assert.equal(issuedCert.res.status, 201);
+    const certNumber = issuedCert.json.certificateNumber;
+
+    // Duplicate certificate issue prevented
+    const dupCert = await reqJson(app, env, '/api/v1/console/society/certificates/issue', {
+      method: 'POST',
+      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrollmentId: enrollmentAId }),
+    });
+    assert.equal(dupCert.res.status, 409);
+
+    // Download valid PDF and verify header + QR URL + zero student email PII
+    const pdfRes = await app.request(
+      `http://localhost/api/v1/society/certificates/${issuedCert.json.certificateId}/pdf`,
+      { headers: studentAAuth },
+      env
+    );
+    assert.equal(pdfRes.status, 200);
+    assert.equal(pdfRes.headers.get('content-type'), 'application/pdf');
+    const pdfText = new TextDecoder().decode(new Uint8Array(await pdfRes.arrayBuffer()));
+    assert.ok(pdfText.startsWith('%PDF-1.4'));
+    assert.ok(pdfText.includes(certNumber));
+    assert.ok(pdfText.includes(`/society/verify/?ref=${encodeURIComponent(certNumber)}`));
+    assert.ok(!pdfText.includes('student.a@example.com'));
+
+    // Public verification lifecycle: Valid -> Revoked (hides PII) -> Not found
+    const pubVerify1 = await reqJson(app, env, `/api/v1/public/society/verify?ref=${certNumber}`);
+    assert.equal(pubVerify1.res.status, 200);
+    assert.equal(pubVerify1.json.status, 'Valid');
+    assert.ok(pubVerify1.json.holderName);
+
+    await reqJson(app, env, `/api/v1/console/society/certificates/${issuedCert.json.certificateId}/revoke`, {
+      method: 'POST',
+      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'Audit test revocation' }),
+    });
+    const pubVerify2 = await reqJson(app, env, `/api/v1/public/society/verify?ref=${certNumber}`);
+    assert.equal(pubVerify2.res.status, 200);
+    assert.equal(pubVerify2.json.status, 'Revoked');
+    assert.equal(pubVerify2.json.holderName, undefined);
+
+    const pubVerifyMissing = await reqJson(app, env, '/api/v1/public/society/verify?ref=PMS-9999-MISSING');
+    assert.equal(pubVerifyMissing.json.status, 'Not found');
+
+    // 6. Arena registration, magic-byte validation, private upload, moderation & CSV escaping
+    const arenaReg = await reqJson(app, env, '/api/v1/arena/register', {
+      method: 'POST',
+      headers: { ...studentBAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        challengeId: 'arena-poster-lab',
+        fullName: 'Student B',
+        participantType: 'Student',
+        rulesAccepted: true,
+        disclosureAccepted: true,
+      }),
+    });
+    assert.equal(arenaReg.res.status, 201);
+    assert.ok(arenaReg.json.registration.assignedBriefId);
+
+    const fakePngForm = new FormData();
+    fakePngForm.set('registrationId', arenaReg.json.registration.id);
+    fakePngForm.set('title', 'Fake Upload');
+    fakePngForm.set('description', 'Spoofed mime');
+    fakePngForm.set('aiDisclosure', 'None');
+    fakePngForm.set('originalityConfirmed', 'true');
+    fakePngForm.set('file', new File([new TextEncoder().encode('<script>alert(1)</script>')], 'xss.png', { type: 'image/png' }));
+    const spoofImg = await app.request(
+      'http://localhost/api/v1/arena/submit',
+      { method: 'POST', headers: studentBAuth, body: fakePngForm },
+      env
+    );
+    assert.equal(spoofImg.status, 415);
+
+    const realPngForm = new FormData();
+    realPngForm.set('registrationId', arenaReg.json.registration.id);
+    realPngForm.set('title', 'Poster Vision');
+    realPngForm.set('description', 'Editorial synth study');
+    realPngForm.set('aiDisclosure', 'Generative layout study');
+    realPngForm.set('originalityConfirmed', 'true');
+    realPngForm.set('galleryPermission', 'true');
+    realPngForm.set('displayCredit', 'Student B Studio');
+    realPngForm.set('file', new File([PNG_MAGIC], '../../etc/passwd.png', { type: 'image/png' }));
+    const okImg = await app.request(
+      'http://localhost/api/v1/arena/submit',
+      { method: 'POST', headers: studentBAuth, body: realPngForm },
+      env
+    );
+    assert.equal(okImg.status, 201);
+    const subJson = await okImg.json();
+
+    // Unapproved submission is invisible in public gallery and blocks Student A private read
+    const galBefore = await reqJson(app, env, '/api/v1/public/arena/gallery');
+    assert.equal(galBefore.json.items.length, 0);
+
+    const idorArenaFile = await reqJson(
+      app,
+      env,
+      `/api/v1/arena/submissions/${subJson.submissionId}/file`,
+      { headers: studentAAuth }
+    );
+    assert.equal(idorArenaFile.res.status, 403);
+
+    // Moderator approves -> public gallery + results publish cleanly
+    const modRes = await reqJson(
+      app,
+      env,
+      `/api/v1/console/arena/submissions/${subJson.submissionId}/moderate`,
+      {
+        method: 'POST',
+        headers: { ...editorAuth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision: 'approve', notes: 'Approved for exhibition' }),
+      }
+    );
+    assert.equal(modRes.res.status, 200);
+
+    const galAfter = await reqJson(app, env, '/api/v1/public/arena/gallery');
+    assert.equal(galAfter.json.items.length, 1);
+    assert.equal(galAfter.json.items[0].displayCredit, 'Student B Studio');
+
+    const galMedia = await app.request(
+      `http://localhost/api/v1/public/arena/media/${subJson.submissionId}`,
+      {},
+      env
+    );
+    assert.equal(galMedia.status, 200);
+
+    // Formula neutralization in CSV export & sanitized audit logs
+    const csvRes = await reqJson(app, env, '/api/v1/console/exports/enrollments.csv', {
+      headers: ownerAuth,
+    });
+    assert.equal(csvRes.res.status, 200);
+    assert.ok(csvRes.text.includes('"\'=SUM(1,1) Student A"'));
+
+    const logsRes = await reqJson(app, env, '/api/v1/console/audit-logs', { headers: ownerAuth });
+    assert.equal(logsRes.res.status, 200);
+    const serializedLogs = JSON.stringify(logsRes.json.logs);
+    assert.ok(!serializedLogs.includes(rawKey1));
+    assert.ok(!serializedLogs.includes(rawKey2));
+  } finally {
+    d1.close();
+  }
+});

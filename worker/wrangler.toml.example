@@ -1,0 +1,61 @@
+# Cloudflare Worker configuration template for PixelMint Studio MVS
+# Copy to wrangler.toml (or populate IDs after running `wrangler d1 create`)
+# ACCOUNT POLICY: Belongs strictly to PixelMint Cloudflare account (bc74bf0241a722c9c86261fd7fc51fd1).
+# NEVER set or bind any ArchiDraft database ID from account 06fbb6...
+
+name = "pixelmint-studio-api"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+account_id = "bc74bf0241a722c9c86261fd7fc51fd1"
+
+[vars]
+ENVIRONMENT = "production"
+STORAGE_PROVIDER = "supabase" # "r2" (once R2 enabled on bc74bf...) or "supabase"
+ALLOWED_ORIGINS = "https://pixelmintstudiomvs.com,https://console.pixelmintstudiomvs.com"
+FIREBASE_PROJECT_ID = "pixelmint-studio"
+PUBLIC_VERIFY_BASE_URL = "https://pixelmintstudiomvs.com/society/verify/"
+OFFICIAL_STUDIO_EMAIL = "pixelmintstudiomvs@gmail.com"
+ARENA_EMAIL_FROM = "PixelMint AI Arena <noreply@pixelmintstudiomvs.com>"
+TALENT_EMAIL_FROM = "PixelMint Talent <noreply@pixelmintstudiomvs.com>"
+SUPABASE_BUCKET = "pixelmint-private"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pixelmint-studio-db"
+database_id = "REPLACE_WITH_PIXELMINT_D1_ID"
+migrations_dir = "migrations"
+
+# Enable ONLY after owner enables Cloudflare R2 on account bc74bf0241a722c9c86261fd7fc51fd1:
+# [[r2_buckets]]
+# binding = "STORAGE"
+# bucket_name = "pixelmint-studio-storage"
+
+[env.staging]
+name = "pixelmint-studio-api-staging"
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+STORAGE_PROVIDER = "supabase"
+ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:3001"
+FIREBASE_PROJECT_ID = "pixelmint-studio"
+PUBLIC_VERIFY_BASE_URL = "http://localhost:3000/society/verify/"
+OFFICIAL_STUDIO_EMAIL = "pixelmintstudiomvs@gmail.com"
+ARENA_EMAIL_FROM = "PixelMint AI Arena <noreply@pixelmintstudiomvs.com>"
+TALENT_EMAIL_FROM = "PixelMint Talent <noreply@pixelmintstudiomvs.com>"
+SUPABASE_BUCKET = "pixelmint-private-staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "pixelmint-studio-db-staging"
+database_id = "REPLACE_WITH_PIXELMINT_STAGING_D1_ID"
+migrations_dir = "migrations"
+
+# Required Cloudflare Encrypted Secrets (set via `wrangler secret put <NAME>`):
+# - ACCESS_KEY_PEPPER
+# - TURNSTILE_SECRET_KEY
+# - OWNER_BOOTSTRAP_EMAIL
+# - RESEND_API_KEY (optional; degrades cleanly to in-app notification queue)
+# - SUPABASE_URL (only when STORAGE_PROVIDER = "supabase")
+# - SUPABASE_SERVICE_ROLE_KEY (only when STORAGE_PROVIDER = "supabase")
+# - TALENT_INBOX_PRIVATE_KEY (optional; sealed RSA key for talent intake)
