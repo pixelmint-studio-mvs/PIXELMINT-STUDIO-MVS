@@ -15,6 +15,7 @@ interface WorkerGalleryItem {
   id: string;
   title: string;
   displayCredit: string;
+  creatorHandle?: string | null;
   challengeTitle: string;
   mediaUrl: string;
 }
@@ -24,11 +25,12 @@ interface WorkerResultItem {
   challengeTitle: string;
   submissionTitle: string;
   displayCredit: string;
+  creatorHandle?: string | null;
   placementLabel: string;
 }
 
 export function ReviewedGallery({ children }: { children: ReactNode }) {
-  const [works, setWorks] = useState<Array<{ id: string; title: string; credit: string; src: string }>>([]);
+  const [works, setWorks] = useState<Array<{ id: string; title: string; credit: string; handle?: string | null; src: string }>>([]);
   const [results, setResults] = useState<WorkerResultItem[]>([]);
 
   useEffect(() => {
@@ -48,6 +50,7 @@ export function ReviewedGallery({ children }: { children: ReactNode }) {
               id: item.id,
               title: item.title,
               credit: `${item.displayCredit} · ${item.challengeTitle}`,
+              handle: item.creatorHandle ?? null,
               src: item.mediaUrl.startsWith('http') ? item.mediaUrl : `${apiOrigin}${item.mediaUrl}`,
             }))
           );
@@ -86,7 +89,11 @@ export function ReviewedGallery({ children }: { children: ReactNode }) {
           <ul>
             {results.map((r) => (
               <li key={r.id}>
-                <strong>{r.placementLabel}</strong> — {r.submissionTitle} by {r.displayCredit} ({r.challengeTitle})
+                <strong>{r.placementLabel}</strong> — {r.submissionTitle} by {r.displayCredit}
+                {r.creatorHandle && r.creatorHandle !== r.displayCredit ? (
+                  <> · <code className="receipt-code">{r.creatorHandle}</code></>
+                ) : null}{' '}
+                ({r.challengeTitle})
               </li>
             ))}
           </ul>
@@ -102,6 +109,12 @@ export function ReviewedGallery({ children }: { children: ReactNode }) {
               <strong>{work.title}</strong>
               <br />
               {work.credit}
+              {work.handle ? (
+                <>
+                  <br />
+                  <code className="receipt-code">{work.handle}</code>
+                </>
+              ) : null}
             </figcaption>
           </figure>
         ))}

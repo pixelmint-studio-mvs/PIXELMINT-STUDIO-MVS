@@ -88,7 +88,23 @@ test('lossless SQLite migration on isolated temp copy preserves counts, idempote
     assert.ok(memoryStorage.has(subRow.object_key), 'Submission binary must be uploaded to target storage');
     assert.equal(talentCount, 2);
 
-    // Re-run migrator to confirm 100% idempotency
+    // Confirm unique stu-xxxxx@pms & arena-xxxxx@pms handles were assigned on migration
+    const migEnrollHandles = (await d1.prepare('SELECT student_handle FROM enrollments').all()).results ?? [];
+    const migArenaHandles = (await d1.prepare('SELECT arena_handle FROM arena_registrations').all()).results ?? [];
+    assert.equal(migEnrollHandles.length, 2);
+    assert.equal(migArenaHandles.length, 2);
+    for (const row of migEnrollHandles) {
+      assert.match(row.student_handle, /^stu-[abcdefghjkmnpqrstuvwxyz23456789]{5}@pms$/);
+    }
+    for (const row of migArenaHandles) {
+      assert.match(row.arena_handle, /^arena-[abcdefghjkmnpqrstuvwxyz23456789]{5}@pms$/);
+    }
+    assert.equal(new Set(migEnrollHandles.map((r) => r.student_handle)).size, 2);
+    assert.equal(new Set(migArenaHandles.map((r) => r.arena_handle)).size, 2);
+
+    // Re-run migrator after clearing handles to verify idempotent counts + legacy NULL handle backfill
+    await d1.prepare('UPDATE enrollments SET student_handle = NULL').run();
+    await d1.prepare('UPDATE arena_registrations SET arena_handle = NULL').run();
     await migrateFromLegacySqlite({
       sourceDbPath: tempSourceDb,
       targetD1: d1,
@@ -98,6 +114,14 @@ test('lossless SQLite migration on isolated temp copy preserves counts, idempote
     assert.equal((await d1.prepare('SELECT COUNT(*) AS cnt FROM enrollments').first()).cnt, 2);
     assert.equal((await d1.prepare('SELECT COUNT(*) AS cnt FROM arena_submissions').first()).cnt, 1);
     assert.equal((await d1.prepare('SELECT COUNT(*) AS cnt FROM talent_applications').first()).cnt, 2);
+    assert.equal(
+      (await d1.prepare('SELECT COUNT(*) AS cnt FROM enrollments WHERE student_handle IS NOT NULL').first()).cnt,
+      2
+    );
+    assert.equal(
+      (await d1.prepare('SELECT COUNT(*) AS cnt FROM arena_registrations WHERE arena_handle IS NOT NULL').first()).cnt,
+      2
+    );
 
     // Verify legacy learner claim flow without exposing real email literals
     const legacyReader = new DatabaseSync(tempSourceDb, { readOnly: true });
@@ -154,6 +178,7 @@ test('lossless SQLite migration on isolated temp copy preserves counts, idempote
     const body = await verifiedRes.json();
     assert.equal(body.enrollments.length, expectedSocCountForEmail);
     assert.ok(body.enrollments.every((e) => e.status === 'Exam Completed'));
+    assert.ok(body.enrollments.every((e) => /^stu-[a-z2-9]{5}@pms$/.test(e.student_handle)));
     assert.equal(body.examAttempts.length, expectedSocCountForEmail);
   } finally {
     d1.close();

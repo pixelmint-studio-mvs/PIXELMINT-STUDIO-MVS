@@ -328,14 +328,16 @@ publicRoutes.get('/public/arena/challenges', async (c) => {
 publicRoutes.get('/public/arena/gallery', async (c) => {
   const challengeId = c.req.query('challengeId');
   const query = challengeId
-    ? `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description, s.ai_disclosure, s.display_credit, s.public_gallery_slug, s.submitted_at
+    ? `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description, s.ai_disclosure, s.display_credit, rg.arena_handle, s.public_gallery_slug, s.submitted_at
        FROM arena_submissions s
        JOIN arena_challenges ch ON ch.id = s.challenge_id
+       LEFT JOIN arena_registrations rg ON rg.id = s.registration_id
        WHERE s.moderation_status = 'approved' AND s.gallery_permission = 1 AND s.challenge_id = ?
        ORDER BY s.moderated_at DESC`
-    : `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description, s.ai_disclosure, s.display_credit, s.public_gallery_slug, s.submitted_at
+    : `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description, s.ai_disclosure, s.display_credit, rg.arena_handle, s.public_gallery_slug, s.submitted_at
        FROM arena_submissions s
        JOIN arena_challenges ch ON ch.id = s.challenge_id
+       LEFT JOIN arena_registrations rg ON rg.id = s.registration_id
        WHERE s.moderation_status = 'approved' AND s.gallery_permission = 1
        ORDER BY s.moderated_at DESC`;
 
@@ -351,6 +353,7 @@ publicRoutes.get('/public/arena/gallery', async (c) => {
     description: string;
     ai_disclosure: string;
     display_credit: string | null;
+    arena_handle: string | null;
     public_gallery_slug: string | null;
     submitted_at: string;
   }>;
@@ -363,7 +366,8 @@ publicRoutes.get('/public/arena/gallery', async (c) => {
       title: item.title,
       description: item.description,
       aiDisclosure: item.ai_disclosure,
-      displayCredit: item.display_credit || 'Anonymous entrant',
+      displayCredit: item.display_credit || item.arena_handle || 'Anonymous entrant',
+      creatorHandle: item.arena_handle ?? null,
       slug: item.public_gallery_slug,
       mediaUrl: `/api/v1/public/arena/media/${encodeURIComponent(item.id)}`,
       submittedAt: item.submitted_at,
@@ -404,11 +408,12 @@ publicRoutes.get('/public/arena/media/:submissionId', async (c) => {
 publicRoutes.get('/public/arena/results', async (c) => {
   const rows = await c.env.DB.prepare(
     `SELECT r.id, r.challenge_id, ch.title AS challenge_title, r.submission_id,
-            s.title AS submission_title, s.display_credit, s.gallery_permission,
+            s.title AS submission_title, s.display_credit, rg.arena_handle, s.gallery_permission,
             r.placement_label, r.award_category, r.published_at
      FROM arena_results r
      JOIN arena_challenges ch ON ch.id = r.challenge_id
      JOIN arena_submissions s ON s.id = r.submission_id
+     LEFT JOIN arena_registrations rg ON rg.id = s.registration_id
      WHERE r.published = 1 AND s.moderation_status = 'approved'
      ORDER BY r.published_at DESC`
   ).all<{
@@ -418,6 +423,7 @@ publicRoutes.get('/public/arena/results', async (c) => {
     submission_id: string;
     submission_title: string;
     display_credit: string | null;
+    arena_handle: string | null;
     gallery_permission: number;
     placement_label: string;
     award_category: string | null;
@@ -431,7 +437,8 @@ publicRoutes.get('/public/arena/results', async (c) => {
       challengeTitle: r.challenge_title,
       submissionId: r.submission_id,
       submissionTitle: r.submission_title,
-      displayCredit: r.display_credit || 'Awarded participant',
+      displayCredit: r.display_credit || r.arena_handle || 'Awarded participant',
+      creatorHandle: r.arena_handle ?? null,
       placementLabel: r.placement_label,
       awardCategory: r.award_category,
       publishedAt: r.published_at,

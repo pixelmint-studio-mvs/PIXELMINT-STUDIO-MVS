@@ -56,6 +56,7 @@ export interface AuditLogRow {
 export interface EnrollmentSummary {
   id: string;
   reference_code: string;
+  student_handle: string | null;
   user_id: string;
   course_id: string;
   cohort_id: string;
@@ -156,6 +157,7 @@ export interface ArenaSubmissionAdminRow {
   challenge_id: string;
   challenge_title: string;
   reference_code: string;
+  arena_handle: string | null;
   email: string;
   full_name: string | null;
   title: string;

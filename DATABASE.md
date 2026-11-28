@@ -224,6 +224,10 @@ All IDs use cryptographically random UUID v4 strings (`TEXT PRIMARY KEY`). All t
   - `metadata_json TEXT NOT NULL DEFAULT '{}'` *(strictly sanitized — zero passwords, tokens, or unmasked keys)*
   - `created_at TEXT NOT NULL`
 
+### `0010_member_handles.sql` — Unique Student & Arena Domain Handles (`@pms`)
+- `enrollments.student_handle TEXT` + partial `UNIQUE INDEX idx_enrollments_student_handle ON enrollments(student_handle) WHERE student_handle IS NOT NULL` *(non-auth `stu-xxxxx@pms` student directory handle)*
+- `arena_registrations.arena_handle TEXT` + partial `UNIQUE INDEX idx_arena_registrations_handle ON arena_registrations(arena_handle) WHERE arena_handle IS NOT NULL` *(non-auth `arena-xxxxx@pms` entrant & safe public exhibition credit handle)*
+
 ---
 
 ## 2. Transaction & Invariant Guarantees

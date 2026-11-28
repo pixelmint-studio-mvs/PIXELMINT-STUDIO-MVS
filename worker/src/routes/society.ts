@@ -9,7 +9,7 @@ import {
   loadAttemptQuestionsForStudent,
   type ExamAttemptRow,
 } from '../exams/engine.js';
-import { generateReferenceCode, nowIso, randomId, sanitizeAuditMetadata } from '../lib/crypto.js';
+import { generateMemberHandle, generateReferenceCode, nowIso, randomId, sanitizeAuditMetadata } from '../lib/crypto.js';
 import { optionalString, parseJsonBody, requireString, safeJsonParse } from '../lib/http.js';
 import { buildNotificationStatement } from '../notifications/service.js';
 import {
@@ -43,6 +43,7 @@ async function loadOwnedEnrollment(db: HonoAppEnv['Bindings']['DB'], enrollmentI
     .first<{
       id: string;
       reference_code: string;
+      student_handle: string | null;
       user_id: string;
       course_id: string;
       cohort_id: string;
@@ -263,6 +264,7 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
   const enrollmentId = existing?.id ?? randomId();
   const nextStatus = submitNow ? (cohort.exam_required === 1 ? 'Exam Pending' : 'Submitted') : 'Draft';
   const referenceCode = generateReferenceCode('PMS-SOC');
+  const studentHandle = generateMemberHandle('society');
   const declarations = JSON.stringify({
     consentAccepted: body.consentAccepted === true,
     honestyAccepted: body.honestyAccepted === true,
@@ -307,16 +309,17 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
     existing
       ? c.env.DB.prepare(
           `UPDATE enrollments
-           SET status = ?, experience_note = ?, declarations_json = ?, submitted_at = COALESCE(submitted_at, ?), updated_at = ?
+           SET status = ?, experience_note = ?, declarations_json = ?, student_handle = COALESCE(student_handle, ?), submitted_at = COALESCE(submitted_at, ?), updated_at = ?
            WHERE id = ? AND user_id = ?`
-        ).bind(nextStatus, experienceNote, declarations, submitNow ? ts : null, ts, enrollmentId, authUser.userId)
+        ).bind(nextStatus, experienceNote, declarations, studentHandle, submitNow ? ts : null, ts, enrollmentId, authUser.userId)
       : c.env.DB.prepare(
           `INSERT INTO enrollments
-           (id, reference_code, user_id, course_id, cohort_id, status, experience_note, declarations_json, submitted_at, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+           (id, reference_code, student_handle, user_id, course_id, cohort_id, status, experience_note, declarations_json, submitted_at, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).bind(
           enrollmentId,
           referenceCode,
+          studentHandle,
           authUser.userId,
           cohort.course_id,
           cohort.id,
@@ -754,6 +757,7 @@ societyRoutes.get('/portal/:enrollmentId', async (c) => {
     enrollment: {
       id: enrollment.id,
       referenceCode: enrollment.reference_code,
+      studentHandle: enrollment.student_handle ?? null,
       courseId: enrollment.course_id,
       courseTitle: enrollment.course_title,
       cohortId: enrollment.cohort_id,

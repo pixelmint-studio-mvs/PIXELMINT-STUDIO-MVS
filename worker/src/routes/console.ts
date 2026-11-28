@@ -220,7 +220,7 @@ consoleRoutes.get('/society/enrollments', requireAdminPermission('society.review
   const search = c.req.query('q')?.trim().toLowerCase();
 
   const rows = await c.env.DB.prepare(
-    `SELECT e.id, e.reference_code, e.user_id, e.course_id, e.cohort_id, e.status,
+    `SELECT e.id, e.reference_code, e.student_handle, e.user_id, e.course_id, e.cohort_id, e.status,
             e.submitted_at, e.reviewed_at, e.enrolled_at, e.completed_at,
             u.email, p.full_name, c.title AS course_title, ch.name AS cohort_name,
             (SELECT key_prefix FROM student_access_keys k WHERE k.enrollment_id = e.id AND k.status = 'active' LIMIT 1) AS active_key_prefix,
@@ -239,7 +239,7 @@ consoleRoutes.get('/society/enrollments', requireAdminPermission('society.review
     if (statusFilter && r.status !== statusFilter) return false;
     if (cohortFilter && r.cohort_id !== cohortFilter) return false;
     if (search) {
-      const hay = `${r.full_name ?? ''} ${r.email ?? ''} ${r.reference_code ?? ''} ${r.course_title ?? ''}`.toLowerCase();
+      const hay = `${r.full_name ?? ''} ${r.email ?? ''} ${r.reference_code ?? ''} ${r.student_handle ?? ''} ${r.course_title ?? ''}`.toLowerCase();
       if (!hay.includes(search)) return false;
     }
     return true;
@@ -1233,7 +1233,7 @@ consoleRoutes.post('/society/exams/:examId/questions', requireAdminPermission('s
 consoleRoutes.get('/arena/submissions', requireAdminPermission('arena.moderate'), async (c) => {
   const status = c.req.query('status');
   const rows = await c.env.DB.prepare(
-    `SELECT s.*, ch.title AS challenge_title, u.email, p.full_name, r.reference_code
+    `SELECT s.*, ch.title AS challenge_title, u.email, p.full_name, r.reference_code, r.arena_handle
      FROM arena_submissions s
      JOIN arena_challenges ch ON ch.id = s.challenge_id
      JOIN arena_registrations r ON r.id = s.registration_id
@@ -1731,7 +1731,7 @@ consoleRoutes.patch('/arena/challenges/:id', requireAdminPermission('arena.moder
 consoleRoutes.get('/exports/enrollments.csv', requireAdminPermission('export.csv'), async (c) => {
   const admin = c.get('adminCtx')!;
   const rows = await c.env.DB.prepare(
-    `SELECT e.reference_code, p.full_name, u.email, c.title AS course_title, ch.name AS cohort_name,
+    `SELECT e.reference_code, e.student_handle, p.full_name, u.email, c.title AS course_title, ch.name AS cohort_name,
             e.status, e.submitted_at, e.enrolled_at, e.completed_at
      FROM enrollments e
      JOIN users u ON u.id = e.user_id
@@ -1742,12 +1742,13 @@ consoleRoutes.get('/exports/enrollments.csv', requireAdminPermission('export.csv
      ORDER BY e.created_at DESC`
   ).all<Record<string, unknown>>();
 
-  const header = ['Reference', 'Full Name', 'Email', 'Course', 'Cohort', 'Status', 'Submitted At', 'Enrolled At', 'Completed At'];
+  const header = ['Reference', 'Student ID', 'Full Name', 'Email', 'Course', 'Cohort', 'Status', 'Submitted At', 'Enrolled At', 'Completed At'];
   const lines = [header.map(csvEscape).join(',')];
   for (const r of rows.results ?? []) {
     lines.push(
       [
         r.reference_code,
+        r.student_handle,
         r.full_name,
         r.email,
         r.course_title,

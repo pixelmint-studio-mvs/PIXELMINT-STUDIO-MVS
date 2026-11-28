@@ -301,7 +301,7 @@ export function SocietyStudentsView() {
         <input
           className="pm-input"
           style={{ flex: '1 1 240px' }}
-          placeholder="Search student name, email, reference, course..."
+          placeholder="Search student ID (stu-...), name, email, reference, course..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -370,6 +370,7 @@ export function SocietyStudentsView() {
                       <td>
                         <div>{r.course_title}</div>
                         <div className="pm-mono" style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                          {r.student_handle ? `${r.student_handle} · ` : ''}
                           {r.reference_code}
                         </div>
                       </td>
@@ -392,8 +393,23 @@ export function SocietyStudentsView() {
           <section className="pm-card" style={{ display: 'grid', gap: 18 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
               <div>
-                <div className="pm-mono" style={{ fontSize: 11.5, color: 'var(--muted)' }}>
-                  {String(detail.enrollment.reference_code ?? '')}
+                <div className="pm-mono" style={{ fontSize: 11.5, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span>{String(detail.enrollment.student_handle ?? 'No Student ID')}</span>
+                  {typeof detail.enrollment.student_handle === 'string' && detail.enrollment.student_handle && (
+                    <button
+                      type="button"
+                      className="pm-btn pm-btn-ghost"
+                      style={{ padding: '2px 7px', fontSize: 11 }}
+                      onClick={() => {
+                        const handle = String(detail.enrollment.student_handle);
+                        void navigator.clipboard?.writeText(handle);
+                        setFeedbackMsg(`Copied ${handle}`);
+                      }}
+                    >
+                      <Copy size={11} />
+                    </button>
+                  )}
+                  <span>· {String(detail.enrollment.reference_code ?? '')}</span>
                 </div>
                 <h2 style={{ margin: '2px 0 0', fontSize: 20 }}>
                   {String(detail.enrollment.full_name ?? detail.enrollment.email ?? '')}
@@ -403,6 +419,33 @@ export function SocietyStudentsView() {
                 </div>
               </div>
               <span className="pm-badge pm-badge-ok">{String(detail.enrollment.status ?? '')}</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+              <div style={{ padding: 10, borderRadius: 10, background: 'var(--stock)', border: '1px solid var(--line)' }}>
+                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Student ID</div>
+                <div className="pm-mono" style={{ fontSize: 12.5, fontWeight: 600 }}>
+                  {String(detail.enrollment.student_handle ?? 'Pending')}
+                </div>
+              </div>
+              <div style={{ padding: 10, borderRadius: 10, background: 'var(--stock)', border: '1px solid var(--line)' }}>
+                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Application Ref</div>
+                <div className="pm-mono" style={{ fontSize: 12.5, fontWeight: 600 }}>
+                  {String(detail.enrollment.reference_code ?? '—')}
+                </div>
+              </div>
+              <div style={{ padding: 10, borderRadius: 10, background: 'var(--stock)', border: '1px solid var(--line)' }}>
+                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Active Access Key</div>
+                <div className="pm-mono" style={{ fontSize: 12.5, fontWeight: 600 }}>
+                  {detail.accessKeys.find((k) => k.status === 'active')?.maskedKey ?? 'None active'}
+                </div>
+              </div>
+              <div style={{ padding: 10, borderRadius: 10, background: 'var(--stock)', border: '1px solid var(--line)' }}>
+                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Certificate</div>
+                <div className="pm-mono" style={{ fontSize: 12.5, fontWeight: 600 }}>
+                  {detail.certificate ? `${detail.certificate.certificate_number} (${detail.certificate.status})` : 'Not issued'}
+                </div>
+              </div>
             </div>
 
             {loadingDetail && <div style={{ fontSize: 13, color: 'var(--muted)' }}>Refreshing timeline...</div>}

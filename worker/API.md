@@ -10,14 +10,14 @@ All authenticated endpoints expect `Authorization: Bearer <firebase_id_token>`. 
 - `GET /api/v1/public/society/courses`: Published courses, open/upcoming/closed cohorts, syllabus outlines, and announcements.
 - `GET /api/v1/public/society/verify?ref=<certNo>`: Rate-limited public certificate registry lookup (`Valid` | `Revoked` | `Not found`). Revoked certificates conceal personal holder PII.
 - `GET /api/v1/public/arena/challenges`: Active challenges (**never** exposes raw `briefs_json`).
-- `GET /api/v1/public/arena/gallery`: Only `moderation_status = 'approved' AND gallery_permission = 1` entries with participant `display_credit`.
+- `GET /api/v1/public/arena/gallery`: Only `moderation_status = 'approved' AND gallery_permission = 1` entries with participant `display_credit` and safe `creatorHandle` (`arena-xxxxx@pms`).
 - `GET /api/v1/public/arena/media/:submissionId`: Public image stream gated by `approved` + `gallery_permission = 1`.
-- `GET /api/v1/public/arena/results`: Published challenge winners/placements.
+- `GET /api/v1/public/arena/results`: Published challenge winners/placements with `displayCredit` and `creatorHandle`.
 - `POST /api/v1/public/contact`: Turnstile-verified contact & project planner intake.
 - `POST /api/v1/public/talent`: Turnstile-verified talent intake persisted to `talent_applications`.
 
 ## 2. PixelMint Society Routes (`/api/v1/society/*`) — Requires Firebase Auth
-- `GET /api/v1/society/me`: Profile, student's enrollments (with masked `PMS-STU-XXXX••••••••` keys), exam attempts, certificates, notifications. Auto-finalizes expired attempts.
+- `GET /api/v1/society/me`: Profile, student's enrollments (with `student_handle` `stu-xxxxx@pms`, masked `PMS-STU-XXXX••••••••` keys), exam attempts, certificates, notifications. Auto-finalizes expired attempts.
 - `PUT /api/v1/society/profile`: Updates authenticated user's own `user_profiles`.
 - `POST /api/v1/society/applications`: Create draft or submit cohort enrollment (`UNIQUE(user_id, cohort_id)`).
 - `POST /api/v1/society/applications/:enrollmentId/documents`: Multipart upload (`PNG`/`JPEG`/`WebP`/`PDF` magic-byte verified, `<= 10 MB`, UUID key).

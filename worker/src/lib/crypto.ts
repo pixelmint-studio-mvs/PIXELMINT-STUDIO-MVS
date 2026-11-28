@@ -63,6 +63,23 @@ export function generateReferenceCode(prefix: string): string {
   return `${prefix}-${year}-${suffix}`;
 }
 
+const HANDLE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+/**
+ * Generates an unambiguous, non-sequential handle for Society (`stu-xxxxx@pms`)
+ * or Arena (`arena-xxxxx@pms`). Handles identify participants cleanly without exposing PII.
+ */
+export function generateMemberHandle(kind: 'society' | 'arena'): string {
+  const bytes = randomBytes(5);
+  let code = '';
+  for (let i = 0; i < 5; i += 1) {
+    const b = bytes[i] ?? 0;
+    code += HANDLE_ALPHABET[b % HANDLE_ALPHABET.length];
+  }
+  const prefix = kind === 'society' ? 'stu' : 'arena';
+  return `${prefix}-${code}@pms`;
+}
+
 const SENSITIVE_AUDIT_KEYS =
   /pass|secret|pepper|token|auth|cookie|signature|pem|envelope|password|plaintext|rawkey|fullkey/i;
 

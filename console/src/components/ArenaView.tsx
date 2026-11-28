@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Award, CheckCircle2, Eye, PlusCircle, XCircle } from 'lucide-react';
+import { Award, CheckCircle2, Copy, Eye, PlusCircle, XCircle } from 'lucide-react';
 import { apiDownloadBlob, apiRequest } from '../lib/api';
 import type { ArenaSubmissionAdminRow } from '../lib/types';
 import { useConsoleSession } from './ConsoleSessionProvider';
@@ -252,12 +252,26 @@ export function ArenaView() {
               <div key={sub.id} style={{ padding: 14, borderRadius: 12, border: '1px solid var(--line)', display: 'grid', gap: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
                   <div>
-                    <div className="pm-mono" style={{ fontSize: 11.5, color: 'var(--muted)' }}>
-                      {sub.reference_code} · {sub.challenge_title}
+                    <div className="pm-mono" style={{ fontSize: 11.5, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span>{sub.arena_handle ?? 'No Arena ID'}</span>
+                      {sub.arena_handle && (
+                        <button
+                          type="button"
+                          className="pm-btn pm-btn-ghost"
+                          style={{ padding: '2px 7px', fontSize: 11 }}
+                          onClick={() => {
+                            void navigator.clipboard?.writeText(sub.arena_handle!);
+                            setMsg(`Copied ${sub.arena_handle}`);
+                          }}
+                        >
+                          <Copy size={11} />
+                        </button>
+                      )}
+                      <span>· {sub.reference_code} · {sub.challenge_title}</span>
                     </div>
                     <strong style={{ fontSize: 16 }}>{sub.title}</strong>
                     <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>
-                      Entrant: {sub.full_name ?? sub.email} ({sub.email}) · Gallery opt-in: {sub.gallery_permission === 1 ? 'Yes' : 'No'}
+                      Entrant: {sub.full_name ?? sub.email} ({sub.email}) · Credit: {sub.display_credit || sub.arena_handle || '—'} · Gallery opt-in: {sub.gallery_permission === 1 ? 'Yes' : 'No'}
                     </div>
                   </div>
                   <span className={`pm-badge ${sub.moderation_status === 'approved' ? 'pm-badge-ok' : sub.moderation_status === 'rejected' ? 'pm-badge-danger' : 'pm-badge-warn'}`}>

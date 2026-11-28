@@ -1,8 +1,20 @@
+import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { seedDatabase } from './seed.mjs';
+
+const HANDLE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+function deterministicHandle(kind, seedId) {
+  const digest = crypto.createHash('sha256').update(`${kind}:${seedId}`).digest();
+  let code = '';
+  for (let i = 0; i < 5; i += 1) {
+    code += HANDLE_ALPHABET[digest[i] % HANDLE_ALPHABET.length];
+  }
+  return `${kind === 'society' ? 'stu' : 'arena'}-${code}@pms`;
+}
 
 function nowIso() {
   return new Date().toISOString();
@@ -160,6 +172,7 @@ export async function migrateFromLegacySqlite({
           throw new Error(`Missing target cohort ${m.programme} during Society migration.`);
         }
         const refCode = `PMS-LEG-${String(m.id).slice(0, 8).toUpperCase()}`;
+        const studentHandle = deterministicHandle('society', String(m.id));
         const mappedStatus = mapLegacyStatus(m.status);
         const declarations = JSON.stringify({
           consent: Boolean(details.consent),
@@ -170,14 +183,15 @@ export async function migrateFromLegacySqlite({
         await targetD1
           .prepare(
             `INSERT INTO enrollments
-             (id, reference_code, user_id, course_id, cohort_id, status, experience_note, declarations_json,
+             (id, reference_code, student_handle, user_id, course_id, cohort_id, status, experience_note, declarations_json,
               submitted_at, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(id) DO NOTHING`
           )
           .bind(
             m.id,
             refCode,
+            studentHandle,
             userId,
             cohortRow.course_id,
             cohortRow.id,
@@ -188,6 +202,10 @@ export async function migrateFromLegacySqlite({
             receivedAt,
             ts
           )
+          .run();
+        await targetD1
+          .prepare('UPDATE enrollments SET student_handle = ? WHERE id = ? AND student_handle IS NULL')
+          .bind(studentHandle, m.id)
           .run();
         counts.enrollmentsMigrated += 1;
 
@@ -215,19 +233,21 @@ export async function migrateFromLegacySqlite({
           .prepare('SELECT * FROM arena_assignment WHERE member = ?')
           .get(m.id);
         const refCode = `ARENA-LEG-${String(m.id).slice(0, 8).toUpperCase()}`;
+        const arenaHandle = deterministicHandle('arena', String(m.id));
 
         await targetD1
           .prepare(
             `INSERT INTO arena_registrations
-             (id, reference_code, challenge_id, user_id, participant_type, organisation, experience_note,
+             (id, reference_code, arena_handle, challenge_id, user_id, participant_type, organisation, experience_note,
               assigned_brief_id, assigned_theme, assigned_prompt, rules_accepted, disclosure_accepted,
               status, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(id) DO NOTHING`
           )
           .bind(
             m.id,
             refCode,
+            arenaHandle,
             m.programme,
             userId,
             String(details.background ?? 'creator'),
@@ -241,6 +261,10 @@ export async function migrateFromLegacySqlite({
             m.status === 'Artwork submitted' ? 'submitted' : 'registered',
             receivedAt
           )
+          .run();
+        await targetD1
+          .prepare('UPDATE arena_registrations SET arena_handle = ? WHERE id = ? AND arena_handle IS NULL')
+          .bind(arenaHandle, m.id)
           .run();
         counts.arenaRegistrationsMigrated += 1;
       }
@@ -441,7 +465,14 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
   const { createNodeD1Database, applyMigrationsToD1 } = await import('../test/d1-shim.mjs');
   const d1 = createNodeD1Database(targetPath);
-  applyMigrationsToD1(d1, path.resolve(import.meta.dirname, '..', 'migrations'));
+  if (!args.includes('--skip-migrations')) {
+    const hasWranglerMigrations = await d1
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='d1_migrations'")
+      .first();
+    if (!hasWranglerMigrations) {
+      applyMigrationsToD1(d1, path.resolve(import.meta.dirname, '..', 'migrations'));
+    }
+  }
   const summary = await migrateFromLegacySqlite({ sourceDbPath, targetD1: d1 });
   console.log('Migration summary (no PII):', JSON.stringify(summary));
   d1.close();

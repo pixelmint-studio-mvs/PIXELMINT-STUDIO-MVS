@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { requireAuth } from '../auth/firebase.js';
 import { loadAdminContext, hasPermission } from '../auth/rbac.js';
-import { generateReferenceCode, nowIso, randomId, sanitizeAuditMetadata } from '../lib/crypto.js';
+import { generateMemberHandle, generateReferenceCode, nowIso, randomId, sanitizeAuditMetadata } from '../lib/crypto.js';
 import { optionalString, parseJsonBody, requireString, safeJsonParse } from '../lib/http.js';
 import { buildNotificationStatement } from '../notifications/service.js';
 import {
@@ -134,6 +134,7 @@ arenaRoutes.post('/register', rateLimitMiddleware('arena-register', 10, 60_000),
 
   const regId = randomId();
   const referenceCode = generateReferenceCode('PMS-ARENA');
+  const arenaHandle = generateMemberHandle('arena');
   const ts = nowIso();
   const notif = buildNotificationStatement(c.env.DB, {
     userId: authUser.userId,
@@ -185,12 +186,19 @@ arenaRoutes.post('/register', rateLimitMiddleware('arena-register', 10, 60_000),
     ),
   ]);
 
+  await c.env.DB.prepare(
+    'UPDATE arena_registrations SET arena_handle = ? WHERE id = ? AND arena_handle IS NULL'
+  )
+    .bind(arenaHandle, regId)
+    .run();
+
   return c.json(
     {
       ok: true,
       registration: {
         id: regId,
         referenceCode,
+        arenaHandle,
         challengeId: challenge.id,
         assignedBriefId: chosenBrief?.id ?? null,
         assignedTheme: chosenBrief?.theme ?? null,

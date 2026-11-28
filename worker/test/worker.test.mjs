@@ -54,7 +54,8 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
   try {
     // 1. Migrations + Seed
     const applied = applyMigrationsToD1(d1, MIGRATIONS_DIR);
-    assert.equal(applied.length, 9);
+    assert.equal(applied.length, 10);
+    assert.ok(applied.includes('0010_member_handles.sql'));
     const seedRes = await seedDatabase(d1);
     assert.equal(seedRes.coursesSeeded, 4);
     assert.equal(seedRes.challengesSeeded, 1);
@@ -209,6 +210,8 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     });
     assert.equal(applyA.res.status, 201);
     const enrollmentAId = applyA.json.enrollment.id;
+    const studentHandleA = applyA.json.enrollment.student_handle;
+    assert.match(studentHandleA, /^stu-[abcdefghjkmnpqrstuvwxyz23456789]{5}@pms$/);
     assert.equal(applyA.json.enrollment.status, 'Exam Pending');
     assert.notEqual(applyA.json.enrollment.user_id, 'forged-user-id');
 
@@ -467,6 +470,8 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     });
     assert.equal(arenaReg.res.status, 201);
     assert.ok(arenaReg.json.registration.assignedBriefId);
+    const arenaHandleB = arenaReg.json.registration.arenaHandle;
+    assert.match(arenaHandleB, /^arena-[abcdefghjkmnpqrstuvwxyz23456789]{5}@pms$/);
 
     const fakePngForm = new FormData();
     fakePngForm.set('registrationId', arenaReg.json.registration.id);
@@ -527,6 +532,7 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     const galAfter = await reqJson(app, env, '/api/v1/public/arena/gallery');
     assert.equal(galAfter.json.items.length, 1);
     assert.equal(galAfter.json.items[0].displayCredit, 'Student B Studio');
+    assert.equal(galAfter.json.items[0].creatorHandle, arenaHandleB);
 
     const galMedia = await app.request(
       `http://localhost/api/v1/public/arena/media/${subJson.submissionId}`,
@@ -535,11 +541,29 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     );
     assert.equal(galMedia.status, 200);
 
-    // Formula neutralization in CSV export & sanitized audit logs
+    // Console search by Student ID + Arena queue handle + formula neutralization in CSV export
+    const searchByHandle = await reqJson(
+      app,
+      env,
+      `/api/v1/console/society/enrollments?q=${encodeURIComponent(studentHandleA)}`,
+      { headers: ownerAuth }
+    );
+    assert.equal(searchByHandle.res.status, 200);
+    assert.equal(searchByHandle.json.enrollments.length, 1);
+    assert.equal(searchByHandle.json.enrollments[0].student_handle, studentHandleA);
+
+    const consoleArenaSubs = await reqJson(app, env, '/api/v1/console/arena/submissions', {
+      headers: ownerAuth,
+    });
+    assert.equal(consoleArenaSubs.res.status, 200);
+    assert.equal(consoleArenaSubs.json.submissions[0].arena_handle, arenaHandleB);
+
     const csvRes = await reqJson(app, env, '/api/v1/console/exports/enrollments.csv', {
       headers: ownerAuth,
     });
     assert.equal(csvRes.res.status, 200);
+    assert.ok(csvRes.text.includes('Student ID'));
+    assert.ok(csvRes.text.includes(studentHandleA));
     assert.ok(csvRes.text.includes('"\'=SUM(1,1) Student A"'));
 
     const logsRes = await reqJson(app, env, '/api/v1/console/audit-logs', { headers: ownerAuth });

@@ -127,6 +127,8 @@ test('Phase 7 full E2E QA: Society lifecycle, Arena lifecycle, Contact/CMS & COR
     });
     assert.equal(applyRes.res.status, 201);
     const enrollmentId = applyRes.json.enrollment.id;
+    const studentHandle = applyRes.json.enrollment.student_handle;
+    assert.match(studentHandle, /^stu-[a-z2-9]{5}@pms$/);
 
     // Upload document + reviewer approves document
     const docFd = new FormData();
@@ -221,6 +223,7 @@ test('Phase 7 full E2E QA: Society lifecycle, Arena lifecycle, Contact/CMS & COR
       headers: studentHeaders,
     });
     assert.equal(portalRes.res.status, 200);
+    assert.equal(portalRes.json.enrollment.studentHandle, studentHandle);
     for (const lesson of portalRes.json.lessons) {
       assert.equal(
         (
@@ -354,6 +357,8 @@ test('Phase 7 full E2E QA: Society lifecycle, Arena lifecycle, Contact/CMS & COR
       }),
     });
     assert.equal(arenaReg.res.status, 201);
+    const arenaHandle = arenaReg.json.registration.arenaHandle;
+    assert.match(arenaHandle, /^arena-[a-z2-9]{5}@pms$/);
 
     const artFd = new FormData();
     artFd.set('registrationId', arenaReg.json.registration.id);
@@ -401,11 +406,13 @@ test('Phase 7 full E2E QA: Society lifecycle, Arena lifecycle, Contact/CMS & COR
 
     const pubGallery = await reqJson(app, env, '/api/v1/public/arena/gallery');
     assert.equal(pubGallery.json.items.length, 1);
+    assert.equal(pubGallery.json.items[0].creatorHandle, arenaHandle);
     assert.equal(JSON.stringify(pubGallery.json).includes('qa.entrant@example.com'), false);
 
     const pubResults = await reqJson(app, env, '/api/v1/public/arena/results');
     assert.equal(pubResults.json.results.length, 1);
     assert.equal(pubResults.json.results[0].placementLabel, '1st Place');
+    assert.equal(pubResults.json.results[0].creatorHandle, arenaHandle);
 
     // ---------------- JOURNEY 3: CONTACT & PRODUCTION CORS BOUNDARY ----------------
     const contactRes = await reqJson(app, env, '/api/v1/public/contact', {

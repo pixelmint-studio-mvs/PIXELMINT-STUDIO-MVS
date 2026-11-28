@@ -30,6 +30,7 @@ interface SocietyMePayload {
   enrollments: Array<{
     id: string;
     reference_code: string;
+    student_handle: string | null;
     course_id: string;
     cohort_id: string;
     status: string;
@@ -65,7 +66,15 @@ interface SocietyMePayload {
 }
 
 interface PortalPayload {
-  enrollment: { id: string; courseTitle: string; cohortName: string; status: string; liveMeetUrl: string | null };
+  enrollment: {
+    id: string;
+    referenceCode: string;
+    studentHandle: string | null;
+    courseTitle: string;
+    cohortName: string;
+    status: string;
+    liveMeetUrl: string | null;
+  };
   modules: Array<{ id: string; position: number; title: string; summary: string | null }>;
   lessons: Array<{ id: string; module_id: string; position: number; title: string; content_md: string }>;
   progress: Array<{ lesson_id: string; completed: number }>;
@@ -98,6 +107,7 @@ interface ArenaMePayload {
   registrations: Array<{
     id: string;
     reference_code: string;
+    arena_handle: string | null;
     challenge_id: string;
     challenge_title: string;
     assigned_theme: string | null;
@@ -143,11 +153,17 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
   const [accessKeyInput, setAccessKeyInput] = useState('');
   const [recoveredRawKey, setRecoveredRawKey] = useState('');
   const [appSubmittedId, setAppSubmittedId] = useState('');
+  const [appReceipt, setAppReceipt] = useState<{
+    id: string;
+    referenceCode: string;
+    studentHandle: string | null;
+  } | null>(null);
 
   // Arena state
   const [arenaMe, setArenaMe] = useState<ArenaMePayload | null>(null);
   const [arenaReceipt, setArenaReceipt] = useState<{
     referenceCode: string;
+    arenaHandle?: string | null;
     assignedTheme: string | null;
     assignedPrompt: string | null;
   } | null>(null);
@@ -329,7 +345,9 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
   async function handleSocietyApply(data: Record<string, string>, docFile?: File | null) {
     if (!fbUser) return;
     const token = await fbUser.getIdToken();
-    const res = await workerRequest<{ enrollment: { id: string; status: string } }>('/society/applications', {
+    const res = await workerRequest<{
+      enrollment: { id: string; reference_code: string; student_handle?: string | null; status: string };
+    }>('/society/applications', {
       token,
       body: {
         cohortId: data.programme,
@@ -355,6 +373,11 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
       });
     }
     setAppSubmittedId(res.enrollment.id);
+    setAppReceipt({
+      id: res.enrollment.id,
+      referenceCode: res.enrollment.reference_code,
+      studentHandle: res.enrollment.student_handle ?? null,
+    });
     setNotice('Application submitted to PixelMint Society.');
     await refreshMemberData(fbUser);
   }
@@ -363,7 +386,12 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
     if (!fbUser) return;
     const token = await fbUser.getIdToken();
     const res = await workerRequest<{
-      registration: { referenceCode: string; assignedTheme: string | null; assignedPrompt: string | null };
+      registration: {
+        referenceCode: string;
+        arenaHandle?: string | null;
+        assignedTheme: string | null;
+        assignedPrompt: string | null;
+      };
     }>('/arena/register', {
       token,
       body: {
@@ -380,6 +408,11 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
     setArenaReceipt(res.registration);
     setNotice('Arena registration confirmed and brief assigned.');
     await refreshMemberData(fbUser);
+  }
+
+  function copyCredential(label: string, value: string) {
+    void navigator.clipboard?.writeText(value);
+    setNotice(`${label} (${value}) copied.`);
   }
 
   // ==================== CERTIFICATE PUBLIC LOOKUP ====================
@@ -451,9 +484,25 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
       return (
         <div className="programme-registration">
           <div className="reg-paper">
-            <h2>Registration received.</h2>
+            <h2>Arena entrant pass issued.</h2>
             <dl className="review">
-              <div><dt>Reference</dt><dd>{arenaReceipt.referenceCode}</dd></div>
+              {arenaReceipt.arenaHandle && (
+                <div>
+                  <dt>Arena ID</dt>
+                  <dd>
+                    <code className="receipt-code">{arenaReceipt.arenaHandle}</code>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      style={{ marginLeft: 8, padding: '0.25rem 0.6rem', minHeight: 30 }}
+                      onClick={() => copyCredential('Arena ID', arenaReceipt.arenaHandle!)}
+                    >
+                      <Copy size={13} /> Copy
+                    </button>
+                  </dd>
+                </div>
+              )}
+              <div><dt>Entry Reference</dt><dd><code className="receipt-code">{arenaReceipt.referenceCode}</code></dd></div>
             </dl>
             <Link className="prog-button" href="/arena/submit/">Open my submission area</Link>
           </div>
@@ -468,11 +517,32 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
       return (
         <div className="programme-registration">
           <div className="reg-paper">
-            <h2>Application recorded.</h2>
+            <h2>Student pass & application recorded.</h2>
             <p>Your PixelMint Society application is saved on your verified student account.</p>
+            <dl className="review">
+              {appReceipt?.studentHandle && (
+                <div>
+                  <dt>Student ID</dt>
+                  <dd>
+                    <code className="receipt-code">{appReceipt.studentHandle}</code>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      style={{ marginLeft: 8, padding: '0.25rem 0.6rem', minHeight: 30 }}
+                      onClick={() => copyCredential('Student ID', appReceipt.studentHandle!)}
+                    >
+                      <Copy size={13} /> Copy
+                    </button>
+                  </dd>
+                </div>
+              )}
+              {appReceipt?.referenceCode && (
+                <div><dt>Application Reference</dt><dd><code className="receipt-code">{appReceipt.referenceCode}</code></dd></div>
+              )}
+            </dl>
             <div className="actions">
               <Link className="prog-button" href="/society/exam/">Proceed to entrance exam</Link>
-              <Link className="button secondary" href="/society/status/">View application status</Link>
+              <Link className="button secondary" href="/society/status/">View student pass & status</Link>
             </div>
           </div>
         </div>
@@ -504,22 +574,53 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
   if (arena && slug === 'submit') {
     const activeReg = arenaMe?.registrations[0];
     const activeSub = arenaMe?.submissions.find((s) => s.registration_id === activeReg?.id);
+    const activeReview = arenaMe?.reviews.find((r) => r.submission_id === activeSub?.id);
+    const activeResult = arenaMe?.results[0];
     return (
       <div>
         <MemberAuthPanel user={fbUser} />
         {!activeReg ? (
           <div className="record-panel">
             <h2>No Arena challenge registration found.</h2>
-            <p>Register for an open challenge first to receive your assigned brief.</p>
+            <p>Register for an open challenge first to receive your Arena ID and assigned brief.</p>
             <Link className="prog-button" href="/arena/register/">Register for Arena</Link>
           </div>
         ) : (
           <div style={{ display: 'grid', gap: 18 }}>
+            <div className="record-panel">
+              <h3>Arena Entrant Pass · {activeReg.challenge_title}</h3>
+              <dl className="review">
+                <div>
+                  <dt>Arena ID</dt>
+                  <dd>
+                    <code className="receipt-code">{activeReg.arena_handle ?? 'Assigned on confirm'}</code>
+                    {activeReg.arena_handle && (
+                      <button
+                        type="button"
+                        className="button secondary"
+                        style={{ marginLeft: 8, padding: '0.25rem 0.6rem', minHeight: 30 }}
+                        onClick={() => copyCredential('Arena ID', activeReg.arena_handle!)}
+                      >
+                        <Copy size={13} /> Copy
+                      </button>
+                    )}
+                  </dd>
+                </div>
+                <div><dt>Entry Reference</dt><dd><code className="receipt-code">{activeReg.reference_code}</code></dd></div>
+                <div><dt>Entry Status</dt><dd><strong>{activeSub ? activeSub.moderation_status : activeReg.status}</strong></dd></div>
+                {activeResult && (
+                  <div>
+                    <dt>Published Award</dt>
+                    <dd><strong>{activeResult.placement_label}</strong>{activeResult.award_category ? ` · ${activeResult.award_category}` : ''}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+
             {activeReg.assigned_theme && (
               <div className="record-panel">
                 <h3>Assigned Brief · {activeReg.assigned_theme}</h3>
                 <p>{activeReg.assigned_prompt}</p>
-                <p className="receipt-code">Reference · {activeReg.reference_code}</p>
               </div>
             )}
 
@@ -527,6 +628,7 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
               <div className="record-panel">
                 <h3>Current Submission · {activeSub.title}</h3>
                 <p>Moderation status: <strong>{activeSub.moderation_status}</strong></p>
+                {activeReview?.notes && <p>Jury note: {activeReview.notes}</p>}
                 {activeSub.moderation_status === 'approved' && (
                   <Link href="/arena/gallery/" className="prog-button">View Arena gallery</Link>
                 )}
@@ -568,7 +670,15 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
                   Allow exhibition in the public Arena gallery if approved.
                 </label>
                 {galleryPermission && (
-                  <label>Public display credit<input name="displayCredit" required maxLength={100} defaultValue={fbUser.displayName ?? ''} /></label>
+                  <label>
+                    Public display credit (name or {activeReg.arena_handle ?? 'Arena ID'})
+                    <input
+                      name="displayCredit"
+                      required
+                      maxLength={100}
+                      defaultValue={fbUser.displayName ?? activeReg.arena_handle ?? ''}
+                    />
+                  </label>
                 )}
                 <button className="button primary" disabled={busy}>
                   {busy ? 'Uploading…' : activeSub ? 'Resubmit artwork' : 'Submit artwork'}
@@ -703,6 +813,10 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
         ) : (
           <div className="record-panel">
             <h2>Entrance examination · {activeEnrollment.course_title}</h2>
+            <p className="receipt-code">
+              {activeEnrollment.student_handle ? `${activeEnrollment.student_handle} · ` : ''}
+              {activeEnrollment.reference_code}
+            </p>
             <p>Server-timed 30-question evaluation. Answers save automatically as you progress.</p>
             <button
               type="button"
@@ -762,15 +876,47 @@ export function WorkerCommunityFlow({ path }: { path: string }) {
           )}
 
           <div className="record-panel">
-            <h2>{activeEnrollment.course_title} ({activeEnrollment.cohort_name})</h2>
-            <p className="receipt-code">Reference · {activeEnrollment.reference_code}</p>
-            <p>Status: <strong>{activeEnrollment.status}</strong></p>
-            {typeof latestExam?.score_pct === 'number' && (
-              <p>Entrance assessment: {latestExam.score_pct}% ({latestExam.passed ? 'Passed' : 'Recorded'})</p>
-            )}
-            {activeEnrollment.status === 'Exam Pending' && (
-              <Link href="/society/exam/" className="prog-button">Open entrance exam</Link>
-            )}
+            <h2>Student Credential Kit · {activeEnrollment.course_title} ({activeEnrollment.cohort_name})</h2>
+            <dl className="review">
+              <div>
+                <dt>Student ID</dt>
+                <dd>
+                  <code className="receipt-code">{activeEnrollment.student_handle ?? 'Assigning…'}</code>
+                  {activeEnrollment.student_handle && (
+                    <button
+                      type="button"
+                      className="button secondary"
+                      style={{ marginLeft: 8, padding: '0.25rem 0.6rem', minHeight: 30 }}
+                      onClick={() => copyCredential('Student ID', activeEnrollment.student_handle!)}
+                    >
+                      <Copy size={13} /> Copy
+                    </button>
+                  )}
+                </dd>
+              </div>
+              <div><dt>Application Reference</dt><dd><code className="receipt-code">{activeEnrollment.reference_code}</code></dd></div>
+              <div><dt>Status</dt><dd><strong>{activeEnrollment.status}</strong></dd></div>
+              <div><dt>Access Key</dt><dd><code className="receipt-code">{activeEnrollment.accessKey?.maskedKey ?? 'Unlocks after approval'}</code></dd></div>
+              <div><dt>Certificate</dt><dd><code className="receipt-code">{activeCert ? `${activeCert.certificate_number} (${activeCert.status})` : 'Not issued yet'}</code></dd></div>
+              {typeof latestExam?.score_pct === 'number' && (
+                <div><dt>Entrance Exam</dt><dd>{latestExam.score_pct}% ({latestExam.passed ? 'Passed' : 'Recorded'})</dd></div>
+              )}
+            </dl>
+            <div className="actions">
+              {activeEnrollment.status === 'Exam Pending' && (
+                <Link href="/society/exam/" className="prog-button">Open entrance exam</Link>
+              )}
+              {slug === 'status' && ['Enrolled', 'Completed', 'Certificate Issued'].includes(activeEnrollment.status) && (
+                <Link href="/society/portal/" className="prog-button">Open learning portal</Link>
+              )}
+              {slug !== 'status' &&
+                portalData?.enrollment.liveMeetUrl &&
+                /^https:\/\//i.test(portalData.enrollment.liveMeetUrl) && (
+                  <a href={portalData.enrollment.liveMeetUrl} target="_blank" rel="noreferrer" className="button secondary">
+                    Open live cohort session
+                  </a>
+                )}
+            </div>
           </div>
 
           {/* Student Access Key & Lost-Key Recovery */}
