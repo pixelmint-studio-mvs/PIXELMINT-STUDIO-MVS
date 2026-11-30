@@ -198,7 +198,7 @@ test('Migration 0011 schema constraints and isolated SQLite backup/restore rehea
   const d1Primary = createNodeD1Database(primaryDbPath);
   try {
     const applied = applyMigrationsToD1(d1Primary, MIGRATIONS_DIR);
-    assert.equal(applied.length, 14);
+    assert.equal(applied.length, 15);
 
     const ts = new Date().toISOString();
     await d1Primary.prepare(

@@ -9,7 +9,7 @@ account_id = "bc74bf0241a722c9c86261fd7fc51fd1"
 
 [vars]
 ENVIRONMENT = "production"
-STORAGE_PROVIDER = "supabase"
+STORAGE_PROVIDER = "d1"
 ALLOWED_ORIGINS = "https://pixelmintstudiomvs.vercel.app,https://pixelmintconsole.vercel.app"
 FIREBASE_PROJECT_ID = "pixelmint-studio-mvs"
 PUBLIC_SITE_URL = "https://pixelmintstudiomvs.vercel.app"

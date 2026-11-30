@@ -54,7 +54,7 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
   try {
     // 1. Migrations + Seed
     const applied = applyMigrationsToD1(d1, MIGRATIONS_DIR);
-    assert.equal(applied.length, 14);
+    assert.equal(applied.length, 15);
     assert.ok(applied.includes('0011_outbox_arena_society_v2.sql'));
     assert.ok(applied.includes('0012_review_fixes.sql'));
     const seedRes = await seedDatabase(d1);
@@ -710,4 +710,194 @@ test('anniversary order placement, staff confirmation, QR card, revocation and I
     t.mock.timers.setTime(EXPIRY);assert.equal((await verify()).json.status,'expired');
     assert.equal((await call('offers/orders/'+first.id+'/redeem','owner',{})).res.status,409);
   } finally{db.close()}
+});
+
+test('D1 chunked object storage roundtrip, overwrite cleanup, and Arena/CMS multi-chunk routes', async () => {
+  resetRateLimitsForTests();
+  const { createStorageAdapter } = await import('../.test-dist/storage/adapter.js');
+  const d1 = createNodeD1Database(':memory:');
+  const app = createApp();
+  const env = createTestEnv(d1, { STORAGE_PROVIDER: 'd1' });
+
+  try {
+    applyMigrationsToD1(d1, MIGRATIONS_DIR);
+    await seedDatabase(d1);
+
+    // 1. Multi-chunk storage roundtrip (> 768 KB chunk threshold) + overwrite shrinkage + delete cascade
+    const storage = createStorageAdapter(env);
+    const largePayload = new Uint8Array(1_150_000);
+    largePayload.set(PNG_MAGIC, 0);
+    for (let i = PNG_MAGIC.length; i < largePayload.length; i += 4093) {
+      largePayload[i] = i & 0xff;
+    }
+    await storage.putObject('test/multi-chunk.png', largePayload, 'image/png');
+
+    const metaRow = await d1
+      .prepare('SELECT size_bytes, chunk_count FROM stored_objects WHERE object_key = ?')
+      .bind('test/multi-chunk.png')
+      .first();
+    assert.equal(metaRow.size_bytes, 1_150_000);
+    assert.equal(metaRow.chunk_count, 2);
+
+    const loadedLarge = await storage.getObject('test/multi-chunk.png');
+    assert.ok(loadedLarge);
+    assert.equal(loadedLarge.contentType, 'image/png');
+    assert.deepEqual(loadedLarge.bytes, largePayload);
+
+    // Overwriting with smaller 1-chunk payload deletes stale second chunk
+    await storage.putObject('test/multi-chunk.png', PNG_MAGIC, 'image/png');
+    const chunkCntAfterOverwrite = await d1
+      .prepare('SELECT COUNT(*) AS cnt FROM stored_object_chunks WHERE object_key = ?')
+      .bind('test/multi-chunk.png')
+      .first();
+    assert.equal(chunkCntAfterOverwrite.cnt, 1);
+
+    await storage.deleteObject('test/multi-chunk.png');
+    assert.equal(await storage.getObject('test/multi-chunk.png'), null);
+    assert.equal(
+      (await d1.prepare('SELECT COUNT(*) AS cnt FROM stored_object_chunks WHERE object_key = ?').bind('test/multi-chunk.png').first()).cnt,
+      0
+    );
+
+    // 2. End-to-end Arena multi-chunk artwork upload & download through Worker HTTP routes
+    const entrantAuth = {
+      Authorization: bearer({ uid: 'uid-d1-entrant', email: 'entrant-d1@example.com', emailVerified: true, fullName: 'D1 Entrant' }),
+    };
+    const arenaReg = await reqJson(app, env, '/api/v1/arena/register', {
+      method: 'POST',
+      headers: { ...entrantAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        challengeId: 'arena-poster-lab',
+        fullName: 'D1 Entrant',
+        participantType: 'Student',
+        rulesAccepted: true,
+        humanOnlyAccepted: true,
+      }),
+    });
+    assert.equal(arenaReg.res.status, 201);
+
+    const submitForm = new FormData();
+    submitForm.set('registrationId', arenaReg.json.registration.id);
+    submitForm.set('title', 'D1 Stored Poster');
+    submitForm.set('description', 'Handcrafted typography poster');
+    submitForm.set('toolsUsed', 'Figma, Affinity');
+    submitForm.set('originalityConfirmed', 'true');
+    submitForm.set('humanCreatedConfirmed', 'true');
+    submitForm.set('file', new File([largePayload], 'poster.png', { type: 'image/png' }));
+
+    const submitRes = await app.request(
+      'http://localhost/api/v1/arena/submit',
+      { method: 'POST', headers: entrantAuth, body: submitForm },
+      env
+    );
+    assert.equal(submitRes.status, 201);
+    const submitJson = await submitRes.json();
+
+    const downloaded = await app.request(
+      `http://localhost/api/v1/arena/submissions/${submitJson.submissionId}/file`,
+      { headers: entrantAuth },
+      env
+    );
+    assert.equal(downloaded.status, 200);
+    assert.equal(downloaded.headers.get('Content-Type'), 'image/png');
+    assert.deepEqual(new Uint8Array(await downloaded.arrayBuffer()), largePayload);
+  } finally {
+    d1.close();
+  }
+});
+
+test('Resend @resend.dev sandbox guard keeps external recipients captured_local while sending studio alerts', async () => {
+  resetRateLimitsForTests();
+  const { enqueueAndDispatchEmail } = await import('../.test-dist/notifications/service.js');
+  const d1 = createNodeD1Database(':memory:');
+  const app = createApp({ memoryStorage: new Map() });
+  const env = createTestEnv(d1, {
+    ENVIRONMENT: 'production',
+    RESEND_API_KEY: 're_test_sandbox_key',
+    EMAIL_FROM: 'PixelMint Studio MVS <onboarding@resend.dev>',
+    OFFICIAL_STUDIO_EMAIL: 'pixelmintstudiomvs@gmail.com',
+  });
+
+  const originalFetch = globalThis.fetch;
+  const fetchCalls = [];
+  globalThis.fetch = async (url, init) => {
+    fetchCalls.push({ url: String(url), init });
+    return new Response(JSON.stringify({ id: 're_msg_studio_1' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  try {
+    applyMigrationsToD1(d1, MIGRATIONS_DIR);
+
+    // Bootstrap owner account under staging test auth for HTTP outbox retry verification.
+    const adminAuth = {
+      Authorization: bearer({ uid: 'uid-owner', email: 'owner@pixelmintstudiomvs.com', emailVerified: true, fullName: 'Owner' }),
+    };
+    const bootstrapRes = await reqJson(app, { ...env, ENVIRONMENT: 'staging' }, '/api/v1/console/auth/bootstrap', {
+      method: 'POST',
+      headers: adminAuth,
+    });
+    assert.equal(bootstrapRes.res.status, 201);
+    const ts = new Date().toISOString();
+
+    // 1. External member welcome via @resend.dev -> captured_local without calling Resend API
+    const externalRes = await enqueueAndDispatchEmail(env, d1, {
+      idempotencyKey: 'resend-guard-external-1',
+      recipientEmail: 'member@gmail.com',
+      recipientType: 'entrant',
+      programme: 'arena',
+      templateName: 'arena_welcome',
+      subject: 'Welcome',
+      htmlBody: '<p>Welcome</p>',
+      textBody: 'Welcome',
+      replyTo: 'pixelmintstudiomvs@gmail.com',
+    });
+    assert.equal(externalRes.status, 'captured_local');
+    assert.equal(fetchCalls.length, 0);
+
+    // 2. Studio alert to pixelmintstudiomvs@gmail.com (even with client replyTo) -> dispatches live via Resend
+    const studioRes = await enqueueAndDispatchEmail(env, d1, {
+      idempotencyKey: 'resend-guard-studio-1',
+      recipientEmail: 'pixelmintstudiomvs@gmail.com',
+      recipientType: 'studio_admin',
+      programme: 'studio',
+      templateName: 'studio_admin_contact_inquiry',
+      subject: 'New Contact Inquiry',
+      htmlBody: '<p>Inquiry</p>',
+      textBody: 'Inquiry',
+      replyTo: 'client@gmail.com',
+    });
+    assert.equal(studioRes.status, 'sent');
+    assert.equal(fetchCalls.length, 1);
+
+    // 3. Retrying a historical failed external outbox entry transitions it to captured_local and clears last_error
+    await d1
+      .prepare(
+        `INSERT INTO email_outbox
+         (id, idempotency_key, recipient_email, recipient_type, programme, template_name, subject, html_body, text_body, reply_to, status, attempts, last_error, created_at, updated_at)
+         VALUES ('outbox-failed-ext', 'retry-ext-1', 'entrant@gmail.com', 'entrant', 'arena', 'arena_welcome', 'Welcome', '<p>Hi</p>', 'Hi', 'pixelmintstudiomvs@gmail.com', 'failed', 10, 'API key is invalid', ?, ?)`
+      )
+      .bind(ts, ts)
+      .run();
+
+    const retryRes = await reqJson(
+      app,
+      { ...env, ENVIRONMENT: 'staging' },
+      '/api/v1/console/emails/outbox/outbox-failed-ext/retry',
+      { method: 'POST', headers: adminAuth }
+    );
+    assert.equal(retryRes.res.status, 200);
+    assert.equal(retryRes.json.status, 'captured_local');
+    const updatedRow = await d1
+      .prepare('SELECT status, last_error FROM email_outbox WHERE id = ?')
+      .bind('outbox-failed-ext')
+      .first();
+    assert.equal(updatedRow.status, 'captured_local');
+    assert.equal(updatedRow.last_error, null);
+  } finally {
+    globalThis.fetch = originalFetch;
+    d1.close();
+  }
 });

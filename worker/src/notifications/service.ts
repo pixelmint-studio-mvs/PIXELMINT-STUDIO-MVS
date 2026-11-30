@@ -100,6 +100,15 @@ async function deliverViaResend(
     return { status: 'captured_local', providerMessageId: null };
   }
 
+  // Resend's onboarding@resend.dev sandbox sender can only deliver to the Resend account's
+  // own verified email address until a custom sending domain is verified in Resend.
+  const senderMatch = fromAddress.match(/<([^>]+)>/);
+  const senderEmail = (senderMatch?.[1] ?? fromAddress).trim().toLowerCase();
+  const studioEmail = resolveStudioReplyTo(env).trim().toLowerCase();
+  if (senderEmail.endsWith('@resend.dev') && recipientLower !== studioEmail) {
+    return { status: 'captured_local', providerMessageId: null };
+  }
+
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',

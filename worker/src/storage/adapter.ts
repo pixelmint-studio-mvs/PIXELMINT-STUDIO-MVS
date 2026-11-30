@@ -37,11 +37,120 @@ export function assertSafeObjectKey(objectKey: string): void {
   }
 }
 
+const D1_CHUNK_BYTES = 768 * 1024;
+
+function normalizeD1ObjectKey(key: string): string {
+  const trimmed = key.trim();
+  if (
+    !trimmed ||
+    trimmed.length > 512 ||
+    trimmed.startsWith('/') ||
+    trimmed.includes('..') ||
+    trimmed.includes('\\') ||
+    trimmed.includes('\0')
+  ) {
+    throw new HttpError(400, 'INVALID_OBJECT_KEY', 'Invalid object storage key.');
+  }
+  return trimmed;
+}
+
+function toUint8Array(raw: unknown): Uint8Array {
+  if (raw instanceof Uint8Array) return raw;
+  if (raw instanceof ArrayBuffer) return new Uint8Array(raw);
+  if (ArrayBuffer.isView(raw)) {
+    return new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+  }
+  if (Array.isArray(raw)) {
+    return Uint8Array.from(raw as number[]);
+  }
+  throw new HttpError(500, 'STORAGE_CORRUPT', 'Unexpected binary chunk type in D1 storage.');
+}
+
+function createD1StorageAdapter(db: Env['DB']): StorageAdapter {
+  return {
+    async putObject(key, bytes, contentType) {
+      const safeKey = normalizeD1ObjectKey(key);
+      const chunks: Uint8Array[] = [];
+      for (let offset = 0; offset < bytes.byteLength; offset += D1_CHUNK_BYTES) {
+        chunks.push(bytes.slice(offset, offset + D1_CHUNK_BYTES));
+      }
+      const now = new Date().toISOString();
+      await db.batch([
+        db
+          .prepare(
+            `INSERT INTO stored_objects (object_key, content_type, size_bytes, chunk_count, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON CONFLICT(object_key) DO UPDATE SET
+               content_type = excluded.content_type,
+               size_bytes = excluded.size_bytes,
+               chunk_count = excluded.chunk_count,
+               updated_at = excluded.updated_at`
+          )
+          .bind(safeKey, contentType, bytes.byteLength, chunks.length, now, now),
+        db.prepare('DELETE FROM stored_object_chunks WHERE object_key = ?').bind(safeKey),
+        ...chunks.map((chunk, chunkIndex) =>
+          db
+            .prepare('INSERT INTO stored_object_chunks (object_key, chunk_index, data) VALUES (?, ?, ?)')
+            .bind(safeKey, chunkIndex, chunk)
+        ),
+      ]);
+    },
+
+    async getObject(key) {
+      const safeKey = normalizeD1ObjectKey(key);
+      const meta = await db
+        .prepare('SELECT content_type, size_bytes, chunk_count FROM stored_objects WHERE object_key = ?')
+        .bind(safeKey)
+        .first<{ content_type: string; size_bytes: number; chunk_count: number }>();
+      if (!meta) return null;
+      if (meta.chunk_count === 0) {
+        return { bytes: new Uint8Array(0), contentType: meta.content_type };
+      }
+
+      const rows = await db
+        .prepare('SELECT chunk_index, data FROM stored_object_chunks WHERE object_key = ? ORDER BY chunk_index ASC')
+        .bind(safeKey)
+        .all<{ chunk_index: number; data: unknown }>();
+      const chunkResults = rows.results ?? [];
+      if (chunkResults.length !== meta.chunk_count) {
+        throw new HttpError(500, 'STORAGE_CORRUPT', 'Stored object chunks are incomplete.');
+      }
+
+      const assembled = new Uint8Array(meta.size_bytes);
+      let offset = 0;
+      for (const row of chunkResults) {
+        const part = toUint8Array(row.data);
+        if (offset + part.byteLength > assembled.byteLength) {
+          throw new HttpError(500, 'STORAGE_CORRUPT', 'Stored object size mismatch.');
+        }
+        assembled.set(part, offset);
+        offset += part.byteLength;
+      }
+      if (offset !== meta.size_bytes) {
+        throw new HttpError(500, 'STORAGE_CORRUPT', 'Stored object byte length mismatch.');
+      }
+      return { bytes: assembled, contentType: meta.content_type };
+    },
+
+    async deleteObject(key) {
+      const safeKey = normalizeD1ObjectKey(key);
+      await db.batch([
+        db.prepare('DELETE FROM stored_object_chunks WHERE object_key = ?').bind(safeKey),
+        db.prepare('DELETE FROM stored_objects WHERE object_key = ?').bind(safeKey),
+      ]);
+    },
+  };
+}
+
 export function createStorageAdapter(
   env: Env,
   memoryStore?: Map<string, MemoryStoredObject>
 ): StorageAdapter {
   const provider = (env.STORAGE_PROVIDER ?? (env.STORAGE ? 'r2' : 'memory')).toLowerCase();
+
+  if (provider === 'd1') {
+    return createD1StorageAdapter(env.DB);
+  }
 
   if (provider === 'r2') {
     const bucket = env.STORAGE;
