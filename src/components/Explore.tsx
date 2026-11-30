@@ -1,4 +1,5 @@
 'use client';
+import { usePublishedContent } from './programmes/published-content';
 
 import { useEffect, useRef, useState } from 'react';
 import { Search, Plus, ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -52,7 +53,10 @@ export function WorkGrid({
 }
 export function FAQ() {
   const [query, setQuery] = useState('');
-  const list = faq.filter(v => v.join(' ').toLowerCase().includes(query.toLowerCase()));
+  const content = usePublishedContent();
+  const custom = (content?.faqs ?? []).map(f => [f.category, f.question, f.answer]);
+  const questions = new Set(custom.map(f => f[1].trim().toLowerCase()));
+  const list = [...custom, ...faq.filter(f => !questions.has(f[1].trim().toLowerCase()))].filter(v => v.join(' ').toLowerCase().includes(query.toLowerCase()));
   return <section className="paper section">
     <div className="wrap split">
       <div>

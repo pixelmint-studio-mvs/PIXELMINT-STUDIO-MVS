@@ -18,6 +18,8 @@ test('website Worker API calls match implemented Cloudflare Worker routes cleanl
     '/public/arena/gallery',
     '/public/arena/results',
     '/public/contact',
+    '/public/talent/key',
+    '/public/talent',
     '/me',
     '/applications',
     '/applications/:enrollmentId/documents',
@@ -47,12 +49,14 @@ test('public website components do not embed server secrets or legacy unauthenti
     path.join(SITE_ROOT, 'src', 'components', 'programmes', 'MemberAuthPanel.tsx'),
     path.join(SITE_ROOT, 'src', 'components', 'programmes', 'client-api.ts'),
     path.join(SITE_ROOT, 'src', 'components', 'arena', 'ReviewedGallery.tsx'),
+    path.join(SITE_ROOT, 'src', 'components', 'StudioTeam.tsx'),
+    path.join(SITE_ROOT, 'src', 'lib', 'talent-crypto.ts'),
     path.join(SITE_ROOT, 'src', 'components', 'Planner.tsx'),
   ];
 
   for (const f of clientFiles) {
     const content = fs.readFileSync(f, 'utf8');
-    assert.ok(!/ACCESS_KEY_PEPPER|TURNSTILE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|OWNER_BOOTSTRAP_EMAIL/.test(content), `Found server secret identifier in ${f}`);
+    assert.ok(!/ACCESS_KEY_PEPPER|TURNSTILE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|OWNER_BOOTSTRAP_EMAIL|TALENT_INBOX_PRIVATE_KEY/.test(content), `Found server secret identifier in ${f}`);
     assert.ok(!/dangerouslySetInnerHTML/.test(content), `Found unsafe HTML injection in ${f}`);
     assert.ok(!/\?token=|\?key=/.test(content), `Found token in query string in ${f}`);
   }

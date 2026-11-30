@@ -14,6 +14,7 @@ export interface VerifiedFirebaseClaims {
   emailVerified: boolean;
   fullName: string;
   mfaVerified: boolean;
+  signInProvider?: string | undefined;
 }
 
 function isLocalNodeTestHookAllowed(env: Env): boolean {
@@ -36,6 +37,7 @@ function parseTestToken(token: string): VerifiedFirebaseClaims | null {
     emailVerified: Boolean(parsed.emailVerified),
     fullName: (parsed.fullName ?? parsed.email.split('@')[0] ?? 'Member').trim(),
     mfaVerified: Boolean(parsed.mfaVerified),
+    signInProvider: typeof parsed.signInProvider === 'string' ? parsed.signInProvider : undefined,
   };
 }
 
@@ -43,6 +45,43 @@ export async function verifyFirebaseIdToken(token: string, env: Env): Promise<Ve
   if (isLocalNodeTestHookAllowed(env)) {
     const testClaims = parseTestToken(token);
     if (testClaims) return testClaims;
+  }
+
+  const emulatorHost = env.FIREBASE_AUTH_EMULATOR_HOST?.trim();
+  if (emulatorHost && env.ENVIRONMENT !== 'production') {
+    try {
+      const lookupUrl = `http://${emulatorHost}/identitytoolkit.googleapis.com/v1/accounts:lookup?key=local-emulator-key`;
+      const res = await fetch(lookupUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: token }),
+      });
+      if (!res.ok) {
+        throw new HttpError(401, 'UNAUTHORIZED', 'Invalid emulator authentication token.');
+      }
+      const data = (await res.json()) as {
+        users?: Array<{
+          localId?: string;
+          email?: string;
+          emailVerified?: boolean;
+          displayName?: string;
+        }>;
+      };
+      const u = data.users?.[0];
+      if (!u?.localId || !u?.email) {
+        throw new HttpError(401, 'INVALID_TOKEN_CLAIMS', 'Emulator token missing required claims.');
+      }
+      return {
+        uid: u.localId,
+        email: u.email.trim().toLowerCase(),
+        emailVerified: Boolean(u.emailVerified),
+        fullName: (u.displayName?.trim() || u.email.split('@')[0] || 'Member'),
+        mfaVerified: false,
+      };
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
+      throw new HttpError(401, 'UNAUTHORIZED', 'Local Auth Emulator verification failed.');
+    }
   }
 
   const projectId = env.FIREBASE_PROJECT_ID?.trim();
@@ -54,6 +93,7 @@ export async function verifyFirebaseIdToken(token: string, env: Env): Promise<Ve
     const { payload } = await jwtVerify(token, FIREBASE_JWKS, {
       issuer: `https://securetoken.google.com/${projectId}`,
       audience: projectId,
+      clockTolerance: 120,
     });
     const uid = typeof payload.sub === 'string' ? payload.sub : '';
     const emailRaw = typeof payload.email === 'string' ? payload.email : '';
@@ -67,6 +107,9 @@ export async function verifyFirebaseIdToken(token: string, env: Env): Promise<Ve
         : {};
     const mfaVerified = typeof firebaseSection.sign_in_second_factor === 'string' &&
       firebaseSection.sign_in_second_factor.length > 0;
+    const signInProvider = typeof firebaseSection.sign_in_provider === 'string'
+      ? firebaseSection.sign_in_provider
+      : undefined;
     const displayName =
       typeof payload.name === 'string' && payload.name.trim().length > 0
         ? payload.name.trim()
@@ -78,10 +121,15 @@ export async function verifyFirebaseIdToken(token: string, env: Env): Promise<Ve
       emailVerified: payload.email_verified === true,
       fullName: displayName,
       mfaVerified,
+      signInProvider,
     };
   } catch (err) {
     if (err instanceof HttpError) throw err;
-    throw new HttpError(401, 'UNAUTHORIZED', 'Invalid or expired authentication token.');
+    const detail =
+      env.ENVIRONMENT !== 'production' && err instanceof Error
+        ? ` (${(err as { code?: string }).code ?? err.name}: ${err.message})`
+        : '';
+    throw new HttpError(401, 'UNAUTHORIZED', `Invalid or expired authentication token.${detail}`);
   }
 }
 
@@ -129,6 +177,7 @@ export async function resolveOrCreateAuthUser(
       email: byUid.email,
       emailVerified: claims.emailVerified || byUid.email_verified === 1,
       mfaVerified: claims.mfaVerified,
+      signInProvider: claims.signInProvider,
       fullName: byUid.full_name ?? claims.fullName,
     };
   }
@@ -190,6 +239,7 @@ export async function resolveOrCreateAuthUser(
       email: byEmail.email,
       emailVerified: true,
       mfaVerified: claims.mfaVerified,
+      signInProvider: claims.signInProvider,
       fullName: byEmail.full_name ?? claims.fullName,
     };
   }
@@ -217,6 +267,7 @@ export async function resolveOrCreateAuthUser(
     email: claims.email,
     emailVerified: claims.emailVerified,
     mfaVerified: claims.mfaVerified,
+    signInProvider: claims.signInProvider,
     fullName: claims.fullName,
   };
 }

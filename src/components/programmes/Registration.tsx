@@ -12,6 +12,7 @@ import './registration.css';
 
 type Assignment = {theme: string; prompt: string};
 type RegistrationProps = {
+  accountEmail?:string;
   arena: boolean;
   items: {id: string; name: string; courseId?:string}[];
   loading: boolean;
@@ -99,7 +100,7 @@ export function BriefReveal({assignment}: {assignment?: Assignment}) {
       {!assignment && !reduced && <button type="button" aria-label={paused ? 'Play theme preview' : 'Pause theme preview'} aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? <Play size={17}/> : <Pause size={17}/>}</button>}
     </div>
     <div className="brief-window" aria-hidden={!landed}>
-      <span className="brief-registration-mark" aria-hidden="true">AI ×</span>
+      <span className="brief-registration-mark" aria-hidden="true">PMS ×</span>
       <strong key={title} className="brief-machine-title">{title}</strong>
       <span className="brief-fiducials" aria-hidden="true"/>
     </div>
@@ -119,7 +120,7 @@ function CourseRegistration(props:RegistrationProps) {
   return <RegistrationForm {...props} course={course}/>;
 }
 
-function RegistrationForm({arena,items,onRegister,busy,enabled,error,loading,course}:RegistrationProps & {course?:{id:string;name:string}}) {
+function RegistrationForm({accountEmail,arena,items,onRegister,busy,enabled,error,loading,course}:RegistrationProps & {course?:{id:string;name:string}}) {
   const id = useId();
   const [errors,setErrors] = useState<Errors>({}), [attempted,setAttempted] = useState(false);
   const [docFile, setDocFile] = useState<File | null>(null);
@@ -166,7 +167,7 @@ function RegistrationForm({arena,items,onRegister,busy,enabled,error,loading,cou
   function field(name: string,label: string,type='text',required=true,autoComplete?: string) {
     return <div className="reg-field"><label htmlFor={nameId(name)}>{label}{!required && <span> (optional)</span>}</label>
       <input {...attributes(name,label)} type={type} required={required} autoComplete={autoComplete} maxLength={name==='phone'?35:name==='experience'?800:180}
-        defaultValue={name==='phone' && open ? '+91 ' : undefined} placeholder={type==='url' ? 'https://' : undefined}/>
+        readOnly={name==='email' && !!accountEmail} defaultValue={name==='email' ? accountEmail : name==='phone' && open ? '+91 ' : undefined} placeholder={type==='url' ? 'https://' : undefined}/>
       {feedback(name)}
     </div>;
   }
@@ -192,7 +193,7 @@ function RegistrationForm({arena,items,onRegister,busy,enabled,error,loading,cou
           {attempted && <ul>{Object.entries(errors).map(([name,message])=><li key={name}><a href={'#'+nameId(name)} onClick={e=>{const target=form.current?.elements.namedItem(name);if(target instanceof HTMLElement){e.preventDefault();target.focus();}}}>{message}</a></li>)}</ul>}
         </div>}
         <fieldset disabled={!open || busy} className="reg-all"><legend className="reg-sr">{group} registration</legend>
-          <div className="reg-group"><h3>Contact details</h3><div className="reg-fields">{field('name','Full name','text',true,'name')}{field('email','Email address','email',true,'email')}{field('phone','Phone number','tel',true,'tel')}{!arena && field('city','City','text',true,'address-level2')}</div></div>
+          <div className="reg-group"><h3>Contact details</h3><p className="reg-notice">We use these details to manage your registration and send service updates. Under 18? Ask your guardian to contact the studio before sharing personal information. <Link href="/privacy/#data-rights">Privacy and requests</Link></p><div className="reg-fields">{field('name','Full name','text',true,'name')}{field('email','Email address','email',true,'email')}{field('phone','Phone number','tel',true,'tel')}{!arena && field('city','City','text',true,'address-level2')}</div></div>
           <div className="reg-group"><h3>{arena?'Entry details':'Academic details'}</h3><div className="reg-fields">
             {field('background',arena?'College or organisation':'College or institution')}
             {!arena && <>{field('department','Department or field of study')}{select('studyYear','Current year',['1st year','2nd year','3rd year','4th year','5th year','Graduate','Working professional','Other'])}
@@ -208,9 +209,9 @@ function RegistrationForm({arena,items,onRegister,busy,enabled,error,loading,cou
           <div className="reg-group"><h3>Creative profiles</h3><div className="reg-fields">
             {arena ? <>{field('portfolio','Portfolio','url',false)}{field('instagram','Instagram profile','url',false)}</> : field('github','GitHub profile','url',false)}{field('linkedin','LinkedIn profile','url',false)}
           </div></div>
-          <div className="reg-group"><h3>{arena?'Declarations':'Entrance test and consent'}</h3>
-            {arena ? <>{confirmation('consent','Confirm the rules and originality declaration.',<>I agree to the <Link href="/arena/rules/">contest rules</Link>, <Link href="/terms/">terms</Link> and <Link href="/privacy/">privacy policy</Link>, and will submit my own original work.</>)}
-              {confirmation('disclosureConsent','Confirm the AI disclosure declaration.','I will disclose the AI tools I use and explain my creative process.')}</> :
+          <div className="reg-group"><h3>{arena?'Human-created declarations':'Entrance test and consent'}</h3>
+            {arena ? <>{confirmation('consent','Confirm the competition rules and originality.',<>I agree to the <Link href="/arena/rules/">competition rules</Link>, <Link href="/terms/">terms</Link> and <Link href="/privacy/">privacy policy</Link>, and will submit my own original work.</>)}
+              {confirmation('disclosureConsent','Confirm the 100% human-created pledge.','I confirm my entry will be 100% human-created with no generative AI artwork, and I will declare design software and any licensed assets.')}</> :
               <>{confirmation('testConsent','Confirm the entrance test requirements.','I understand the laptop or desktop requirement and will complete the timed entrance test independently in one attempt.')}
               {confirmation('consent','Confirm the Society participation terms.',<>My details are accurate. I agree to the Society <Link href="/society/terms/">terms</Link> and <Link href="/society/privacy/">privacy policy</Link>.</>)}</>}
           </div>

@@ -71,10 +71,12 @@ export const localProgrammes = {
       'Develop two approaches. Record a change you made after a critique and explain why you made it.'],
     announcements: ['Save your project links in the student portal for the studio review.']
   })),
-  arena: [{id: 'arena-poster-lab', name: 'AI Creative Arena · Poster Lab', open: true,
+  arena: [{id: 'arena-poster-lab', name: 'PixelMint Creative Arena · Poster Lab', open: true,
+    starts: '2026-11-01T00:00:00.000Z',
+    ends: '2027-03-31T18:29:59.000Z',
     briefs: themes.flatMap(([theme, premise], i) => directions.map((direction, j) => ({
       id: 'lab-' + (i + 1) + '-' + (j + 1), theme, prompt: premise + ' ' + direction +
-        ' Submit one original poster and describe your process, including any AI assistance.'
+        ' Craft one 100% human-created original poster and list the design tools and licensed assets used (no generative AI).'
     })))
   }]
 };

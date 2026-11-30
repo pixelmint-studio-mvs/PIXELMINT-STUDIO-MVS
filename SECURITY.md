@@ -39,6 +39,7 @@
 | Society courses / cohorts / syllabus / exams CRUD | Yes | Yes | — | Yes | — | — |
 | Arena challenges CRUD / moderation / results | Yes | Yes | — | — | Yes | — |
 | Website CMS (services, work, showcase, team, FAQs, legal) | Yes | Yes | — | — | — | Yes |
+| Encrypted Talent envelope decryption (`talent.decrypt`) | Yes | Yes | — | — | — | — |
 | CSV export of student / participant data (audited) | Yes | Yes | Read-only | — | — | — |
 
 ---
@@ -46,11 +47,20 @@
 ## 3. Unique Student Access Key Architecture (Section 5)
 
 - **Generation**: Server creates `32` CSPRNG bytes (`crypto.getRandomValues`) encoded base64url with readable non-secret prefix `PMS-STU-` + `4`-char identifier prefix stored as `key_prefix` (for masked UI display e.g. `PMS-STU-AB12••••••••`).
-- **Storage**: Store **only** `HMAC-SHA256(ACCESS_KEY_PEPPER, fullKey)` (`key_hash` UNIQUE). Full plaintext key is returned **once** in the HTTP creation/reissue response with copy/download UX and privacy warning, then discarded from server memory and never logged.
+- **Storage & Single-Active Invariant**: Store **only** `HMAC-SHA256(ACCESS_KEY_PEPPER, fullKey)` (`key_hash` UNIQUE), reinforced by partial unique index `idx_student_access_keys_one_active ON student_access_keys(enrollment_id) WHERE status = 'active'`. Full plaintext key is returned **once** on issuance/rotation and never stored or emailed.
 - **Usage & Portal Defense**:
   - **Not a solo factor for PII**: Portal endpoints (`/api/v1/society/portal/*`) ALWAYS require an authenticated Firebase bearer session (`users.id === enrollment.user_id`). Access key activation/validation is bound strictly to the authenticated student's own `enrollment_id`.
   - **IDOR Prevention**: Every student lookup filters `WHERE id = ? AND user_id = ?` using server-derived `user.id`. Modifying URL query/path IDs returns `403`/`404`.
-  - **Lost Key Recovery**: Authenticated Firebase user triggers `POST /api/v1/society/keys/recover` (rate-limited + Turnstile optional) -> atomically revokes prior key row (`status = 'revoked'`), issues new hashed key, returns full key once, writes `audit_logs`.
+  - **Lost Key Recovery**: Authenticated Firebase verified user triggers `POST /api/v1/society/keys/recover` (rate-limited + Turnstile optional) -> atomically revokes prior key row (`status = 'revoked'`), issues new hashed key, returns full key once, writes `audit_logs`.
+
+### Transactional Email & Webhook Security
+- **Verified Sender Guard**: Rejects unconfigured placeholder fallback sender domains; sends live email via Resend ONLY when both `RESEND_API_KEY` and explicit verified `EMAIL_FROM` are present (otherwise safely captured locally in `email_outbox` with `status = 'captured_local'`). All replies target `pixelmintstudiomvs@gmail.com`.
+- **Signed Webhook Verification**: `POST /api/v1/webhooks/email` enforces HMAC-SHA256 Svix signature validation (`RESEND_WEBHOOK_SECRET`, 5-minute timestamp window) and deduplicates event IDs via `email_webhook_events`.
+- **Minimal Studio Admin Alerts**: Gmail inbox alerts contain non-PII reference IDs/handles and Console links; jury private deliberation notes (`jury_private_notes`) never appear in entrant emails or `/arena/me`. Live Society cohort links (`liveMeetUrl`) remain exclusively inside the authenticated portal (`/society/portal/`) and are omitted from welcome emails.
+
+### End-to-End Sealed Studio Team Intake (`RSA-OAEP-256/A256GCM`)
+- **Pre-Submission Client Encryption**: `#team` fetches the active public JWK via `GET /public/talent/key` and encrypts sensitive fields (`name`, `email`, `portfolioUrl`, `note`, `roleTitle`) with ephemeral 256-bit `AES-GCM` + `RSA-OAEP-256` key wrapping before invoking `POST /public/talent`.
+- **Plaintext Rejection & Scoped Decryption**: Worker rejects plaintext payloads (`400 PLAINTEXT_TALENT_REJECTED`), persists zero readable PII in `talent_applications`, logs, or outbox notices, and restricts decryption (`POST /console/cms/talent/:ref/decrypt`) strictly to `SUPER_ADMIN` and `ADMIN` (`talent.decrypt`). Historical legacy plaintext rows are surfaced as read-only flags for separate owner-approved migration.
 
 ---
 
@@ -64,11 +74,12 @@
   - Upload requires verified registration/enrollment + signed short-lived upload grant or authenticated Worker stream.
   - Validate binary **magic bytes** (`PNG`, `JPEG`, `WebP`, and `PDF` only for application docs), exact MIME match, and size ceiling (`<= 5 MB` image / `<= 10 MB` doc).
   - Object keys are always server-generated UUID paths (`arena/<challengeId>/<uuid>`), never user filenames — eliminating path traversal (`../`) and executable upload vectors.
-  - Store in **private** storage; public `/arena/gallery` serves **only** `moderation_status = 'approved' AND gallery_permission = 1` re-encoded/stripped public copies (`sharp`/EXIF-stripped or separate public prefix) alongside explicit participant `display_credit` (no emails/phones exposed).
+  - **Draft Privacy & Deadline Enforcement**: Arena drafts (`submission_state = 'draft'`) stay strictly creator-private even with `gallery_permission = 1`; non-creator moderators receive `403 DRAFT_PRIVATE` on file access, Console queues exclude drafts, and `409 DRAFT_NOT_SUBMITTED` blocks moderation/result publishing. Registration, submission, and replacements enforce server `starts_at`/`ends_at` timestamps; `humanCreatedConfirmed === true` is mandatory when `human_only_enforced = 1`.
+  - Store in **private** storage; public `/arena/gallery` serves **only** `submission_state = 'submitted' AND moderation_status = 'approved' AND gallery_permission = 1` re-encoded/stripped public copies alongside explicit participant `display_credit` (no emails/phones exposed).
 - **Certificate Verification (`/society/verify`)**:
-  - Issued only when enrollment meets course lesson/assessment criteria AND authorized admin records issuance.
+  - Issued atomically inside a single D1 `db.batch()` (crash-recovery & concurrent-completion safe) when enrollment meets course lesson/assessment criteria OR authorized admin issues/rotates it.
   - QR code encodes strictly `https://<site>/society/verify/?ref=<certificate_number>` (no PII in URL or QR payload).
-  - Public endpoint returns **minimum approved fields**: `status` (`Valid` | `Revoked` | `Not found`), `certificateNumber`, `holderName`, `courseTitle`, `issuedAt`, `issuerName`. Revoked records hide holder PII or show minimal status per policy.
+  - Public endpoint returns **minimum approved fields**: `status` (`Valid` | `Superseded` | `Revoked` | `Not found`), `certificateNumber`, `holderName`, `courseTitle`, `issuedAt`, `issuerName` (plus `replacedByCertificateNumber` for rotated reissues). Revoked records conceal personal holder PII.
 
 ---
 

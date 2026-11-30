@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAuth } from '../auth/firebase.js';
 import { loadAdminContext, hasPermission } from '../auth/rbac.js';
+import { maybeAutoIssueCertificate } from '../certificates/auto-issue.js';
 import { generateCertificatePdf } from '../certificates/pdf.js';
 import {
   EXAM_GRACE_MS,
@@ -9,9 +10,18 @@ import {
   loadAttemptQuestionsForStudent,
   type ExamAttemptRow,
 } from '../exams/engine.js';
-import { generateMemberHandle, generateReferenceCode, nowIso, randomId, sanitizeAuditMetadata } from '../lib/crypto.js';
+import { generateReferenceCode, nowIso, randomId, sanitizeAuditMetadata } from '../lib/crypto.js';
+import { assignUniqueMemberHandle } from '../lib/handles.js';
 import { optionalString, parseJsonBody, requireString, safeJsonParse } from '../lib/http.js';
-import { buildNotificationStatement } from '../notifications/service.js';
+import {
+  buildNotificationStatement,
+  enqueueAndDispatchEmail,
+  resolveStudioReplyTo,
+} from '../notifications/service.js';
+import {
+  buildSocietyApplicationReceiptEmail,
+  buildStudioAdminNoticeEmail,
+} from '../notifications/templates.js';
 import {
   buildIssueAccessKeyStatements,
   createAccessKeyMaterial,
@@ -125,7 +135,7 @@ societyRoutes.get('/me', async (c) => {
       .all(),
     db
       .prepare(
-        'SELECT id, category, title, body, link_path, read_at, created_at FROM student_notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 30'
+        'SELECT id, category, title, body, link_path, read_at, email_status, created_at FROM student_notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 30'
       )
       .bind(authUser.userId)
       .all(),
@@ -141,6 +151,237 @@ societyRoutes.get('/me', async (c) => {
     });
   }
 
+  const rawEnrollments = (enrollmentsRes.results ?? []) as Array<Record<string, unknown>>;
+  const attemptsList = (attemptsRes.results ?? []) as Array<{
+    id: string;
+    exam_id: string;
+    enrollment_id: string;
+    attempt_no: number;
+    started_at_ms: number;
+    deadline_ms: number | null;
+    submitted_at_ms: number | null;
+    score_pct: number | null;
+    passed: number | null;
+  }>;
+  const certsList = (certsRes.results ?? []) as Array<{
+    id: string;
+    certificate_number: string;
+    enrollment_id: string;
+    course_title: string;
+    status: string;
+    issued_at: string;
+  }>;
+
+  const enrichedEnrollments = await Promise.all(
+    rawEnrollments.map(async (e) => {
+      const id = String(e.id);
+      const courseId = String(e.course_id);
+      const status = String(e.status);
+      const waitlistState = String(e.waitlist_state ?? 'standard');
+      const courseTitle = String(e.course_title ?? 'Society Course');
+      const handle = e.student_handle ? String(e.student_handle) : null;
+      const accessKey = activeKeyByEnrollment.get(id) ?? null;
+      const exam = attemptsList.find((a) => a.enrollment_id === id) ?? null;
+      const cert = certsList.find((c) => c.enrollment_id === id) ?? null;
+
+      const [lessonsRes, doneRes, assnRes, subsRes, ansCountRow] = await Promise.all([
+        db
+          .prepare(
+            `SELECT l.id, l.title, m.title AS module_title, m.position AS module_position, l.position AS lesson_position
+             FROM course_lessons l
+             JOIN course_modules m ON m.id = l.module_id
+             WHERE m.course_id = ? AND l.published = 1
+             ORDER BY m.position ASC, l.position ASC`
+          )
+          .bind(courseId)
+          .all<{ id: string; title: string; module_title: string; module_position: number; lesson_position: number }>(),
+        db
+          .prepare('SELECT lesson_id, completed_at FROM learning_progress WHERE enrollment_id = ? AND completed = 1 ORDER BY completed_at DESC')
+          .bind(id)
+          .all<{ lesson_id: string; completed_at: string }>(),
+        db.prepare('SELECT id, title, required FROM assessments WHERE course_id = ?').bind(courseId).all<{ id: string; title: string; required: number }>(),
+        db.prepare('SELECT assessment_id, review_status FROM assessment_submissions WHERE enrollment_id = ?').bind(id).all<{ assessment_id: string; review_status: string }>(),
+        exam && exam.submitted_at_ms === null
+          ? db.prepare('SELECT COUNT(*) AS cnt FROM exam_answers WHERE attempt_id = ?').bind(exam.id).first<{ cnt: number }>()
+          : Promise.resolve(null),
+      ]);
+
+      const allLessons = lessonsRes.results ?? [];
+      const doneRows = doneRes.results ?? [];
+      const doneSet = new Set(doneRows.map((r) => r.lesson_id));
+      const latestDoneRow = doneRows[0] ?? null;
+      const latestDoneLesson = latestDoneRow ? allLessons.find((l) => l.id === latestDoneRow.lesson_id) ?? null : null;
+      const nextLesson = allLessons.find((l) => !doneSet.has(l.id)) ?? null;
+      const requiredAssns = (assnRes.results ?? []).filter((a) => a.required === 1);
+      const subMap = new Map((subsRes.results ?? []).map((s) => [s.assessment_id, s.review_status]));
+      const approvedCount = requiredAssns.filter((a) => subMap.get(a.id) === 'approved').length;
+      const changesAssn = requiredAssns.find((a) => subMap.get(a.id) === 'changes_requested') ?? null;
+      const unsubmittedAssn = requiredAssns.find((a) => !subMap.has(a.id)) ?? null;
+
+      const admitted = ['Approved', 'Enrolled', 'Completed', 'Certificate Issued'].includes(status);
+      let nextAction: {
+        admitted: boolean;
+        stateLabel: string;
+        admissionHeadline: string;
+        whereYouLeftOff: string;
+        nextStepTitle: string;
+        nextHref: string;
+        ctaLabel: string;
+        deadlineIso?: string | null;
+      };
+
+      if (status === 'Draft') {
+        nextAction = {
+          admitted: false,
+          stateLabel: 'Draft Saved',
+          admissionHeadline: 'Application draft saved — not submitted yet',
+          whereYouLeftOff: `Your ${courseTitle} application is saved as a draft.`,
+          nextStepTitle: 'Complete and submit your application',
+          nextHref: '/society/register/',
+          ctaLabel: 'Check application',
+        };
+      } else if (status === 'Information Required') {
+        nextAction = {
+          admitted: false,
+          stateLabel: 'Action Needed',
+          admissionHeadline: 'Additional information requested by reviewers',
+          whereYouLeftOff: e.rejection_or_info_reason ? String(e.rejection_or_info_reason) : 'Reviewer requested clarification or supporting documents.',
+          nextStepTitle: 'Update your application details',
+          nextHref: '/society/register/',
+          ctaLabel: 'Check application',
+        };
+      } else if (status === 'Exam Pending') {
+        const answeredCount = ansCountRow?.cnt ?? 0;
+        const examActive = Boolean(exam && exam.submitted_at_ms === null);
+        const examDeadlineIso = examActive && exam?.deadline_ms ? new Date(exam.deadline_ms).toISOString() : null;
+        nextAction = {
+          admitted: false,
+          stateLabel: examActive ? 'Exam In Progress' : 'Entrance Exam Next',
+          admissionHeadline: 'Not admitted yet — complete the entrance exam',
+          whereYouLeftOff: examActive
+            ? `Timed entrance exam started (${answeredCount} answers saved). Server deadline: ${examDeadlineIso ?? 'active'}.`
+            : `Application recorded (${handle ?? e.reference_code}). You have not started the entrance exam yet.`,
+          nextStepTitle: examActive
+            ? `Resume exam before ${examDeadlineIso ?? 'the server timer expires'}`
+            : 'Start timed entrance exam',
+          nextHref: '/society/exam/',
+          ctaLabel: examActive ? 'Resume exam' : 'Start exam',
+          deadlineIso: examDeadlineIso,
+        };
+      } else if (status === 'Exam Completed' || status === 'Submitted' || status === 'Under Review') {
+        nextAction = {
+          admitted: false,
+          stateLabel: status,
+          admissionHeadline: 'Application under review — admission pending',
+          whereYouLeftOff:
+            typeof exam?.score_pct === 'number'
+              ? `Entrance exam completed (${exam.score_pct}%). Waiting for reviewer confirmation.`
+              : `Application submitted (${e.reference_code}). In reviewer queue.`,
+          nextStepTitle: 'Check back for admission confirmation or reviewer updates',
+          nextHref: '/society/status/',
+          ctaLabel: 'Check application',
+        };
+      } else if (status === 'Rejected') {
+        nextAction = {
+          admitted: false,
+          stateLabel: 'Not Admitted',
+          admissionHeadline: 'Application not admitted for this cohort',
+          whereYouLeftOff: e.rejection_or_info_reason ? String(e.rejection_or_info_reason) : 'This cohort application was closed.',
+          nextStepTitle: 'Explore future cohorts and Society tracks',
+          nextHref: '/society/',
+          ctaLabel: 'Browse Society courses',
+        };
+      } else if (status === 'Approved') {
+        nextAction = {
+          admitted: waitlistState !== 'waitlisted',
+          stateLabel: waitlistState === 'waitlisted' ? 'Waitlisted' : 'Admitted (Activating)',
+          admissionHeadline: waitlistState === 'waitlisted' ? 'Waitlisted for next open cohort seat' : 'Admitted! Welcome to PixelMint Society',
+          whereYouLeftOff: accessKey
+            ? 'Private Student Access Key active. Cohort portal activation pending.'
+            : 'Admission approved. Check application status while cohort onboarding finishes.',
+          nextStepTitle: accessKey ? 'Review your admission kit and announcements' : 'Check your application and Student Access Key kit',
+          nextHref: '/society/status/#access-key',
+          ctaLabel: accessKey ? 'Check application' : 'Generate access key',
+        };
+      } else if (status === 'Enrolled') {
+        if (changesAssn) {
+          nextAction = {
+            admitted: true,
+            stateLabel: 'Revisions Requested',
+            admissionHeadline: 'Admitted & Enrolled — coursework revision needed',
+            whereYouLeftOff: `${doneSet.size}/${allLessons.length} lessons completed. Reviewer requested updates on ${changesAssn.title}.`,
+            nextStepTitle: `Revise and resubmit ${changesAssn.title}`,
+            nextHref: '/society/portal/#assessments',
+            ctaLabel: 'Revise deliverable',
+          };
+        } else if (nextLesson) {
+          nextAction = {
+            admitted: true,
+            stateLabel: 'Learning Active',
+            admissionHeadline: 'Admitted & Enrolled',
+            whereYouLeftOff: latestDoneLesson
+              ? `${courseTitle} · Module ${latestDoneLesson.module_position} (${latestDoneLesson.module_title}) · Finished "${latestDoneLesson.title}" (${doneSet.size}/${allLessons.length} saved).`
+              : `${courseTitle} · Module ${nextLesson.module_position} (${nextLesson.module_title}) · Ready to start "${nextLesson.title}" (${doneSet.size}/${allLessons.length} saved).`,
+            nextStepTitle: `Continue ${nextLesson.module_title}: ${nextLesson.title}`,
+            nextHref: '/society/portal/#curriculum',
+            ctaLabel: 'Continue lesson',
+          };
+        } else if (unsubmittedAssn) {
+          nextAction = {
+            admitted: true,
+            stateLabel: 'Deliverable Due',
+            admissionHeadline: 'Admitted & Enrolled — lessons finished',
+            whereYouLeftOff: `All ${allLessons.length} lessons complete. ${unsubmittedAssn.title} has not been submitted yet.`,
+            nextStepTitle: `Submit ${unsubmittedAssn.title}`,
+            nextHref: '/society/portal/#assessments',
+            ctaLabel: 'Submit deliverable',
+          };
+        } else {
+          nextAction = {
+            admitted: true,
+            stateLabel: 'Under Assessment Review',
+            admissionHeadline: 'Admitted & Enrolled — awaiting coursework approval',
+            whereYouLeftOff: `All ${allLessons.length} lessons finished (${approvedCount}/${requiredAssns.length} deliverables approved). Certificate issues automatically once approved.`,
+            nextStepTitle: 'Check reviewer feedback or cohort notices',
+            nextHref: '/society/portal/#assessments',
+            ctaLabel: 'View coursework status',
+          };
+        }
+      } else {
+        nextAction = {
+          admitted: true,
+          stateLabel: cert ? `Certificate ${cert.status}` : 'Completed',
+          admissionHeadline: cert ? `Graduated · Certificate ${cert.status}` : 'Course completed',
+          whereYouLeftOff: cert
+            ? `Certificate ${cert.certificate_number} issued on ${cert.issued_at.slice(0, 10)}.`
+            : 'All lessons and required assessments completed.',
+          nextStepTitle: cert?.status === 'Valid' ? 'Download verified PDF certificate or share verification link' : 'Review completion record',
+          nextHref: cert ? '/society/portal/#certificate' : '/society/status/',
+          ctaLabel: cert?.status === 'Valid' ? 'Download certificate' : 'View certificate record',
+        };
+      }
+
+      return {
+        ...e,
+        admitted,
+        accessKey,
+        progressSummary: {
+          lessonsCompleted: doneSet.size,
+          totalLessons: allLessons.length,
+          nextLessonId: nextLesson?.id ?? null,
+          nextLessonTitle: nextLesson?.title ?? null,
+          nextModuleTitle: nextLesson?.module_title ?? null,
+          lastLessonTitle: latestDoneLesson?.title ?? null,
+          lastModuleTitle: latestDoneLesson?.module_title ?? null,
+          lastSavedAt: latestDoneRow?.completed_at ?? e.last_activity_at ?? null,
+          assessmentsTotal: requiredAssns.length,
+          assessmentsApproved: approvedCount,
+        },
+        nextAction,
+      };
+    })
+  );
+
   return c.json({
     user: {
       id: authUser.userId,
@@ -149,14 +390,16 @@ societyRoutes.get('/me', async (c) => {
       fullName: authUser.fullName,
     },
     profile: profile ?? null,
-    enrollments: (enrollmentsRes.results ?? []).map((row) => {
-      const e = row as Record<string, unknown>;
-      const id = String(e.id);
-      return {
-        ...e,
-        accessKey: activeKeyByEnrollment.get(id) ?? null,
-      };
-    }),
+    summary: enrichedEnrollments[0]?.nextAction ?? {
+      admitted: false,
+      stateLabel: 'New Account',
+      admissionHeadline: 'No Society application on file yet',
+      whereYouLeftOff: 'Signed in. Choose an open Society track to apply.',
+      nextStepTitle: 'Apply to a PixelMint Society course cohort',
+      nextHref: '/society/register/',
+      ctaLabel: 'Apply for a course',
+    },
+    enrollments: enrichedEnrollments,
     examAttempts: attemptsRes.results ?? [],
     certificates: certsRes.results ?? [],
     notifications: notificationsRes.results ?? [],
@@ -231,7 +474,7 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
   }
 
   const cohort = await c.env.DB.prepare(
-    `SELECT ch.id, ch.course_id, ch.status, ch.exam_required, c.title AS course_title, c.published AS course_published
+    `SELECT ch.id, ch.course_id, ch.status, ch.exam_required, ch.seat_limit, c.title AS course_title, c.published AS course_published
      FROM cohorts ch
      JOIN courses c ON c.id = ch.course_id
      WHERE ch.id = ? AND c.archived_at IS NULL`
@@ -242,6 +485,7 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
       course_id: string;
       status: string;
       exam_required: number;
+      seat_limit: number | null;
       course_title: string;
       course_published: number;
     }>();
@@ -251,20 +495,32 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
   }
 
   const existing = await c.env.DB.prepare(
-    'SELECT id, status FROM enrollments WHERE user_id = ? AND cohort_id = ?'
+    'SELECT id, status, student_handle FROM enrollments WHERE user_id = ? AND cohort_id = ?'
   )
     .bind(authUser.userId, cohort.id)
-    .first<{ id: string; status: string }>();
+    .first<{ id: string; status: string; student_handle: string | null }>();
 
   const ts = nowIso();
   if (existing && existing.status !== 'Draft' && existing.status !== 'Information Required') {
     throw new HttpError(409, 'DUPLICATE_ENROLLMENT', 'An application already exists for this cohort.');
   }
 
+  let waitlistState: 'standard' | 'waitlisted' = 'standard';
+  if (submitNow && cohort.seat_limit !== null && cohort.seat_limit > 0) {
+    const activeCountRow = await c.env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM enrollments WHERE cohort_id = ? AND status IN ('Approved', 'Enrolled', 'Completed', 'Certificate Issued') AND archived_at IS NULL"
+    )
+      .bind(cohort.id)
+      .first<{ cnt: number }>();
+    if ((activeCountRow?.cnt ?? 0) >= cohort.seat_limit) {
+      waitlistState = 'waitlisted';
+    }
+  }
+
   const enrollmentId = existing?.id ?? randomId();
   const nextStatus = submitNow ? (cohort.exam_required === 1 ? 'Exam Pending' : 'Submitted') : 'Draft';
   const referenceCode = generateReferenceCode('PMS-SOC');
-  const studentHandle = generateMemberHandle('society');
+  const studentHandle = existing?.student_handle ?? (await assignUniqueMemberHandle(c.env.DB, 'society'));
   const declarations = JSON.stringify({
     consentAccepted: body.consentAccepted === true,
     honestyAccepted: body.honestyAccepted === true,
@@ -309,13 +565,16 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
     existing
       ? c.env.DB.prepare(
           `UPDATE enrollments
-           SET status = ?, experience_note = ?, declarations_json = ?, student_handle = COALESCE(student_handle, ?), submitted_at = COALESCE(submitted_at, ?), updated_at = ?
+           SET status = ?, experience_note = ?, declarations_json = ?, student_handle = COALESCE(student_handle, ?),
+               policy_version = '2026-11-society-v1', policy_accepted_at = COALESCE(policy_accepted_at, ?),
+               waitlist_state = ?, submitted_at = COALESCE(submitted_at, ?), last_activity_at = ?, updated_at = ?
            WHERE id = ? AND user_id = ?`
-        ).bind(nextStatus, experienceNote, declarations, studentHandle, submitNow ? ts : null, ts, enrollmentId, authUser.userId)
+        ).bind(nextStatus, experienceNote, declarations, studentHandle, ts, waitlistState, submitNow ? ts : null, ts, ts, enrollmentId, authUser.userId)
       : c.env.DB.prepare(
           `INSERT INTO enrollments
-           (id, reference_code, student_handle, user_id, course_id, cohort_id, status, experience_note, declarations_json, submitted_at, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+           (id, reference_code, student_handle, user_id, course_id, cohort_id, status, experience_note, declarations_json,
+            policy_version, policy_accepted_at, waitlist_state, submitted_at, last_activity_at, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '2026-11-society-v1', ?, ?, ?, ?, ?, ?)`
         ).bind(
           enrollmentId,
           referenceCode,
@@ -326,7 +585,10 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
           nextStatus,
           experienceNote,
           declarations,
+          ts,
+          waitlistState,
           submitNow ? ts : null,
+          ts,
           ts,
           ts
         ),
@@ -345,6 +607,58 @@ societyRoutes.post('/applications', rateLimitMiddleware('society-apply', 10, 60_
 
   await c.env.DB.batch(stmts);
   const created = await loadOwnedEnrollment(c.env.DB, enrollmentId, authUser.userId);
+
+  if (submitNow) {
+    const replyTo = resolveStudioReplyTo(c.env);
+    const receiptTpl = buildSocietyApplicationReceiptEmail({
+      siteUrl: c.env.PUBLIC_SITE_URL,
+      replyTo,
+      fullName,
+      studentHandle,
+      referenceCode: created.reference_code,
+      courseTitle: created.course_title,
+      cohortName: created.cohort_name,
+      examRequired: cohort.exam_required === 1,
+      waitlisted: waitlistState === 'waitlisted',
+    });
+    const adminTpl = buildStudioAdminNoticeEmail({
+      consoleUrl: c.env.CONSOLE_URL,
+      replyTo,
+      programme: 'society',
+      eventTitle: `New Society Application: ${created.course_title}`,
+      referenceLabel: 'Student ID',
+      referenceValue: studentHandle,
+      summaryLine: `${studentHandle} (${created.reference_code}) submitted an application for ${created.course_title} (${created.cohort_name}).`,
+      consolePath: '/society/',
+    });
+    await Promise.all([
+      enqueueAndDispatchEmail(c.env, c.env.DB, {
+        idempotencyKey: `society:receipt:${enrollmentId}`,
+        recipientEmail: authUser.email,
+        recipientType: 'student',
+        userId: authUser.userId,
+        notificationId: notif.id,
+        programme: 'society',
+        templateName: 'society_application_receipt',
+        subject: receiptTpl.subject,
+        htmlBody: receiptTpl.htmlBody,
+        textBody: receiptTpl.textBody,
+        metadata: { enrollmentId, studentHandle, referenceCode: created.reference_code },
+      }),
+      enqueueAndDispatchEmail(c.env, c.env.DB, {
+        idempotencyKey: `studio:soc-apply:${enrollmentId}`,
+        recipientEmail: replyTo,
+        recipientType: 'studio_admin',
+        programme: 'society',
+        templateName: 'studio_admin_society_apply',
+        subject: adminTpl.subject,
+        htmlBody: adminTpl.htmlBody,
+        textBody: adminTpl.textBody,
+        metadata: { enrollmentId, studentHandle },
+      }),
+    ]);
+  }
+
   return c.json({ ok: true, enrollment: created }, existing ? 200 : 201);
 });
 
@@ -800,17 +1114,35 @@ societyRoutes.post('/portal/:enrollmentId/progress', async (c) => {
   }
 
   const ts = nowIso();
-  await c.env.DB.prepare(
-    `INSERT INTO learning_progress (enrollment_id, user_id, lesson_id, completed, completed_at)
-     VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(enrollment_id, lesson_id) DO UPDATE SET
-       completed = excluded.completed,
-       completed_at = excluded.completed_at`
-  )
-    .bind(enrollment.id, authUser.userId, lessonId, completed, ts)
-    .run();
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      `INSERT INTO learning_progress (enrollment_id, user_id, lesson_id, completed, completed_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(enrollment_id, lesson_id) DO UPDATE SET
+         completed = excluded.completed,
+         completed_at = excluded.completed_at`
+    ).bind(enrollment.id, authUser.userId, lessonId, completed, ts),
+    c.env.DB.prepare('UPDATE enrollments SET last_activity_at = ?, updated_at = ? WHERE id = ?').bind(ts, ts, enrollment.id),
+  ]);
 
-  return c.json({ ok: true, lessonId, completed: completed === 1 });
+  const certResult =
+    completed === 1
+      ? await maybeAutoIssueCertificate(c.env.DB, {
+          enrollmentId: enrollment.id,
+          actorUserId: authUser.userId,
+          actorRole: 'student',
+          reason: 'auto_completed_on_final_lesson',
+          env: c.env,
+        })
+      : { issued: false, certificate: null };
+
+  return c.json({
+    ok: true,
+    lessonId,
+    completed: completed === 1,
+    autoCertified: certResult.issued,
+    certificate: certResult.certificate,
+  });
 });
 
 societyRoutes.post('/portal/:enrollmentId/assessments/:assessmentId', async (c) => {

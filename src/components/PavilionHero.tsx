@@ -143,6 +143,10 @@ export function PavilionHero() {
       aria-label="PixelMint Studio MVS"
     >
       <div ref={stageRef} className="pavilion-stage">
+        <picture className="pavilion-sky" aria-hidden="true">
+          <source media="(max-width: 650px)" srcSet="/hero/pavilion/cloud-panorama-mobile.webp"/>
+          <Image src="/hero/pavilion/cloud-panorama.webp" width={1672} height={941} alt="" sizes="100vw" loading="eager"/>
+        </picture>
         <div className="pavilion-copy">
           <h1>
             <span className="pavilion-line">
@@ -164,16 +168,16 @@ export function PavilionHero() {
                   <picture>
                     <source
                       media="(max-width: 600px)"
-                      srcSet="/hero/pavilion/pavilion-900.webp 900w, /hero/pavilion/pavilion-1376.webp 1376w"
-                      sizes="195vw"
+                      srcSet="/hero/pavilion/botanical-island-800.webp 800w, /hero/pavilion/botanical-island.webp 1536w"
+                      sizes="84vw"
                     />
                     <Image
-                      src="/hero/pavilion/pavilion-1376.webp"
-                      width={1376}
-                      height={768}
+                      src="/hero/pavilion/botanical-island.webp"
+                      width={1536}
+                      height={1024}
                       fetchPriority="high"
                       loading="eager"
-                      alt="A glass design studio with a cantilevered roof on a floating, tree-lined island above the clouds."
+                      alt="A floating moss island with miniature trees, rare ferns and exposed stone roots, flanked by two smaller islands above a sea of clouds."
                     />
                   </picture>
                 </div>

@@ -1,3 +1,4 @@
+import { StudioCopy } from './StudioCopy';
 import { Compass, FileSearch, LifeBuoy, MessagesSquare, Smartphone, SwatchBook } from 'lucide-react';
 import { reasons } from '@/config/site';
 import { Label } from './Studio';
@@ -17,7 +18,7 @@ export function WhyPixelMint() {
     <section id="why-pixelmint" className="why-studio section" aria-labelledby="why-studio-heading">
       <div className="wrap">
         <Label>Why PixelMint</Label>
-        <h2 id="why-studio-heading">How we <em>work.</em></h2>
+        <h2 id="why-studio-heading"><StudioCopy slot="why">How we <em>work.</em></StudioCopy></h2>
         <div className="why-principles">
           {reasons.map(([symbol, title, description]) => {
             const Icon = icons[symbol];

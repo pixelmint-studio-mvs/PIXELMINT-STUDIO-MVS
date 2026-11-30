@@ -1,3 +1,4 @@
+import { PublicImageOverrides } from '@/components/PublicImageOverrides';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './interior.css';
@@ -48,8 +49,8 @@ export default function Layout({
     <body id="top">
       <SiteWorld>
       <a className="skip" href="#main">Skip to content</a>
-      <Header />
-      <EntryArt sting={sting} titles={Object.fromEntries(Object.entries(routes).filter(([path])=>path.startsWith('work/') || ['arena','society','showcase'].includes(path)).map(([path,[title]])=>[path,title]))}/>
+      <PublicImageOverrides /><Header />
+      <EntryArt sting={sting} titles={Object.fromEntries(Object.entries(routes).map(([path,[title]])=>[path,title]))}/>
       <main id="main">{children}</main>
       <Footer />
       </SiteWorld>

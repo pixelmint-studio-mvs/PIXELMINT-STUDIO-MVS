@@ -1,7 +1,9 @@
 import { Hono } from 'hono';
 import { requireAuth } from '../auth/firebase.js';
-import { getEffectivePermissions, hasPermission, requireAdminPermission } from '../auth/rbac.js';
+import { assertConsoleAuthMethod, getEffectivePermissions, hasPermission, requireAdminPermission } from '../auth/rbac.js';
+import { issueCertificateAtomically, maybeAutoIssueCertificate } from '../certificates/auto-issue.js';
 import { finalizeAttemptIfExpired, type ExamAttemptRow } from '../exams/engine.js';
+import { classifyTalentEnvelope, decryptTalentEnvelope } from '../lib/talent-crypto.js';
 import {
   generateReferenceCode,
   nowIso,
@@ -20,13 +22,23 @@ import {
   safeJsonParse,
   sanitizeSlug,
 } from '../lib/http.js';
-import { buildNotificationStatement } from '../notifications/service.js';
+import {
+  buildNotificationStatement,
+  enqueueAndDispatchEmail,
+  resolveStudioReplyTo,
+  retryOutboxEntry,
+} from '../notifications/service.js';
+import {
+  buildArenaModerationEmail,
+  buildSocietyCertificateEmail,
+  buildSocietyWelcomeEmail,
+} from '../notifications/templates.js';
 import {
   buildIssueAccessKeyStatements,
   createAccessKeyMaterial,
   maskAccessKey,
 } from '../security/access-keys.js';
-import { rateLimitMiddleware, verifyTurnstileIfConfigured } from '../security/middleware.js';
+import { rateLimitMiddleware, verifyTurnstileIfConfigured, validateUploadedFile } from '../security/middleware.js';
 import { buildServerObjectKey, createStorageAdapter } from '../storage/adapter.js';
 import {
   ALLOWED_ENROLLMENT_TRANSITIONS,
@@ -76,7 +88,16 @@ function auditStatement(
     );
 }
 
+consoleRoutes.use('*', async (c, next) => {
+  c.header('Cache-Control', 'no-store');
+  c.header('Pragma', 'no-cache');
+  await next();
+});
 consoleRoutes.use('*', requireAuth({ requireVerifiedEmail: true }));
+consoleRoutes.use('*', async (c, next) => {
+  assertConsoleAuthMethod(c.get('authUser')?.signInProvider);
+  await next();
+});
 
 consoleRoutes.post('/auth/bootstrap', rateLimitMiddleware('console-bootstrap', 5, 300_000), async (c) => {
   const authUser = c.get('authUser')!;
@@ -131,7 +152,7 @@ consoleRoutes.post('/auth/bootstrap', rateLimitMiddleware('console-bootstrap', 5
   );
 });
 
-consoleRoutes.get('/auth/session', requireAdminPermission(), async (c) => {
+consoleRoutes.get('/auth/session', rateLimitMiddleware('console-session', 30, 60_000), requireAdminPermission(), async (c) => {
   const authUser = c.get('authUser')!;
   const admin = c.get('adminCtx')!;
   const ts = nowIso();
@@ -395,8 +416,11 @@ consoleRoutes.patch('/society/enrollments/:id/status', requireAdminPermission('s
            rejection_or_info_reason = COALESCE(?, rejection_or_info_reason),
            live_upi_verified = CASE WHEN ? = 1 THEN 1 ELSE live_upi_verified END,
            live_meet_url = COALESCE(?, live_meet_url),
+           admitted_at = CASE WHEN ? IN ('Approved', 'Enrolled') THEN COALESCE(admitted_at, ?) ELSE admitted_at END,
+           waitlist_state = CASE WHEN ? IN ('Approved', 'Enrolled') THEN 'standard' ELSE waitlist_state END,
            enrolled_at = CASE WHEN ? = 'Enrolled' THEN COALESCE(enrolled_at, ?) ELSE enrolled_at END,
            completed_at = CASE WHEN ? = 'Completed' THEN COALESCE(completed_at, ?) ELSE completed_at END,
+           last_activity_at = ?,
            updated_at = ?
        WHERE id = ?`
     ).bind(
@@ -410,6 +434,10 @@ consoleRoutes.patch('/society/enrollments/:id/status', requireAdminPermission('s
       nextStatus,
       ts,
       nextStatus,
+      nextStatus,
+      ts,
+      nextStatus,
+      ts,
       ts,
       ts,
       existing.id
@@ -425,7 +453,72 @@ consoleRoutes.patch('/society/enrollments/:id/status', requireAdminPermission('s
     }),
   ]);
 
-  return c.json({ ok: true, status: nextStatus, updatedAt: ts });
+  let certResult: { issued: boolean; certificate: unknown } = { issued: false, certificate: null };
+  if (nextStatus === 'Completed') {
+    certResult = await maybeAutoIssueCertificate(c.env.DB, {
+      enrollmentId: existing.id,
+      actorUserId: admin.userId,
+      actorRole: admin.primaryRole,
+      reason: 'auto_completed_on_status',
+      env: c.env,
+    });
+  }
+
+  if (nextStatus === 'Approved' || nextStatus === 'Enrolled') {
+    const info = await c.env.DB.prepare(
+      `SELECT e.reference_code, e.student_handle, e.live_meet_url, u.email, p.full_name, c.title AS course_title, ch.name AS cohort_name
+       FROM enrollments e
+       JOIN users u ON u.id = e.user_id
+       LEFT JOIN user_profiles p ON p.user_id = u.id
+       JOIN courses c ON c.id = e.course_id
+       JOIN cohorts ch ON ch.id = e.cohort_id
+       WHERE e.id = ?`
+    )
+      .bind(existing.id)
+      .first<{
+        reference_code: string;
+        student_handle: string | null;
+        live_meet_url: string | null;
+        email: string;
+        full_name: string | null;
+        course_title: string;
+        cohort_name: string;
+      }>();
+
+    if (info?.email) {
+      const tpl = buildSocietyWelcomeEmail({
+        siteUrl: c.env.PUBLIC_SITE_URL,
+        replyTo: resolveStudioReplyTo(c.env),
+        fullName: info.full_name ?? 'Student',
+        studentHandle: info.student_handle ?? info.reference_code,
+        referenceCode: info.reference_code,
+        courseTitle: info.course_title,
+        cohortName: info.cohort_name,
+        status: nextStatus,
+      });
+      await enqueueAndDispatchEmail(c.env, c.env.DB, {
+        idempotencyKey: `society:welcome:${existing.id}:${nextStatus}`,
+        recipientEmail: info.email,
+        recipientType: 'student',
+        userId: existing.user_id,
+        notificationId: notif.id,
+        programme: 'society',
+        templateName: 'society_welcome',
+        subject: tpl.subject,
+        htmlBody: tpl.htmlBody,
+        textBody: tpl.textBody,
+        metadata: { enrollmentId: existing.id, status: nextStatus },
+      });
+    }
+  }
+
+  return c.json({
+    ok: true,
+    status: certResult.issued ? 'Certificate Issued' : nextStatus,
+    updatedAt: ts,
+    autoCertified: certResult.issued,
+    certificate: certResult.certificate,
+  });
 });
 
 consoleRoutes.post(
@@ -477,7 +570,23 @@ consoleRoutes.post(
       }),
     ]);
 
-    return c.json({ ok: true, reviewStatus });
+    const certResult =
+      reviewStatus === 'approved'
+        ? await maybeAutoIssueCertificate(c.env.DB, {
+            enrollmentId: sub.enrollment_id,
+            actorUserId: admin.userId,
+            actorRole: admin.primaryRole,
+            reason: 'auto_completed_on_assessment_approval',
+            env: c.env,
+          })
+        : { issued: false, certificate: null };
+
+    return c.json({
+      ok: true,
+      reviewStatus,
+      autoCertified: certResult.issued,
+      certificate: certResult.certificate,
+    });
   }
 );
 
@@ -646,9 +755,10 @@ consoleRoutes.post('/society/certificates/issue', requireAdminPermission('societ
   const overrideReason = optionalString(body.overrideReason, 500);
 
   const enrollment = await c.env.DB.prepare(
-    `SELECT e.id, e.user_id, e.course_id, e.status, p.full_name, c.title AS course_title
+    `SELECT e.id, e.user_id, e.course_id, e.status, e.student_handle, u.email, p.full_name, c.title AS course_title
      FROM enrollments e
      JOIN courses c ON c.id = e.course_id
+     JOIN users u ON u.id = e.user_id
      LEFT JOIN user_profiles p ON p.user_id = e.user_id
      WHERE e.id = ? AND e.archived_at IS NULL`
   )
@@ -658,6 +768,8 @@ consoleRoutes.post('/society/certificates/issue', requireAdminPermission('societ
       user_id: string;
       course_id: string;
       status: string;
+      student_handle: string | null;
+      email: string;
       full_name: string | null;
       course_title: string;
     }>();
@@ -711,59 +823,32 @@ consoleRoutes.post('/society/certificates/issue', requireAdminPermission('societ
   const holderName = optionalString(body.holderName, 140) ?? enrollment.full_name ?? 'PixelMint Graduate';
   const courseTitle = optionalString(body.courseTitle, 180) ?? enrollment.course_title;
   const issuerName = optionalString(body.issuerName, 140) ?? 'PixelMint Society';
-  const certificateId = randomId();
-  const certificateNumber = generateReferenceCode('PMS');
-  const verificationTokenHash = await sha256Hex(toBase64Url(randomBytes(32)));
-  const ts = nowIso();
 
-  const notif = buildNotificationStatement(c.env.DB, {
-    userId: enrollment.user_id,
-    category: 'certificate',
-    title: 'Certificate issued',
-    body: `Your certificate ${certificateNumber} for ${courseTitle} is verified and ready to download.`,
-    linkPath: `/society/verify/?ref=${encodeURIComponent(certificateNumber)}`,
+  const result = await issueCertificateAtomically(c.env.DB, {
+    enrollmentId: enrollment.id,
+    actorUserId: admin.userId,
+    actorRole: admin.primaryRole,
+    holderName,
+    courseTitle,
+    issuerName,
+    autoIssued: false,
+    reason: canBypass ? `manual_override: ${overrideReason}` : 'manual_verified_issue',
+    auditAction: 'cert.issue',
+    adminOverride: canBypass,
+    env: c.env,
   });
 
-  await c.env.DB.batch([
-    c.env.DB.prepare(
-      `INSERT INTO certificates
-       (id, certificate_number, verification_token_hash, enrollment_id, user_id, course_id,
-        holder_name, course_title, issuer_name, status, issued_by, issued_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Valid', ?, ?)`
-    ).bind(
-      certificateId,
-      certificateNumber,
-      verificationTokenHash,
-      enrollment.id,
-      enrollment.user_id,
-      enrollment.course_id,
-      holderName,
-      courseTitle,
-      issuerName,
-      admin.userId,
-      ts
-    ),
-    c.env.DB.prepare(
-      "UPDATE enrollments SET status = 'Certificate Issued', completed_at = COALESCE(completed_at, ?), updated_at = ? WHERE id = ?"
-    ).bind(ts, ts, enrollment.id),
-    notif.statement,
-    auditStatement(c.env.DB, {
-      actorUserId: admin.userId,
-      actorRole: admin.primaryRole,
-      action: 'cert.issue',
-      targetType: 'certificate',
-      targetId: certificateId,
-      metadata: { enrollmentId: enrollment.id, certificateNumber, adminOverride: canBypass },
-    }),
-  ]);
+  if (!result.certificate) {
+    throw new HttpError(500, 'CERTIFICATE_ISSUE_FAILED', 'Certificate could not be issued.');
+  }
 
   return c.json(
     {
       ok: true,
-      certificateId,
-      certificateNumber,
-      status: 'Valid',
-      issuedAt: ts,
+      certificateId: result.certificate.id,
+      certificateNumber: result.certificate.certificate_number,
+      status: result.certificate.status,
+      issuedAt: result.certificate.issued_at,
     },
     201
   );
@@ -813,6 +898,7 @@ consoleRoutes.post('/society/certificates/:id/reissue', requireAdminPermission('
   const admin = c.get('adminCtx')!;
   const certId = c.req.param('id');
   const body = await parseJsonBody<Record<string, unknown>>(c);
+  const rotateNumber = body.rotateNumber === true;
 
   const cert = await c.env.DB.prepare(
     'SELECT id, certificate_number, user_id, holder_name, course_title FROM certificates WHERE id = ?'
@@ -831,28 +917,53 @@ consoleRoutes.post('/society/certificates/:id/reissue', requireAdminPermission('
 
   const holderName = optionalString(body.holderName, 140) ?? cert.holder_name;
   const courseTitle = optionalString(body.courseTitle, 180) ?? cert.course_title;
+  const nextNumber = rotateNumber ? generateReferenceCode('PMS') : cert.certificate_number;
   const newTokenHash = await sha256Hex(toBase64Url(randomBytes(32)));
   const ts = nowIso();
 
-  await c.env.DB.batch([
+  const statements = [
     c.env.DB.prepare(
       `UPDATE certificates
-       SET holder_name = ?, course_title = ?, verification_token_hash = ?,
+       SET certificate_number = ?, holder_name = ?, course_title = ?, verification_token_hash = ?,
            status = 'Valid', revoked_by = NULL, revoked_at = NULL, revoke_reason = NULL,
            issued_at = ?, reissue_count = reissue_count + 1
        WHERE id = ?`
-    ).bind(holderName, courseTitle, newTokenHash, ts, cert.id),
+    ).bind(nextNumber, holderName, courseTitle, newTokenHash, ts, cert.id),
     auditStatement(c.env.DB, {
       actorUserId: admin.userId,
       actorRole: admin.primaryRole,
       action: 'cert.reissue',
       targetType: 'certificate',
       targetId: cert.id,
-      metadata: { certificateNumber: cert.certificate_number },
+      metadata: {
+        previousCertificateNumber: cert.certificate_number,
+        certificateNumber: nextNumber,
+        rotateNumber,
+      },
     }),
-  ]);
+  ];
 
-  return c.json({ ok: true, status: 'Valid', reissuedAt: ts });
+  if (rotateNumber && nextNumber !== cert.certificate_number) {
+    statements.push(
+      c.env.DB.prepare(
+        `INSERT INTO superseded_certificates (certificate_number, current_certificate_id, superseded_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(certificate_number) DO UPDATE SET
+           current_certificate_id = excluded.current_certificate_id,
+           superseded_at = excluded.superseded_at`
+      ).bind(cert.certificate_number, cert.id, ts)
+    );
+  }
+
+  await c.env.DB.batch(statements);
+
+  return c.json({
+    ok: true,
+    status: 'Valid',
+    certificateNumber: nextNumber,
+    supersededNumber: rotateNumber ? cert.certificate_number : null,
+    reissuedAt: ts,
+  });
 });
 
 // ==================== COURSES, COHORTS & EXAMS AUTHORING ====================
@@ -1232,17 +1343,45 @@ consoleRoutes.post('/society/exams/:examId/questions', requireAdminPermission('s
 
 consoleRoutes.get('/arena/submissions', requireAdminPermission('arena.moderate'), async (c) => {
   const status = c.req.query('status');
-  const rows = await c.env.DB.prepare(
-    `SELECT s.*, ch.title AS challenge_title, u.email, p.full_name, r.reference_code, r.arena_handle
-     FROM arena_submissions s
-     JOIN arena_challenges ch ON ch.id = s.challenge_id
-     JOIN arena_registrations r ON r.id = s.registration_id
-     JOIN users u ON u.id = s.user_id
-     LEFT JOIN user_profiles p ON p.user_id = u.id
-     ORDER BY s.submitted_at DESC`
-  ).all<Record<string, unknown>>();
+  const [rows, revRows] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT s.*, ch.title AS challenge_title, u.email, p.full_name, r.reference_code, r.arena_handle
+       FROM arena_submissions s
+       JOIN arena_challenges ch ON ch.id = s.challenge_id
+       JOIN arena_registrations r ON r.id = s.registration_id
+       JOIN users u ON u.id = s.user_id
+       LEFT JOIN user_profiles p ON p.user_id = u.id
+       WHERE COALESCE(s.submission_state, 'submitted') = 'submitted'
+       ORDER BY s.submitted_at DESC`
+    ).all<Record<string, unknown>>(),
+    c.env.DB.prepare(
+      `SELECT submission_id, decision, notes, entrant_feedback, jury_private_notes, rubric_breakdown_json, created_at
+       FROM arena_reviews
+       ORDER BY created_at DESC`
+    ).all<{
+      submission_id: string;
+      decision: string;
+      notes: string | null;
+      entrant_feedback: string | null;
+      jury_private_notes: string | null;
+      rubric_breakdown_json: string | null;
+      created_at: string;
+    }>(),
+  ]);
 
-  const filtered = (rows.results ?? []).filter((r) => !status || r.moderation_status === status);
+  const latestReviewBySub = new Map<string, Record<string, unknown>>();
+  for (const rv of revRows.results ?? []) {
+    if (!latestReviewBySub.has(rv.submission_id)) {
+      latestReviewBySub.set(rv.submission_id, rv);
+    }
+  }
+
+  const filtered = (rows.results ?? [])
+    .filter((r) => !status || r.moderation_status === status)
+    .map((r) => ({
+      ...r,
+      latest_review: latestReviewBySub.get(String(r.id)) ?? null,
+    }));
   return c.json({ submissions: filtered });
 });
 
@@ -1255,25 +1394,31 @@ consoleRoutes.post('/arena/challenges', requireAdminPermission('arena.moderate')
   const description = requireString(body.description, 'description', 3000);
   const category = requireString(body.category, 'category', 100);
   const status = optionalString(body.status, 30) ?? 'open';
+  const timezone = optionalString(body.timezone, 60) ?? 'Asia/Kolkata';
   const ts = nowIso();
 
   await c.env.DB.batch([
     c.env.DB.prepare(
       `INSERT INTO arena_challenges
-       (id, slug, title, description, category, rules_md, judging_criteria_json, status, briefs_json, starts_at, ends_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       (id, slug, title, description, category, rules_md, judging_criteria_json, status, briefs_json,
+        starts_at, ends_at, timezone, allowed_tools_json, deliverables_json, policy_version, human_only_enforced, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '2026-11-arena-human-v1', 1, ?, ?)`
     ).bind(
       id,
       slug,
       title,
       description,
       category,
-      optionalString(body.rulesMd, 6000),
+      optionalString(body.rulesMd, 6000) ??
+        '100% human-created, human-judged competition. No generative AI final imagery or automated layouts.',
       JSON.stringify(Array.isArray(body.judgingCriteria) ? body.judgingCriteria : []),
       status,
       Array.isArray(body.briefs) ? JSON.stringify(body.briefs) : null,
       optionalString(body.startsAt, 60),
       optionalString(body.endsAt, 60),
+      timezone,
+      JSON.stringify(Array.isArray(body.allowedTools) ? body.allowedTools : []),
+      JSON.stringify(Array.isArray(body.deliverables) ? body.deliverables : []),
       ts,
       ts
     ),
@@ -1298,11 +1443,14 @@ consoleRoutes.post('/arena/submissions/:id/moderate', requireAdminPermission('ar
     throw new HttpError(400, 'INVALID_DECISION', 'decision must be approve, request_changes, or reject.');
   }
 
-  const notes = optionalString(body.notes, 2000);
-  const scoresJson = body.scores ? JSON.stringify(body.scores) : null;
+  const entrantFeedback = optionalString(body.entrantFeedback ?? body.notes, 2000);
+  const juryPrivateNotes = optionalString(body.juryPrivateNotes, 2000);
+  const rubricPayload = body.rubricBreakdown ?? body.scores;
+  const scoresJson = rubricPayload ? JSON.stringify(rubricPayload) : null;
+  const appealResponse = optionalString(body.appealResponse, 1500);
 
   const sub = await c.env.DB.prepare(
-    'SELECT id, challenge_id, user_id, title, object_key, mime_type, gallery_permission FROM arena_submissions WHERE id = ?'
+    'SELECT id, challenge_id, user_id, title, object_key, mime_type, gallery_permission, appeal_status, submission_state FROM arena_submissions WHERE id = ?'
   )
     .bind(submissionId)
     .first<{
@@ -1313,10 +1461,19 @@ consoleRoutes.post('/arena/submissions/:id/moderate', requireAdminPermission('ar
       object_key: string;
       mime_type: string;
       gallery_permission: number;
+      appeal_status: string | null;
+      submission_state: string | null;
     }>();
 
   if (!sub) {
     throw new HttpError(404, 'SUBMISSION_NOT_FOUND', 'Arena submission not found.');
+  }
+  if (sub.submission_state === 'draft' || sub.submission_state === 'withdrawn') {
+    throw new HttpError(
+      409,
+      'DRAFT_NOT_SUBMITTED',
+      'Private drafts and withdrawn entries cannot be moderated or published.'
+    );
   }
 
   const moderationStatus =
@@ -1344,24 +1501,51 @@ consoleRoutes.post('/arena/submissions/:id/moderate', requireAdminPermission('ar
     userId: sub.user_id,
     category: 'arena',
     title: `Arena submission: ${moderationStatus}`,
-    body: notes ?? `Your submission "${sub.title}" has been ${moderationStatus}.`,
-    linkPath: '/arena/',
+    body: entrantFeedback ?? `Your human-created entry "${sub.title}" has been ${moderationStatus}.`,
+    linkPath: '/arena/submit/',
   });
 
+  const nextAppealStatus =
+    appealResponse || sub.appeal_status === 'submitted' ? 'resolved' : (sub.appeal_status ?? 'none');
+
+  const reviewId = randomId();
   await c.env.DB.batch([
     c.env.DB.prepare(
-      `INSERT INTO arena_reviews (id, submission_id, reviewer_id, decision, notes, scores_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    ).bind(randomId(), sub.id, admin.userId, decision, notes, scoresJson, ts),
+      `INSERT INTO arena_reviews
+       (id, submission_id, reviewer_id, decision, notes, entrant_feedback, jury_private_notes, scores_json, rubric_breakdown_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      reviewId,
+      sub.id,
+      admin.userId,
+      decision,
+      entrantFeedback,
+      entrantFeedback,
+      juryPrivateNotes,
+      scoresJson,
+      scoresJson,
+      ts
+    ),
     c.env.DB.prepare(
       `UPDATE arena_submissions
        SET moderation_status = ?,
            public_gallery_slug = COALESCE(?, public_gallery_slug),
            public_object_key = COALESCE(?, public_object_key),
+           appeal_status = ?,
+           appeal_response = COALESCE(?, appeal_response),
            moderated_at = ?,
            moderated_by = ?
        WHERE id = ?`
-    ).bind(moderationStatus, publicGallerySlug, publicObjectKey, ts, admin.userId, sub.id),
+    ).bind(
+      moderationStatus,
+      publicGallerySlug,
+      publicObjectKey,
+      nextAppealStatus,
+      appealResponse,
+      ts,
+      admin.userId,
+      sub.id
+    ),
     notif.statement,
     auditStatement(c.env.DB, {
       actorUserId: admin.userId,
@@ -1369,11 +1553,90 @@ consoleRoutes.post('/arena/submissions/:id/moderate', requireAdminPermission('ar
       action: 'arena.moderate',
       targetType: 'arena_submission',
       targetId: sub.id,
-      metadata: { decision, moderationStatus },
+      metadata: { decision, moderationStatus, hasRubric: Boolean(scoresJson) },
     }),
   ]);
 
+  const entrantInfo = await c.env.DB.prepare(
+    `SELECT u.email, p.full_name, rg.arena_handle
+     FROM users u
+     LEFT JOIN user_profiles p ON p.user_id = u.id
+     LEFT JOIN arena_registrations rg ON rg.challenge_id = ? AND rg.user_id = u.id
+     WHERE u.id = ?`
+  )
+    .bind(sub.challenge_id, sub.user_id)
+    .first<{ email: string; full_name: string | null; arena_handle: string | null }>();
+
+  if (entrantInfo?.email) {
+    const modTpl = buildArenaModerationEmail({
+      siteUrl: c.env.PUBLIC_SITE_URL,
+      replyTo: resolveStudioReplyTo(c.env),
+      fullName: entrantInfo.full_name ?? 'Entrant',
+      arenaHandle: entrantInfo.arena_handle,
+      submissionTitle: sub.title,
+      moderationStatus,
+      entrantFeedback,
+    });
+    await enqueueAndDispatchEmail(c.env, c.env.DB, {
+      idempotencyKey: `arena:moderate:${reviewId}`,
+      recipientEmail: entrantInfo.email,
+      recipientType: 'entrant',
+      userId: sub.user_id,
+      notificationId: notif.id,
+      programme: 'arena',
+      templateName: 'arena_moderation_update',
+      subject: modTpl.subject,
+      htmlBody: modTpl.htmlBody,
+      textBody: modTpl.textBody,
+      metadata: { submissionId: sub.id, decision },
+    });
+  }
+
   return c.json({ ok: true, moderationStatus, publicGallerySlug });
+});
+
+consoleRoutes.patch('/arena/submissions/:id/appeal', requireAdminPermission('arena.moderate'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const submissionId = c.req.param('id');
+  const body = await parseJsonBody<Record<string, unknown>>(c);
+  const appealStatus = requireString(body.appealStatus, 'appealStatus', 40);
+  if (!['under_review', 'resolved'].includes(appealStatus)) {
+    throw new HttpError(400, 'INVALID_APPEAL_STATUS', 'appealStatus must be under_review or resolved.');
+  }
+  const appealResponse = requireString(body.appealResponse, 'appealResponse', 1500);
+
+  const sub = await c.env.DB.prepare('SELECT id, user_id, title FROM arena_submissions WHERE id = ?')
+    .bind(submissionId)
+    .first<{ id: string; user_id: string; title: string }>();
+  if (!sub) {
+    throw new HttpError(404, 'SUBMISSION_NOT_FOUND', 'Arena submission not found.');
+  }
+
+  const ts = nowIso();
+  const notif = buildNotificationStatement(c.env.DB, {
+    userId: sub.user_id,
+    category: 'arena',
+    title: `Arena appeal ${appealStatus}`,
+    body: appealResponse,
+    linkPath: '/arena/submit/',
+  });
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      'UPDATE arena_submissions SET appeal_status = ?, appeal_response = ? WHERE id = ?'
+    ).bind(appealStatus, appealResponse, sub.id),
+    notif.statement,
+    auditStatement(c.env.DB, {
+      actorUserId: admin.userId,
+      actorRole: admin.primaryRole,
+      action: 'arena.appeal.respond',
+      targetType: 'arena_submission',
+      targetId: sub.id,
+      metadata: { appealStatus },
+    }),
+  ]);
+
+  return c.json({ ok: true, appealStatus });
 });
 
 consoleRoutes.post('/arena/results', requireAdminPermission('arena.moderate'), async (c) => {
@@ -1382,15 +1645,19 @@ consoleRoutes.post('/arena/results', requireAdminPermission('arena.moderate'), a
   const submissionId = requireString(body.submissionId, 'submissionId', 80);
   const placementLabel = requireString(body.placementLabel, 'placementLabel', 100);
   const awardCategory = optionalString(body.awardCategory, 120);
+  const juryCitation = optionalString(body.juryCitation, 600);
   const published = body.published === false ? 0 : 1;
 
   const sub = await c.env.DB.prepare(
-    'SELECT id, challenge_id, moderation_status FROM arena_submissions WHERE id = ?'
+    'SELECT id, challenge_id, moderation_status, submission_state FROM arena_submissions WHERE id = ?'
   )
     .bind(submissionId)
-    .first<{ id: string; challenge_id: string; moderation_status: string }>();
+    .first<{ id: string; challenge_id: string; moderation_status: string; submission_state: string | null }>();
 
-  if (!sub || sub.moderation_status !== 'approved') {
+  if (!sub || sub.submission_state === 'draft' || sub.submission_state === 'withdrawn') {
+    throw new HttpError(409, 'DRAFT_NOT_SUBMITTED', 'Draft or withdrawn entries cannot receive Arena awards.');
+  }
+  if (sub.moderation_status !== 'approved') {
     throw new HttpError(409, 'SUBMISSION_NOT_APPROVED', 'Only approved submissions can receive Arena results.');
   }
 
@@ -1398,22 +1665,33 @@ consoleRoutes.post('/arena/results', requireAdminPermission('arena.moderate'), a
   const ts = nowIso();
   await c.env.DB.batch([
     c.env.DB.prepare(
-      `INSERT INTO arena_results (id, challenge_id, submission_id, placement_label, award_category, published, approved_by, published_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO arena_results (id, challenge_id, submission_id, placement_label, award_category, jury_citation, published, approved_by, published_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(submission_id) DO UPDATE SET
          placement_label = excluded.placement_label,
          award_category = excluded.award_category,
+         jury_citation = COALESCE(excluded.jury_citation, arena_results.jury_citation),
          published = excluded.published,
          approved_by = excluded.approved_by,
          published_at = excluded.published_at`
-    ).bind(resultId, sub.challenge_id, sub.id, placementLabel, awardCategory, published, admin.userId, published ? ts : null),
+    ).bind(
+      resultId,
+      sub.challenge_id,
+      sub.id,
+      placementLabel,
+      awardCategory,
+      juryCitation,
+      published,
+      admin.userId,
+      published ? ts : null
+    ),
     auditStatement(c.env.DB, {
       actorUserId: admin.userId,
       actorRole: admin.primaryRole,
       action: 'arena.result.publish',
       targetType: 'arena_submission',
       targetId: sub.id,
-      metadata: { placementLabel, published },
+      metadata: { placementLabel, published, hasCitation: Boolean(juryCitation) },
     }),
   ]);
 
@@ -1540,9 +1818,67 @@ consoleRoutes.get('/cms/inquiries', requireAdminPermission('cms.write'), async (
 
 consoleRoutes.get('/cms/talent', requireAdminPermission('cms.write'), async (c) => {
   const rows = await c.env.DB.prepare(
-    'SELECT reference, received, delivery, attempts, reviewed FROM talent_applications ORDER BY received DESC LIMIT 100'
-  ).all();
-  return c.json({ applications: rows.results ?? [] });
+    'SELECT reference, envelope, received, delivery, attempts, reviewed FROM talent_applications ORDER BY received DESC LIMIT 100'
+  ).all<{
+    reference: string;
+    envelope: string;
+    received: string;
+    delivery: string;
+    attempts: number;
+    reviewed: number;
+  }>();
+  const legacyPlaintextReferences: string[] = [];
+  const applications = (rows.results ?? []).map((r) => {
+    const envelopeFormat = classifyTalentEnvelope(r.envelope);
+    if (envelopeFormat === 'legacy_plaintext') {
+      legacyPlaintextReferences.push(r.reference);
+    }
+    return {
+      reference: r.reference,
+      received: r.received,
+      delivery: r.delivery,
+      attempts: r.attempts,
+      reviewed: r.reviewed,
+      envelopeFormat,
+    };
+  });
+  return c.json({
+    applications,
+    legacyPlaintextCount: legacyPlaintextReferences.length,
+    legacyPlaintextReferences,
+  });
+});
+
+consoleRoutes.post('/cms/talent/:ref/decrypt', requireAdminPermission('talent.decrypt'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const reference = c.req.param('ref');
+  const row = await c.env.DB.prepare(
+    'SELECT reference, envelope, received, reviewed FROM talent_applications WHERE reference = ?'
+  )
+    .bind(reference)
+    .first<{ reference: string; envelope: string; received: string; reviewed: number }>();
+
+  if (!row) {
+    throw new HttpError(404, 'TALENT_NOT_FOUND', 'Talent application not found.');
+  }
+
+  const payload = await decryptTalentEnvelope(c.env, row.envelope);
+  await auditStatement(c.env.DB, {
+    actorUserId: admin.userId,
+    actorRole: admin.primaryRole,
+    action: 'cms.talent.decrypted',
+    targetType: 'talent_application',
+    targetId: reference,
+    metadata: { envelopeFormat: 'sealed_v1' },
+  }).run();
+
+  return c.json({
+    ok: true,
+    reference: row.reference,
+    received: row.received,
+    reviewed: row.reviewed === 1,
+    payload,
+  });
 });
 
 consoleRoutes.patch('/cms/inquiries/:id', requireAdminPermission('cms.write'), async (c) => {
@@ -1782,6 +2118,43 @@ consoleRoutes.get('/exports/enrollments.csv', requireAdminPermission('export.csv
   });
 });
 
+consoleRoutes.get('/emails/outbox', requireAdminPermission('cms.write'), async (c) => {
+  const status = c.req.query('status');
+  const rows = await c.env.DB.prepare(
+    `SELECT id, idempotency_key, recipient_email, recipient_type, programme, template_name,
+            subject, text_body, html_body, reply_to, status, attempts, next_retry_at,
+            provider, provider_message_id, last_error, created_at, sent_at
+     FROM email_outbox
+     ORDER BY created_at DESC
+     LIMIT 120`
+  ).all<Record<string, unknown>>();
+  const filtered = (rows.results ?? []).filter((r) => !status || r.status === status);
+  return c.json({ entries: filtered });
+});
+
+consoleRoutes.post('/emails/outbox/:id/retry', requireAdminPermission('cms.write'), async (c) => {
+  const admin = c.get('adminCtx')!;
+  const outboxId = c.req.param('id');
+  const result = await retryOutboxEntry(c.env, c.env.DB, outboxId);
+  if (!result) {
+    throw new HttpError(404, 'OUTBOX_ENTRY_NOT_FOUND', 'Email outbox record not found.');
+  }
+  await c.env.DB.prepare(
+    `INSERT INTO audit_logs (id, actor_user_id, actor_role, action, target_type, target_id, metadata_json, created_at)
+     VALUES (?, ?, ?, 'email.retry', 'email_outbox', ?, ?, ?)`
+  )
+    .bind(
+      randomId(),
+      admin.userId,
+      admin.primaryRole,
+      outboxId,
+      sanitizeAuditMetadata({ status: result.status }),
+      nowIso()
+    )
+    .run();
+  return c.json({ ok: true, ...result });
+});
+
 consoleRoutes.get('/audit-logs', requireAdminPermission('audit.read'), async (c) => {
   const rows = await c.env.DB.prepare(
     'SELECT id, actor_user_id, actor_role, action, target_type, target_id, metadata_json, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 200'
@@ -1944,4 +2317,34 @@ consoleRoutes.patch('/admins/:userId', requireAdminPermission('admin.manage'), a
 
   await c.env.DB.batch(stmts);
   return c.json({ ok: true, updatedAt: ts });
+});
+
+consoleRoutes.post('/cms/image', requireAdminPermission('cms.write'), async c => {
+  const form=await c.req.formData();
+  const source=requireString(form.get('source'),'source',260);
+  if (!/^\/(brand|programmes|hero|projects|invitations|editorial|media)\/[a-zA-Z0-9_./-]+\.(webp|avif|png|jpe?g)$/i.test(source) || source.includes('..'))
+    throw new HttpError(400,'IMAGE_SOURCE','Choose an existing studio image.');
+  const file=form.get('image');
+  if(!file || typeof file==='string' || file.size>3*1024*1024) throw new HttpError(400,'IMAGE_SIZE','Choose a PNG, JPEG or WebP under 3 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const validated=validateUploadedFile(bytes,file.type,['png','jpeg','webp'],3*1024*1024);
+  const alt=requireString(form.get('alt'),'alt',220);
+  const asset=randomId();
+  const key='site-media/published/'+asset;
+  const storage=createStorageAdapter(c.env,c.get('memoryStorage'));
+  const previous=await c.env.DB.prepare('SELECT asset_id FROM website_images WHERE source=?').bind(source).first<{asset_id:string}>();
+  await storage.putObject(key,bytes,validated.mimeType);
+  try {
+    await c.env.DB.prepare('INSERT INTO website_images VALUES(?,?,?,?,?,?) ON CONFLICT(source) DO UPDATE SET asset_id=excluded.asset_id,mime=excluded.mime,alt=excluded.alt,updated_by=excluded.updated_by,updated_at=excluded.updated_at')
+      .bind(source,asset,validated.mimeType,alt,c.get('adminCtx')!.userId,nowIso()).run();
+  } catch(error){await storage.deleteObject(key);throw error;}
+  if(previous) await storage.deleteObject('site-media/published/'+previous.asset_id);
+  return c.json({ok:true});
+});
+consoleRoutes.post('/cms/image/restore', requireAdminPermission('cms.write'), async c => {
+  const b=await parseJsonBody<Record<string,unknown>>(c);
+  const old=await c.env.DB.prepare('DELETE FROM website_images WHERE source=? RETURNING asset_id')
+    .bind(requireString(b.source,'source',260)).first<{asset_id:string}>();
+  if(old) await createStorageAdapter(c.env,c.get('memoryStorage')).deleteObject('site-media/published/'+old.asset_id);
+  return c.json({ok:true});
 });

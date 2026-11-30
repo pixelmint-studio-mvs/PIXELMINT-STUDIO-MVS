@@ -1,27 +1,57 @@
-# PIXELMINT STUDIO MVS — PLATFORM REBUILD STATUS
+# PIXELMINT STUDIO MVS — PLATFORM STATUS & HANDOVER LOG
 
-Branch: `feat/pixelmint-platform-rebuild` (inside `studio-site/`)
+**Branch**: `feat/pixelmint-platform-rebuild` (`studio-site/` workspace)  
+**Environment Scope**: Local Verified Build & Runtime Only *(no remote Cloudflare D1/R2 resources provisioned, no production Resend emails dispatched, no legacy private records migrated remotely, and public cohort/challenge intake left in owner-controlled pre-launch state).*
 
-## Completed Phases
-- **Phase 0 — Backup & Architecture**: Backup of existing `community.sqlite` stored under `../.mint-helpers/backups/2026-11-28/`; architecture (`ARCHITECTURE.md`), schema (`DATABASE.md`), and security model (`SECURITY.md`) established.
-- **Phase 1 — Media Audit & Cleanup**: 236/236 verified portfolio assets wired through `content/media.manifest.json`, zero broken images.
-- **Phase 2 — Public Website Rebuild (Project A)**: All public routes built (`/` with 3D IslandPavilion zoom/parallax hero and clean section cadence, `/services`, `/work`, `/showcase`, `/about`, `/society`, `/arena`, `/contact`, legal drafts) + `vercel.json`.
-- **Phase 3 — Cloudflare Worker, D1 Schema & Lossless SQLite Migration**:
-  - `worker/` package built with Hono + strict TypeScript + `jose` Firebase JWKS verification + 6-role RBAC + CSPRNG `PMS-STU-` HMAC access keys + server-authoritative exam timer & auto-grading + pluggable R2/Supabase/Memory storage + pure-Worker `%PDF-1.4` certificate + QR generator + notification pipeline.
-  - 9 versioned D1 migrations (`worker/migrations/0001..0009`) + idempotent `worker/scripts/seed.mjs` + lossless `worker/scripts/migrate-from-sqlite.mjs` + `worker/API.md` + `worker/wrangler.toml.example`.
-  - Audited against local SQLite D1 shim (`node:sqlite`, `PRAGMA foreign_keys = ON`) and an isolated copy of `community.sqlite`.
-- **Phase 4 — PixelMint Console (`console/`, Project B)**:
-  - Self-contained Next.js 16 static export application (`console/` -> Vercel Root Directory `console`), protected with `X-Robots-Tag: noindex, nofollow, noarchive`, Firebase Email/Password + Google Auth, first-time Owner `SUPER_ADMIN` bootstrap, and client + server RBAC verification.
-  - Full operational modules: Operations Overview (`/`, live D1 counts & CSV export), Society & Students Timeline (`/society/`, documents, exam overrides, access key issuance/revoke, coursework approval, in-app notices), Access Keys & Certificates Registry (`/certificates/`, PDF/QR download, revoke/reissue), Courses & Exams Authoring (`/courses/`), AI Arena Moderation & Results (`/arena/`), Website CMS with verified-only testimonials/statistics gate (`/cms/`), Inquiries & Sealed Talent Inbox (`/inquiries/`), and RBAC Team Management + Immutable Audit Trail (`/admins/`).
-- **Phase 5 — Website Cutover: Society, Arena, Contact & Firebase Auth Integration (`studio-site/`)**:
-  - Added browser Firebase Web SDK integration (`src/lib/firebase-client.ts`), reusable sign-in/up component (`src/components/programmes/MemberAuthPanel.tsx`), and dual-mode Worker/local API layer (`src/components/WorkerCommunityFlow.tsx`).
-  - Connected Society registration + optional doc upload, server-timed exams, access key verification & lost-key recovery, lesson progress, assessments, PDF/QR certificate download, public `?ref=` verification, Arena brief registration + multipart image upload + moderated gallery/results, Contact planner submission, and Console pointer on `/studio/review/`.
-  - Added `DEPLOYMENT.md` covering Vercel A/B deployments, Worker secrets, D1 migrations, R2 vs Supabase Free, and D1 Time Travel rollback.
-- **Phase 7 — Integration, E2E QA & Documentation (`tests/`, `worker/test/`, `WORKFLOWS.md`)**:
-  - Verified full end-to-end Society lifecycle, Arena moderation/results lifecycle, Contact/CORS production guards, certificate PDF/QR lifecycle, responsive viewport/asset integrity across all exported static routes (`studio-site/out/` & `console/out/`), and live Worker local health (`http://127.0.0.1:8787/api/v1/health`).
-  - Added `WORKFLOWS.md` with Mermaid Student Enrollment state diagram, Certificate verification sequence, and free-tier quota reference.
+---
 
-## Pending Owner Actions / Approvals Before Phase 8 Remote Deployment
-1. **D1 Database Provisioning (`bc74bf0241a722c9c86261fd7fc51fd1`)**: Confirm creating remote `pixelmint-studio-db` and `pixelmint-studio-db-staging` via `wrangler d1 create` and pushing migrated `community.sqlite` snapshot.
-2. **Object Storage Option**: Choose **Cloudflare R2** on `bc74bf...` (requires payment method on file; $0 within 10 GB) **or** **Supabase Storage Free** (`1 GB`, zero card, server-only service key).
-3. **Production Deployment Approval (Phase 8)**: Confirm deploying Worker API (`pixelmint-studio-api`) on Cloudflare + Project A (`studio-site`) and Project B (`console`) as separate projects on Vercel (`mohdanas53n-4921`).
+## 1. Completed Platform Work & Review Remediations
+
+1. **Encrypted Studio Team Intake (`#team` -> `POST /api/v1/public/talent`)**
+   - Browser fetches active `RSA-OAEP-256` JWK (`GET /api/v1/public/talent/key`) and encrypts `name`, `email`, `portfolioUrl`, and `note` via WebCrypto `RSA-OAEP-256/A256GCM` before transmission.
+   - Worker rejects plaintext payloads (`400 PLAINTEXT_TALENT_REJECTED`), omits all applicant PII from D1 rows, outbox alerts, audit logs, and CSV exports, and restricts Console decryption (`talent.decrypt`, `POST /api/v1/console/cms/talent/:ref/decrypt`) to `SUPER_ADMIN` and `ADMIN`.
+   - Legacy plaintext rows (`legacyPlaintextCount` / `legacyPlaintextReferences`) are flagged without silent mutation for a separately approved owner migration.
+2. **Team Form Turnstile Verification & Resilience**
+   - Explicit Cloudflare Turnstile widget (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`) integrated inside `StudioTeam.tsx`, handling valid completion, challenge expiry, and retry while preserving all typed form fields (`name`, `email`, `role`, `portfolio`, `message`).
+3. **Creative Arena Draft Privacy, Deadlines & Human Authorship**
+   - Drafts (`submission_state = 'draft'`) stay strictly creator-private (`403 DRAFT_PRIVATE` to non-creator moderators), excluded from Console moderation queues, public gallery, `/public/arena/media/:id`, and results — even when gallery opt-in consent is checked.
+   - Server `starts_at` / `ends_at` open windows enforced across `/arena/register`, initial `/arena/submit`, and replacements, with confirmed deadline + timezone (`Asia/Kolkata`) displayed on the Entrant Pass.
+   - Explicit `humanCreatedConfirmed === true` mandatory for new entries while historical `2026-11-arena-legacy-v0` rows remain intact.
+4. **Atomic Certificate Issuance & Registry Lifecycle (`0012_review_fixes.sql`)**
+   - `issueCertificateAtomically` executes `certificates` (`ON CONFLICT(enrollment_id) DO NOTHING`), `enrollments` status update, `student_notifications`, `audit_logs`, and `email_outbox` inside one recoverable D1 batch so interrupted or concurrent completion calls yield strictly 1 certificate & 1 notification.
+   - Reissues with rotated certificate numbers archive prior numbers to `superseded_certificates`; `/society/verify/` displays `Valid`, `Superseded` (linking active replacement), `Revoked` (concealing holder details), and `Not found`.
+5. **Private Live Session Links & Branded Portal Experience**
+   - `liveMeetUrl` is omitted from Society welcome emails and rendered strictly inside authenticated `/society/portal/#live-session`.
+   - Society portal surfaces single next-action CTA (`Check application`, `Resume exam` with server deadline, `Continue lesson`, `Download certificate`), *Continue where you left off* (Course, Module, Lesson, progress bar, Last saved), coursework submission history with `"What to improve"` feedback, compact Credential Kit + inline recovery policy, and studio-branded Graduation Credential preview (`Download PDF` + `Verify certificate`).
+   - Creative Arena delivers live Pre-Submit Submission Proof, timestamped versioned receipts, exhibition gallery with natural aspect ratios, optional `juryCitation` on winning works (keeping `jury_private_notes` console-only), truthful empty exhibition state, and mirrored portal notifications.
+6. **Transactional Outbox, Policies & FAQs**
+   - Console `Inquiries & Talent` supports rendered HTML email `iframe` + plain-text preview alongside delivery status & idempotent retry controls; `Reply-To` targets `pixelmintstudiomvs@gmail.com`.
+   - Updated Terms, Privacy, FAQs, and contextual inline policy microcopy right beside gallery opt-in, replacement/deadline buttons, student key recovery, and certificate lookup.
+
+---
+
+## 2. Local Verification Summary
+
+- **Worker (`studio-site/worker/`)**: `tsc --noEmit` exit `0`; `5/5` test suites passing (`migrations/RBAC/IDOR`, `0011` schema + SQLite backup/restore, lossless migration parity, `Phase 7 full E2E QA`, and `Review Regression Suite`).
+- **Console (`studio-site/console/`)**: `next build --webpack` (`11/11` pages) + `3/3` static contract/security tests pass. Real Firebase sign-in verified for `pixelmintstudiomvs@gmail.com` (`SUPER_ADMIN`).
+- **Website (`studio-site/`)**: `check-assets.mjs` & `prepare-media.mjs` (`51` visible records, `332` derivatives) + `next build --webpack` (`37/37` routes) + `3/3` QA & export tests pass.
+- **Playwright Real-Browser & Multi-Actor Audits**:
+  - Desktop `1440×900` (`CLS 0.0007`, `LCP 1828 ms`, `0 px` overflow, `0` broken eager/HTTP images) & Mobile `390×844` (`CLS 0`, `LCP 1068 ms`, `0 px` overflow, `0` broken images, reduced-motion + touch deliberate still grid).
+  - Multi-actor E2E verified Student A full journey -> Studio Certificate Preview -> `Valid`/`Superseded`/`Revoked` verify, Student B IDOR isolation (`404`), Arena Entrant `Private draft` privacy + Pre-Submit Proof + receipt + gallery `juryCitation`, scoped RBAC (`CONTENT_EDITOR` `403` on decrypt & enrollment status, `SOCIETY_REVIEWER` & `ARENA_MODERATOR` scoped actions), `#team` Turnstile expiry & retry with all inputs preserved, and encrypted `#team` wire payload verified zero-PII & Console decrypted cleanly.
+
+---
+
+## 3. Unresolved Studio Decisions & Exact Owner Steps Before Production Launch
+
+### Unresolved Policy / Business Decisions Flagged for Owner Sign-Off
+1. **Legal Retention & Governing Law**: Set exact retention windows (rejected applications, revoked keys, expired logs) and statutory governing law/jurisdiction inside `/privacy/` and `/terms/`.
+2. **Production Sender Domain & Mail Provider**: Verify custom DNS sending domain in Resend (`SPF`/`DKIM`/`DMARC`) and set `EMAIL_FROM` + `RESEND_API_KEY` + `RESEND_WEBHOOK_SECRET` before sending real mail (replies remain routed to `pixelmintstudiomvs@gmail.com`).
+3. **Prize Fulfilment Logistics**: Confirm Canvas Pro/Toolkit delivery timelines and regional eligibility terms in Creative Arena rules.
+4. **Object Storage Choice**: Enable Cloudflare R2 (free `10 GB`, card required on account `bc74bf...`) **or** confirm Supabase Free Storage (`1 GB`, zero card).
+5. **Turnstile Keys & Hosting Confirmation**: Issue production Turnstile Site/Secret keys for final domains and confirm Vercel Hobby vs Cloudflare Pages for commercial terms.
+
+### Exact Owner Approval Sequence (Do Not Run Remotely Without Approval)
+1. Provision remote D1 database `pixelmint-studio-db` on Cloudflare account `bc74bf...` and apply migrations `0001..0012`.
+2. Generate & store encrypted production Worker secrets (`ACCESS_KEY_PEPPER`, `TALENT_INBOX_PRIVATE_KEY`, `TURNSTILE_SECRET_KEY`, `OWNER_BOOTSTRAP_EMAIL`, storage/email keys) via `wrangler secret put`.
+3. Separately review & execute legacy plaintext talent envelope migration + `community.sqlite` D1 data import after backing up target snapshots.
+4. Confirm opening public Society cohort (`enrolling: true` / cohort schedule) and Creative Arena live dates when ready for public intake.

@@ -30,7 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/society/', label: 'Society & Students', permission: 'society.review', icon: GraduationCap },
   { href: '/certificates/', label: 'Keys & Certificates', permission: 'society.certificates', icon: Award },
   { href: '/courses/', label: 'Courses & Exams', permission: 'society.courses', icon: BookOpen },
-  { href: '/arena/', label: 'AI Creative Arena', permission: 'arena.moderate', icon: Sparkles },
+  { href: '/arena/', label: 'PixelMint Creative Arena', permission: 'arena.moderate', icon: Sparkles },
   { href: '/cms/', label: 'Website CMS', permission: 'cms.write', icon: FileEdit },
   { href: '/inquiries/', label: 'Inquiries & Talent', permission: 'cms.write', icon: Inbox },
   { href: '/admins/', label: 'Admins & Audit Log', permission: 'audit.read', icon: ShieldCheck },

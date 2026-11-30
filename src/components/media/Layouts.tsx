@@ -54,9 +54,9 @@ export function PosterWall({items}: {items:MediaItem[]}) {
   },[]);
   if (!items.length) return null;
   return <div className="pm-wall" ref={wall} data-running={visible && !paused}>
-    <div className="pm-wall-rows" aria-hidden="true">{[0,1,2].map(row=><Marquee key={row} reverse={row===1}>
-      {Array.from({length:6},(_,i)=>{const item=items[(row*3+i)%items.length];return <MediaFrame key={i} item={item} sizes="200px" decorative/>;})}
-    </Marquee>)}</div><button className="pm-wall-toggle" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'Play wall':'Pause wall'}</button>
+    <div className="pm-wall-rows" aria-hidden="true">{[0,1,2].map(row=><div key={row} className="pm-wall-strip">
+      {items.filter((_, index) => index % 3 === row).map(item => <MediaFrame key={item.slug} item={item} sizes="240px" decorative/>)}
+    </div>)}</div><button className="pm-wall-toggle" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'Play wall':'Pause wall'}</button>
   </div>;
 }
 export function Chapter({number,title,count,children}: {number:number;title:string;count:number;children?:ReactNode}) {

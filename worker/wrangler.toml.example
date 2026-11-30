@@ -14,9 +14,10 @@ ENVIRONMENT = "production"
 STORAGE_PROVIDER = "supabase" # "r2" (once R2 enabled on bc74bf...) or "supabase"
 ALLOWED_ORIGINS = "https://pixelmintstudiomvs.com,https://console.pixelmintstudiomvs.com"
 FIREBASE_PROJECT_ID = "pixelmint-studio"
+PUBLIC_SITE_URL = "https://pixelmintstudiomvs.com"
 PUBLIC_VERIFY_BASE_URL = "https://pixelmintstudiomvs.com/society/verify/"
 OFFICIAL_STUDIO_EMAIL = "pixelmintstudiomvs@gmail.com"
-ARENA_EMAIL_FROM = "PixelMint AI Arena <noreply@pixelmintstudiomvs.com>"
+ARENA_EMAIL_FROM = "PixelMint Creative Arena <noreply@pixelmintstudiomvs.com>"
 TALENT_EMAIL_FROM = "PixelMint Talent <noreply@pixelmintstudiomvs.com>"
 SUPABASE_BUCKET = "pixelmint-private"
 
@@ -39,9 +40,10 @@ ENVIRONMENT = "staging"
 STORAGE_PROVIDER = "supabase"
 ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:3001"
 FIREBASE_PROJECT_ID = "pixelmint-studio"
+PUBLIC_SITE_URL = "http://localhost:3000"
 PUBLIC_VERIFY_BASE_URL = "http://localhost:3000/society/verify/"
 OFFICIAL_STUDIO_EMAIL = "pixelmintstudiomvs@gmail.com"
-ARENA_EMAIL_FROM = "PixelMint AI Arena <noreply@pixelmintstudiomvs.com>"
+ARENA_EMAIL_FROM = "PixelMint Creative Arena <noreply@pixelmintstudiomvs.com>"
 TALENT_EMAIL_FROM = "PixelMint Talent <noreply@pixelmintstudiomvs.com>"
 SUPABASE_BUCKET = "pixelmint-private-staging"
 
@@ -58,4 +60,4 @@ migrations_dir = "migrations"
 # - RESEND_API_KEY (optional; degrades cleanly to in-app notification queue)
 # - SUPABASE_URL (only when STORAGE_PROVIDER = "supabase")
 # - SUPABASE_SERVICE_ROLE_KEY (only when STORAGE_PROVIDER = "supabase")
-# - TALENT_INBOX_PRIVATE_KEY (optional; sealed RSA key for talent intake)
+# - TALENT_INBOX_PRIVATE_KEY (Required RSA-OAEP-256 JWK for encrypted Studio Team talent intake)

@@ -4,8 +4,8 @@ import { ArenaView } from '../../components/ArenaView';
 export default function ConsoleArenaPage() {
   return (
     <ConsoleShell
-      title="AI Creative Arena"
-      subtitle="Manage challenges, review artwork entries securely, approve public gallery exhibition, and publish results."
+      title="PixelMint Creative Arena"
+      subtitle="Manage human-created briefs, score entries with the 100-point rubric, respond to appeals, and curate public exhibition."
       requiredPermission="arena.moderate"
     >
       <ArenaView />

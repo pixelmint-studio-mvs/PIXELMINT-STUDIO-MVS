@@ -288,7 +288,7 @@ export function createCommunity({
           if(!safeUrl(link))reject(400,'Use a valid web address for each profile.');
           if(link)additions[field]=link;
         }
-        if(group==='arena' && (p.briefs || data.formVersion==='2') && data.disclosureConsent!=='on')reject(400,'Confirm the originality and AI disclosure declarations.');
+        if(group==='arena' && (p.briefs || data.formVersion==='2') && data.disclosureConsent!=='on')reject(400,'Confirm the originality and 100% human-created rules.');
         if(group==='society' && data.formVersion==='2') {
           for(const field of ['city','department','studyYear','computer']) {
             additions[field]=clean(data[field]);

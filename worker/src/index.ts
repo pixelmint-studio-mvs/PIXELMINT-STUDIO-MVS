@@ -1,3 +1,4 @@
+import { offers } from './routes/offers.js';
 import { Hono } from 'hono';
 import { randomId } from './lib/crypto.js';
 import { strictCors } from './security/middleware.js';
@@ -20,6 +21,7 @@ export function createApp(options: { memoryStorage?: Map<string, MemoryStoredObj
 
   app.use('/api/*', strictCors());
 
+  app.route('/api/v1/offers', offers);
   app.route('/api/v1', publicRoutes);
   app.route('/api/v1/society', societyRoutes);
   app.route('/api/v1/arena', arenaRoutes);

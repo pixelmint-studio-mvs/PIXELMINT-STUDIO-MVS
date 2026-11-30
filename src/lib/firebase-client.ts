@@ -2,6 +2,7 @@
 
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import {
+  connectAuthEmulator,
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
@@ -48,6 +49,10 @@ export function getFirebaseClientAuth(): Auth | null {
   const existing: FirebaseApp | undefined = getApps()[0];
   const app = existing ?? initializeApp(cfg);
   cachedAuth = getAuth(app);
+  const emuUrl = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL?.trim();
+  if (emuUrl && ['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    connectAuthEmulator(cachedAuth, emuUrl, { disableWarnings: true });
+  }
   return cachedAuth;
 }
 

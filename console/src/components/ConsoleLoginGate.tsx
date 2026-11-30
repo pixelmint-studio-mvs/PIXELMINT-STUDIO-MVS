@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Lock, LogIn, ShieldAlert, KeyRound } from 'lucide-react';
-import { loginWithEmail, loginWithGoogle } from '../lib/firebase';
+import { Eye, EyeOff, KeyRound, Lock, LogIn, ShieldAlert } from 'lucide-react';
+import { formatFirebaseAuthError, loginWithEmail, requestPasswordReset } from '../lib/firebase';
 import { useConsoleSession } from './ConsoleSessionProvider';
 
 export function ConsoleLoginGate() {
@@ -19,31 +19,41 @@ export function ConsoleLoginGate() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function handleEmailSignIn(e: FormEvent) {
     e.preventDefault();
     setAuthError(null);
+    setAuthNotice(null);
     setBusy(true);
     try {
       await loginWithEmail(email, password);
-      await refreshSession();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign-in failed.');
+      setAuthError(formatFirebaseAuthError(err, 'Sign-in failed.'));
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleGoogleSignIn() {
+  async function handlePasswordReset() {
     setAuthError(null);
+    setAuthNotice(null);
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setAuthError('Enter your admin email above first, then click Forgot password.');
+      return;
+    }
     setBusy(true);
     try {
-      await loginWithGoogle();
-      await refreshSession();
+      await requestPasswordReset(cleanEmail);
+      setAuthNotice(
+        `If an admin account exists for ${cleanEmail}, a Firebase password-reset email has been sent. Check your inbox or spam folder.`
+      );
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      setAuthError(formatFirebaseAuthError(err, 'Could not send password-reset email.'));
     } finally {
       setBusy(false);
     }
@@ -119,6 +129,7 @@ export function ConsoleLoginGate() {
 
             {error && (
               <div
+                role="alert"
                 style={{
                   display: 'flex',
                   gap: 10,
@@ -185,6 +196,7 @@ export function ConsoleLoginGate() {
           <form onSubmit={(e) => void handleEmailSignIn(e)} style={{ display: 'grid', gap: 12 }}>
             {(authError || error) && (
               <div
+                role="alert"
                 style={{
                   padding: 12,
                   borderRadius: 10,
@@ -197,6 +209,21 @@ export function ConsoleLoginGate() {
               </div>
             )}
 
+            {authNotice && (
+              <div
+                role="status"
+                style={{
+                  padding: 12,
+                  borderRadius: 10,
+                  background: '#e3f8ec',
+                  color: '#115e38',
+                  fontSize: 13.5,
+                }}
+              >
+                {authNotice}
+              </div>
+            )}
+
             <label style={{ display: 'grid', gap: 5, fontSize: 13 }}>
               <span>Admin Email</span>
               <input
@@ -206,23 +233,67 @@ export function ConsoleLoginGate() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="owner@pixelmintstudiomvs.com"
+                placeholder="pixelmintstudiomvs@gmail.com"
                 disabled={!firebaseReady || busy}
               />
             </label>
 
-            <label style={{ display: 'grid', gap: 5, fontSize: 13 }}>
-              <span>Password</span>
-              <input
-                className="pm-input"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={!firebaseReady || busy}
-              />
-            </label>
+            <div style={{ display: 'grid', gap: 5, fontSize: 13 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <label htmlFor="console-password">Password</label>
+                <button
+                  type="button"
+                  disabled={!firebaseReady || busy}
+                  onClick={() => void handlePasswordReset()}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    padding: '4px 0',
+                    color: 'var(--deep-mint)',
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                    textUnderlineOffset: 3,
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="console-password"
+                  className="pm-input"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={!firebaseReady || busy}
+                  style={{ paddingRight: 42 }}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  disabled={!firebaseReady || busy}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  style={{
+                    position: 'absolute',
+                    right: 6,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 6,
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: 'var(--muted)',
+                  }}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
 
             <button
               type="submit"
@@ -233,20 +304,11 @@ export function ConsoleLoginGate() {
               <LogIn size={16} />
               {busy ? 'Signing in...' : 'Sign in to PIXELMINT CONSOLE'}
             </button>
-
-            <button
-              type="button"
-              className="pm-btn pm-btn-ghost"
-              disabled={!firebaseReady || busy}
-              onClick={() => void handleGoogleSignIn()}
-            >
-              Continue with Google
-            </button>
           </form>
         )}
 
         <p style={{ marginTop: 16, marginBottom: 0, fontSize: 12, color: 'var(--muted)' }}>
-          Protected by Firebase ID Token JWKS & server-side RBAC. Indexed search engines blocked.
+          Email &amp; password session-locked auth with Firebase JWKS verification, auto-lock, and server-side RBAC.
         </p>
       </section>
     </main>

@@ -14,12 +14,27 @@ stateDiagram-v2
     ExamPending --> ExamCompleted : Server auto-grades on submit or deadline
     ExamCompleted --> Approved : Reviewer approves candidate
     ExamCompleted --> Rejected : Reviewer declines candidate
-    Approved --> Enrolled : Seat confirmed + Access Key issued
-    Enrolled --> Completed : Lessons & assessments satisfied
-    Completed --> CertificateIssued : Admin issues verified credential
+    Approved --> Enrolled : Seat confirmed + Portal unlocked (+ Key recovery/issue)
+    Enrolled --> Completed : Lessons & deliverables finished
+    Enrolled --> CertificateIssued : Auto-issued on final lesson/approval
+    Completed --> CertificateIssued : Auto-issued or admin issued credential
 ```
 
-## 2. Certificate Verification & Security Sequence
+## 2. Human-Created Arena Lifecycle (`100-Point Rubric`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Registered : Accept 100% human rules within server open window -> assign arena-xxxxx@pms + brief
+    Registered --> Draft : Save private draft artwork (blocked from moderation & public gallery)
+    Draft --> Submitted : Upload final human-created artwork before server deadline + entrant receipt
+    Submitted --> ChangesRequested : Human jury rubric + entrant feedback (private jury notes hidden)
+    ChangesRequested --> AppealOrRevise : Entrant appeals OR resubmits before deadline
+    AppealOrRevise --> Submitted
+    Submitted --> Approved : Human jury approves (public gallery ONLY if final submitted + gallery_permission = 1)
+    Approved --> ResultsPublished : Challenge winners & optional juryCitation published
+```
+
+## 3. Certificate Verification & Security Sequence
 
 ```mermaid
 sequenceDiagram
@@ -28,18 +43,21 @@ sequenceDiagram
     participant W as Cloudflare Worker
     participant D as D1 Database
 
-    S->>W: Complete lessons + submit capstone
-    C->>W: Reviewer approves assessments + clicks Issue Certificate
-    W->>D: Assert Enrolled/Completed & zero Valid duplicate, INSERT certificates
+    S->>W: Complete final lesson OR Reviewer approves final assessment
+    W->>D: Single atomic batch (cert + enrollment + notification + audit + outbox) ON CONFLICT DO NOTHING
     S->>W: GET /api/v1/society/certificates/:id/pdf (Bearer token)
     W-->>S: Streams %PDF-1.4 with QR -> /society/verify/?ref=PMS-...
-    Note over W: QR contains zero PII
-    C->>W: Admin revokes certificate (audited)
+    Note over W: QR contains zero PII; rotated numbers archive to Superseded
+    C->>W: Admin revokes or rotates certificate (audited)
     S->>W: GET /api/v1/public/society/verify?ref=PMS-...
-    W-->>S: Status: Revoked (personal holder details hidden)
+    W-->>S: Status: Valid | Superseded (links active ref) | Revoked (holder PII hidden)
 ```
 
-## 3. Free-Tier Architecture Quotas
+## 4. Encrypted Studio Team Intake (`#team`)
+- Browser fetches `GET /api/v1/public/talent/key`, seals `name`/`email`/`portfolioUrl`/`note` using `RSA-OAEP-256/A256GCM`, completes Turnstile (preserving typed answers across expiry/retry), and posts encrypted `envelope` to `POST /api/v1/public/talent`.
+- Only `SUPER_ADMIN` and `ADMIN` roles (`talent.decrypt`) can decrypt sealed envelopes inside Console; legacy plaintext rows are surfaced cleanly for owner-approved migration.
+
+## 5. Free-Tier Architecture Quotas
 
 | Component | Provider / Plan | Free Allowance | Mitigation |
 | --- | --- | --- | --- |

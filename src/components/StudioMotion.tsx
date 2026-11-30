@@ -1,11 +1,9 @@
 'use client';
+import { usePublishedContent } from './programmes/published-content';
 
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { archiveSlots, testimonials } from '@/config/community';
-import { media } from '@/lib/media';
+import { stats, testimonials } from '@/config/community';
 
 export function Arrival() {
   const element = useRef<HTMLDivElement>(null);
@@ -40,44 +38,9 @@ export function Arrival() {
   return <div ref={element} className="arrival" aria-hidden="true" />;
 }
 
-export function ArchiveStrip() {
-  const items = archiveSlots.filter(slot => media.includes(slot.file) && slot.title && slot.alt);
-  const row = useRef<HTMLDivElement>(null);
-  if (!items.length) return <div className="archive-frames" aria-hidden="true">
-    <i />
-    <i />
-    <i />
-  </div>;
-  return <div className="archive-strip-wrap">
-    <div className="filmstrip" ref={row} tabIndex={0} aria-label="Selected design archive pieces">
-      {items.map(item => (
-        <Link href="/showcase/" key={item.file} className="filmstrip-card">
-          <div className="filmstrip-media">
-            <Image src={'/' + item.file} width={330} height={248} alt={item.alt} loading="lazy" />
-          </div>
-          <span className="filmstrip-cat mono">{item.category}</span>
-          <span className="filmstrip-title">{item.title}</span>
-        </Link>
-      ))}
-    </div>
-    <div className="archive-strip-footer">
-      <div className="scene-tools strip-controls">
-        <button type="button" aria-label="Previous archive pieces" onClick={() => row.current?.scrollBy({ left: -320, behavior: 'smooth' })}>
-          <ChevronLeft />
-        </button>
-        <button type="button" aria-label="Next archive pieces" onClick={() => row.current?.scrollBy({ left: 320, behavior: 'smooth' })}>
-          <ChevronRight />
-        </button>
-      </div>
-      <Link href="/showcase/" className="edition-text-link archive-all-link">
-        Explore the design archive
-      </Link>
-    </div>
-  </div>;
-}
-
 export function Testimonials() {
-  const verified = testimonials.filter(x => x.verified && x.quote);
+  const published = usePublishedContent();
+  const verified = published ? published.testimonials.map(t => ({name:t.author_name,quote:t.quote})) : testimonials.filter(x => x.verified && x.quote);
   const [index, setIndex] = useState(0),
     touch = useRef(0);
   if (!verified.length) return null;
@@ -91,8 +54,8 @@ export function Testimonials() {
     }}>
       <h2>Client words.</h2>
       <blockquote aria-live="polite">
-        {verified[index].quote}
-        <cite>{verified[index].name}</cite>
+        {verified[index % verified.length].quote}
+        <cite>{verified[index % verified.length].name}</cite>
       </blockquote>
       {verified.length > 1 && <div className="scene-tools">
         <button type="button" aria-label="Previous testimonial" onClick={() => change(-1)}>
@@ -104,4 +67,11 @@ export function Testimonials() {
       </div>}
     </div>
   </section>;
+}
+
+export function StudioStatistics() {
+  const content = usePublishedContent();
+  const items = content?.statistics ?? stats.filter(item => item.verified).map(item => ({label:item.name,value:item.value}));
+  if (!items.length) return null;
+  return <section className="wrap section" aria-label="Studio figures">{items.map(item=><p key={item.label}>{item.value} {item.label}</p>)}</section>;
 }

@@ -1,0 +1,26 @@
+# Cloudflare Worker production configuration for PixelMint Studio MVS
+# ACCOUNT POLICY: Strictly PixelMint Cloudflare account (bc74bf0241a722c9c86261fd7fc51fd1).
+
+name = "pixelmint-studio-api"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+account_id = "bc74bf0241a722c9c86261fd7fc51fd1"
+
+[vars]
+ENVIRONMENT = "production"
+STORAGE_PROVIDER = "supabase"
+ALLOWED_ORIGINS = "https://pixelmintstudiomvs.vercel.app,https://pixelmintconsole.vercel.app"
+FIREBASE_PROJECT_ID = "pixelmint-studio-mvs"
+PUBLIC_SITE_URL = "https://pixelmintstudiomvs.vercel.app"
+PUBLIC_CONSOLE_URL = "https://pixelmintconsole.vercel.app"
+CONSOLE_URL = "https://pixelmintconsole.vercel.app"
+PUBLIC_VERIFY_BASE_URL = "https://pixelmintstudiomvs.vercel.app/society/verify/"
+OFFICIAL_STUDIO_EMAIL = "pixelmintstudiomvs@gmail.com"
+SUPABASE_BUCKET = "pixelmint-private"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pixelmint-studio-db"
+database_id = "e0aa79b2-665f-4a2a-9bfc-bc8fd9a321e8"
+migrations_dir = "migrations"

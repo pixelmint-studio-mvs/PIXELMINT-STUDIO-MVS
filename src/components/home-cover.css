@@ -118,7 +118,7 @@
   background: var(--stock);
   color: #11281d;
 }
-.proof-input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.proof-input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: var(--studio-leaf-action, ew-resize); touch-action: pan-y; }
 .print-window:focus-within { outline: 3px solid #005e3f; outline-offset: 2px; z-index: 1; }
 .desk-caption {
   min-height: 36px;
@@ -209,3 +209,4 @@
   .case-screen, .case-plate:hover .screen-home, .case-plate:focus-visible .screen-home { transition: none; }
   .case-plate:hover .screen-home, .case-plate:focus-visible .screen-home { transform: rotate(-5deg); }
 }
+

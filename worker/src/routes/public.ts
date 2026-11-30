@@ -1,6 +1,14 @@
 import { Hono } from 'hono';
 import { nowIso, randomId, sanitizeAuditMetadata } from '../lib/crypto.js';
 import { optionalString, parseJsonBody, requireString, safeEmail, safeJsonParse } from '../lib/http.js';
+import { getTalentPublicKeyBundle, parseSealedTalentEnvelope } from '../lib/talent-crypto.js';
+import {
+  enqueueAndDispatchEmail,
+  processEmailWebhookEvent,
+  resolveStudioReplyTo,
+  verifyResendWebhookSignature,
+} from '../notifications/service.js';
+import { buildClientReceiptEmail, buildStudioAdminNoticeEmail } from '../notifications/templates.js';
 import { rateLimitMiddleware, verifyTurnstileIfConfigured } from '../security/middleware.js';
 import { createStorageAdapter } from '../storage/adapter.js';
 import { HttpError, type HonoAppEnv } from '../types.js';
@@ -249,7 +257,7 @@ publicRoutes.get('/public/society/verify', rateLimitMiddleware('cert-verify', 30
   }
 
   const cert = await c.env.DB.prepare(
-    `SELECT certificate_number, holder_name, course_title, issuer_name, status, issued_at, revoked_at, revoke_reason
+    `SELECT certificate_number, holder_name, course_title, issuer_name, status, issued_at, revoked_at, revoke_reason, reissue_count
      FROM certificates
      WHERE UPPER(certificate_number) = ?`
   )
@@ -263,9 +271,32 @@ publicRoutes.get('/public/society/verify', rateLimitMiddleware('cert-verify', 30
       issued_at: string;
       revoked_at: string | null;
       revoke_reason: string | null;
+      reissue_count: number;
     }>();
 
   if (!cert) {
+    const superseded = await c.env.DB.prepare(
+      `SELECT sc.certificate_number, sc.superseded_at, cur.certificate_number AS replaced_by_number, cur.status AS current_status
+       FROM superseded_certificates sc
+       JOIN certificates cur ON cur.id = sc.current_certificate_id
+       WHERE UPPER(sc.certificate_number) = ?`
+    )
+      .bind(ref)
+      .first<{
+        certificate_number: string;
+        superseded_at: string;
+        replaced_by_number: string;
+        current_status: string;
+      }>();
+
+    if (superseded) {
+      return c.json({
+        status: 'Superseded',
+        certificateNumber: superseded.certificate_number,
+        supersededAt: superseded.superseded_at,
+        replacedByCertificateNumber: superseded.current_status === 'Valid' ? superseded.replaced_by_number : null,
+      });
+    }
     return c.json({ status: 'Not found', certificateNumber: ref });
   }
 
@@ -286,13 +317,15 @@ publicRoutes.get('/public/society/verify', rateLimitMiddleware('cert-verify', 30
     courseTitle: cert.course_title,
     issuerName: cert.issuer_name,
     issuedAt: cert.issued_at,
+    reissueCount: cert.reissue_count,
   });
 });
 
 publicRoutes.get('/public/arena/challenges', async (c) => {
   // Never emit briefs_json to unauthenticated public routes.
   const rows = await c.env.DB.prepare(
-    `SELECT id, slug, title, description, category, rules_md, judging_criteria_json, status, starts_at, ends_at
+    `SELECT id, slug, title, description, category, rules_md, judging_criteria_json, status, starts_at, ends_at,
+            timezone, allowed_tools_json, deliverables_json, policy_version, human_only_enforced
      FROM arena_challenges
      WHERE status != 'archived'
      ORDER BY created_at DESC`
@@ -307,6 +340,11 @@ publicRoutes.get('/public/arena/challenges', async (c) => {
     status: string;
     starts_at: string | null;
     ends_at: string | null;
+    timezone: string | null;
+    allowed_tools_json: string | null;
+    deliverables_json: string | null;
+    policy_version: string | null;
+    human_only_enforced: number | null;
   }>();
 
   return c.json({
@@ -317,28 +355,45 @@ publicRoutes.get('/public/arena/challenges', async (c) => {
       description: ch.description,
       category: ch.category,
       rulesMd: ch.rules_md,
-      judgingCriteria: safeJsonParse<string[]>(ch.judging_criteria_json, []),
+      judgingCriteria: safeJsonParse<unknown[]>(ch.judging_criteria_json, []),
       status: ch.status,
       startsAt: ch.starts_at,
       endsAt: ch.ends_at,
+      timezone: ch.timezone ?? 'Asia/Kolkata',
+      allowedTools: safeJsonParse<string[]>(ch.allowed_tools_json, []),
+      deliverables: safeJsonParse<string[]>(ch.deliverables_json, []),
+      policyVersion: ch.policy_version ?? '2026-11-arena-human-v1',
+      humanOnlyEnforced: (ch.human_only_enforced ?? 1) === 1,
     })),
   });
 });
 
 publicRoutes.get('/public/arena/gallery', async (c) => {
   const challengeId = c.req.query('challengeId');
+  const baseFilter =
+    "s.moderation_status = 'approved' AND COALESCE(s.submission_state, 'submitted') = 'submitted' AND s.gallery_permission = 1";
   const query = challengeId
-    ? `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description, s.ai_disclosure, s.display_credit, rg.arena_handle, s.public_gallery_slug, s.submitted_at
+    ? `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description,
+              COALESCE(s.tools_used, s.ai_disclosure) AS tools_used, s.licensed_assets_disclosure,
+              s.human_created_confirmed, s.policy_version, s.ai_disclosure,
+              s.display_credit, rg.arena_handle, s.public_gallery_slug, s.submitted_at,
+              r.placement_label, r.award_category, r.jury_citation
        FROM arena_submissions s
        JOIN arena_challenges ch ON ch.id = s.challenge_id
        LEFT JOIN arena_registrations rg ON rg.id = s.registration_id
-       WHERE s.moderation_status = 'approved' AND s.gallery_permission = 1 AND s.challenge_id = ?
+       LEFT JOIN arena_results r ON r.submission_id = s.id AND r.published = 1
+       WHERE ${baseFilter} AND s.challenge_id = ?
        ORDER BY s.moderated_at DESC`
-    : `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description, s.ai_disclosure, s.display_credit, rg.arena_handle, s.public_gallery_slug, s.submitted_at
+    : `SELECT s.id, s.challenge_id, ch.title AS challenge_title, s.title, s.description,
+              COALESCE(s.tools_used, s.ai_disclosure) AS tools_used, s.licensed_assets_disclosure,
+              s.human_created_confirmed, s.policy_version, s.ai_disclosure,
+              s.display_credit, rg.arena_handle, s.public_gallery_slug, s.submitted_at,
+              r.placement_label, r.award_category, r.jury_citation
        FROM arena_submissions s
        JOIN arena_challenges ch ON ch.id = s.challenge_id
        LEFT JOIN arena_registrations rg ON rg.id = s.registration_id
-       WHERE s.moderation_status = 'approved' AND s.gallery_permission = 1
+       LEFT JOIN arena_results r ON r.submission_id = s.id AND r.published = 1
+       WHERE ${baseFilter}
        ORDER BY s.moderated_at DESC`;
 
   const res = challengeId
@@ -351,11 +406,18 @@ publicRoutes.get('/public/arena/gallery', async (c) => {
     challenge_title: string;
     title: string;
     description: string;
+    tools_used: string;
+    licensed_assets_disclosure: string | null;
+    human_created_confirmed: number;
+    policy_version: string | null;
     ai_disclosure: string;
     display_credit: string | null;
     arena_handle: string | null;
     public_gallery_slug: string | null;
     submitted_at: string;
+    placement_label: string | null;
+    award_category: string | null;
+    jury_citation: string | null;
   }>;
 
   return c.json({
@@ -365,12 +427,19 @@ publicRoutes.get('/public/arena/gallery', async (c) => {
       challengeTitle: item.challenge_title,
       title: item.title,
       description: item.description,
+      toolsUsed: item.tools_used,
+      licensedAssetsDisclosure: item.licensed_assets_disclosure,
+      humanCreatedConfirmed: item.human_created_confirmed === 1,
+      policyVersion: item.policy_version ?? '2026-11-arena-human-v1',
       aiDisclosure: item.ai_disclosure,
       displayCredit: item.display_credit || item.arena_handle || 'Anonymous entrant',
       creatorHandle: item.arena_handle ?? null,
       slug: item.public_gallery_slug,
       mediaUrl: `/api/v1/public/arena/media/${encodeURIComponent(item.id)}`,
       submittedAt: item.submitted_at,
+      placementLabel: item.placement_label ?? null,
+      awardCategory: item.award_category ?? null,
+      juryCitation: item.jury_citation ?? null,
     })),
   });
 });
@@ -380,7 +449,10 @@ publicRoutes.get('/public/arena/media/:submissionId', async (c) => {
   const sub = await c.env.DB.prepare(
     `SELECT object_key, public_object_key, mime_type
      FROM arena_submissions
-     WHERE id = ? AND moderation_status = 'approved' AND gallery_permission = 1`
+     WHERE id = ?
+       AND moderation_status = 'approved'
+       AND COALESCE(submission_state, 'submitted') = 'submitted'
+       AND gallery_permission = 1`
   )
     .bind(submissionId)
     .first<{ object_key: string; public_object_key: string | null; mime_type: string }>();
@@ -409,12 +481,14 @@ publicRoutes.get('/public/arena/results', async (c) => {
   const rows = await c.env.DB.prepare(
     `SELECT r.id, r.challenge_id, ch.title AS challenge_title, r.submission_id,
             s.title AS submission_title, s.display_credit, rg.arena_handle, s.gallery_permission,
-            r.placement_label, r.award_category, r.published_at
+            r.placement_label, r.award_category, r.jury_citation, r.published_at
      FROM arena_results r
      JOIN arena_challenges ch ON ch.id = r.challenge_id
      JOIN arena_submissions s ON s.id = r.submission_id
      LEFT JOIN arena_registrations rg ON rg.id = s.registration_id
-     WHERE r.published = 1 AND s.moderation_status = 'approved'
+     WHERE r.published = 1
+       AND s.moderation_status = 'approved'
+       AND COALESCE(s.submission_state, 'submitted') = 'submitted'
      ORDER BY r.published_at DESC`
   ).all<{
     id: string;
@@ -427,6 +501,7 @@ publicRoutes.get('/public/arena/results', async (c) => {
     gallery_permission: number;
     placement_label: string;
     award_category: string | null;
+    jury_citation: string | null;
     published_at: string | null;
   }>();
 
@@ -441,6 +516,7 @@ publicRoutes.get('/public/arena/results', async (c) => {
       creatorHandle: r.arena_handle ?? null,
       placementLabel: r.placement_label,
       awardCategory: r.award_category,
+      juryCitation: r.jury_citation ?? null,
       publishedAt: r.published_at,
       mediaUrl: r.gallery_permission === 1 ? `/api/v1/public/arena/media/${encodeURIComponent(r.submission_id)}` : null,
     })),
@@ -476,11 +552,40 @@ publicRoutes.post('/public/contact', rateLimitMiddleware('contact', 8, 60_000), 
   };
 
   await c.env.DB.prepare(
-    `INSERT INTO contact_inquiries (id, payload_json, status, created_at)
-     VALUES (?, ?, 'new', ?)`
+    `INSERT INTO contact_inquiries (id, payload_json, status, policy_version, policy_accepted_at, created_at)
+     VALUES (?, ?, 'new', '2026-11-studio-v1', ?, ?)`
   )
-    .bind(id, JSON.stringify(payload), ts)
+    .bind(id, JSON.stringify(payload), ts, ts)
     .run();
+
+  const replyTo = resolveStudioReplyTo(c.env);
+  const adminTpl = buildStudioAdminNoticeEmail({
+    consoleUrl: c.env.CONSOLE_URL,
+    replyTo,
+    programme: 'studio',
+    eventTitle: `New Project Inquiry (${service ?? 'General'})`,
+    referenceLabel: 'Inquiry ID',
+    referenceValue: id,
+    summaryLine: `A new project brief arrived on ${sourcePage ?? '/contact/'}. Open the Console Inquiries view to inspect details and respond.`,
+    consolePath: '/inquiries/',
+  });
+  await enqueueAndDispatchEmail(c.env, c.env.DB, {
+    idempotencyKey: `studio:contact:${id}`,
+    recipientEmail: replyTo,
+    recipientType: 'studio_admin',
+    programme: 'studio',
+    templateName: 'studio_admin_contact_inquiry',
+    subject: adminTpl.subject,
+    htmlBody: adminTpl.htmlBody,
+    textBody: adminTpl.textBody,
+    metadata: { inquiryId: id, sourcePage },
+  });
+
+  const receipt=buildClientReceiptEmail({name, service:service ?? 'Studio project', reference:id, replyTo, site:c.env.PUBLIC_SITE_URL});
+  await enqueueAndDispatchEmail(c.env,c.env.DB,{
+    idempotencyKey:'client:inquiry:'+id, recipientEmail:email, recipientType:'contact', programme:'studio',
+    templateName:'client_inquiry_receipt', subject:receipt.subject, htmlBody:receipt.htmlBody, textBody:receipt.textBody,
+  });
 
   return c.json(
     {
@@ -492,6 +597,11 @@ publicRoutes.post('/public/contact', rateLimitMiddleware('contact', 8, 60_000), 
   );
 });
 
+publicRoutes.get('/public/talent/key', async (c) => {
+  const bundle = await getTalentPublicKeyBundle(c.env);
+  return c.json({ ok: true, ...bundle });
+});
+
 publicRoutes.post('/public/talent', rateLimitMiddleware('talent', 6, 60_000), async (c) => {
   const body = await parseJsonBody<Record<string, unknown>>(c);
   await verifyTurnstileIfConfigured(
@@ -500,33 +610,132 @@ publicRoutes.post('/public/talent', rateLimitMiddleware('talent', 6, 60_000), as
     c.req.header('CF-Connecting-IP')
   );
 
+  for (const field of ['name', 'email', 'portfolio', 'portfolioUrl', 'note', 'message']) {
+    if (body[field] !== undefined && body[field] !== null && String(body[field]).trim() !== '') {
+      throw new HttpError(
+        400,
+        'PLAINTEXT_TALENT_REJECTED',
+        'Plaintext applicant fields are not accepted; encrypt application data client-side into a sealed envelope.'
+      );
+    }
+  }
+
+  if (typeof body.envelope !== 'string') {
+    throw new HttpError(
+      400,
+      'ENCRYPTED_ENVELOPE_REQUIRED',
+      'A client-encrypted sealed envelope is required for talent intake.'
+    );
+  }
+  const sealedEnvelope = parseSealedTalentEnvelope(body.envelope);
+  if (!sealedEnvelope) {
+    throw new HttpError(
+      400,
+      'INVALID_ENCRYPTED_ENVELOPE',
+      'Talent intake requires a valid v1 RSA-OAEP-256/A256GCM encrypted envelope without plaintext fields.'
+    );
+  }
+
   const reference = optionalString(body.reference, 80) ?? `TAL-${Date.now()}`;
-  const envelopeRaw =
-    typeof body.envelope === 'string'
-      ? body.envelope
-      : JSON.stringify({
-          roleId: optionalString(body.roleId, 80),
-          roleTitle: optionalString(body.roleTitle, 140),
-          name: requireString(body.name, 'name', 120),
-          email: safeEmail(body.email, 'email'),
-          portfolioUrl: optionalString(body.portfolioUrl, 400),
-          note: requireString(body.note, 'note', 3000),
-        });
+  const envelopeRaw = JSON.stringify(sealedEnvelope);
 
   const ts = nowIso();
   await c.env.DB.prepare(
-    `INSERT INTO talent_applications (reference, envelope, received, delivery, attempts, reviewed)
-     VALUES (?, ?, ?, 'stored', 0, 0)`
+    `INSERT INTO talent_applications (reference, envelope, received, delivery, attempts, reviewed, policy_version, policy_accepted_at)
+     VALUES (?, ?, ?, 'stored', 0, 0, '2026-11-studio-v1', ?)`
   )
-    .bind(reference, envelopeRaw, ts)
+    .bind(reference, envelopeRaw, ts, ts)
     .run();
 
   await c.env.DB.prepare(
     `INSERT INTO audit_logs (id, actor_user_id, actor_role, action, target_type, target_id, metadata_json, created_at)
      VALUES (?, NULL, 'public', 'talent.submitted', 'talent_application', ?, ?, ?)`
   )
-    .bind(randomId(), reference, sanitizeAuditMetadata({ reference }), ts)
+    .bind(randomId(), reference, sanitizeAuditMetadata({ reference, envelopeFormat: 'sealed_v1' }), ts)
     .run();
 
-  return c.json({ ok: true, reference }, 201);
+  const replyTo = resolveStudioReplyTo(c.env);
+  const adminTpl = buildStudioAdminNoticeEmail({
+    consoleUrl: c.env.CONSOLE_URL,
+    replyTo,
+    programme: 'studio',
+    eventTitle: 'New Encrypted Talent Application Received',
+    referenceLabel: 'Talent Reference',
+    referenceValue: reference,
+    summaryLine: `A client-encrypted talent intake envelope (${reference}) was stored in D1. Authorized staff can inspect and decrypt it inside PixelMint Console.`,
+    consolePath: '/inquiries/',
+  });
+  await enqueueAndDispatchEmail(c.env, c.env.DB, {
+    idempotencyKey: `studio:talent:${reference}`,
+    recipientEmail: replyTo,
+    recipientType: 'studio_admin',
+    programme: 'studio',
+    templateName: 'studio_admin_talent_application',
+    subject: adminTpl.subject,
+    htmlBody: adminTpl.htmlBody,
+    textBody: adminTpl.textBody,
+    metadata: { reference, envelopeFormat: 'sealed_v1' },
+  });
+
+  return c.json({ ok: true, reference, encrypted: true }, 201);
+});
+
+publicRoutes.post('/webhooks/email', rateLimitMiddleware('email-webhook', 120, 60_000), async (c) => {
+  const secret = c.env.RESEND_WEBHOOK_SECRET?.trim();
+  if (!secret) {
+    throw new HttpError(503, 'WEBHOOK_NOT_CONFIGURED', 'Email webhook signing secret is not configured.');
+  }
+
+  const rawBody = await c.req.text();
+  const valid = await verifyResendWebhookSignature(secret, rawBody, {
+    svixId: c.req.header('svix-id'),
+    svixTimestamp: c.req.header('svix-timestamp'),
+    svixSignature: c.req.header('svix-signature'),
+  });
+
+  if (!valid) {
+    throw new HttpError(401, 'INVALID_WEBHOOK_SIGNATURE', 'Webhook signature verification failed.');
+  }
+
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(rawBody) as Record<string, unknown>;
+  } catch {
+    throw new HttpError(400, 'INVALID_JSON', 'Webhook body must be valid JSON.');
+  }
+
+  const eventId =
+    c.req.header('svix-id')?.trim() ||
+    (typeof parsed.id === 'string' ? parsed.id : '') ||
+    randomId();
+  const eventType = typeof parsed.type === 'string' ? parsed.type : 'unknown';
+  const dataObj = (parsed.data && typeof parsed.data === 'object' ? parsed.data : {}) as Record<string, unknown>;
+  const providerMessageId =
+    typeof dataObj.email_id === 'string'
+      ? dataObj.email_id
+      : typeof dataObj.id === 'string'
+        ? dataObj.id
+        : null;
+
+  const outcome = await processEmailWebhookEvent(c.env.DB, {
+    eventId,
+    eventType,
+    providerMessageId,
+    payload: parsed,
+  });
+
+  return c.json({ ok: true, ...outcome });
+});
+
+publicRoutes.get('/public/site-images', async c => {
+  const {results}=await c.env.DB.prepare('SELECT source,asset_id,alt FROM website_images').all();
+  return c.json({images:results});
+});
+publicRoutes.get('/public/site-images/:id', async c => {
+  const id=c.req.param('id');
+  const row=await c.env.DB.prepare('SELECT mime FROM website_images WHERE asset_id=?').bind(id).first<{mime:string}>();
+  if(!row) throw new HttpError(404,'NOT_FOUND','This image is unavailable.');
+  const image=await createStorageAdapter(c.env,c.get('memoryStorage')).getObject('site-media/published/'+id);
+  if(!image) throw new HttpError(404,'NOT_FOUND','This image is unavailable.');
+  return new Response(image.bytes,{headers:{'Content-Type':row.mime,'Cache-Control':'public,max-age=300','X-Content-Type-Options':'nosniff'}});
 });

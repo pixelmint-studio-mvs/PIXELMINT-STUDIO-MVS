@@ -54,8 +54,9 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
   try {
     // 1. Migrations + Seed
     const applied = applyMigrationsToD1(d1, MIGRATIONS_DIR);
-    assert.equal(applied.length, 10);
-    assert.ok(applied.includes('0010_member_handles.sql'));
+    assert.equal(applied.length, 14);
+    assert.ok(applied.includes('0011_outbox_arena_society_v2.sql'));
+    assert.ok(applied.includes('0012_review_fixes.sql'));
     const seedRes = await seedDatabase(d1);
     assert.equal(seedRes.coursesSeeded, 4);
     assert.equal(seedRes.challengesSeeded, 1);
@@ -113,7 +114,34 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     // Cannot suspend or strip last SUPER_ADMIN
     const sessionRes = await reqJson(app, env, '/api/v1/console/auth/session', { headers: ownerAuth });
     assert.equal(sessionRes.res.status, 200);
+    assert.equal(sessionRes.res.headers.get('cache-control'), 'no-store');
     const ownerUserId = sessionRes.json.user.userId;
+
+    // Console must reject non-password sign-in providers (e.g. Google OAuth) while allowing password auth
+    const googleAttempt = await reqJson(app, env, '/api/v1/console/auth/session', {
+      headers: {
+        Authorization: bearer({
+          uid: 'uid-owner',
+          email: 'owner@pixelmintstudiomvs.com',
+          emailVerified: true,
+          signInProvider: 'google.com',
+        }),
+      },
+    });
+    assert.equal(googleAttempt.res.status, 403);
+    assert.equal(googleAttempt.json.error.code, 'AUTH_METHOD_NOT_ALLOWED');
+
+    const passwordSessionRes = await reqJson(app, env, '/api/v1/console/auth/session', {
+      headers: {
+        Authorization: bearer({
+          uid: 'uid-owner',
+          email: 'owner@pixelmintstudiomvs.com',
+          emailVerified: true,
+          signInProvider: 'password',
+        }),
+      },
+    });
+    assert.equal(passwordSessionRes.res.status, 200);
 
     const demoteLastSuper = await reqJson(app, env, `/api/v1/console/admins/${ownerUserId}`, {
       method: 'PATCH',
@@ -399,23 +427,28 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     const detailA = await reqJson(app, env, `/api/v1/console/society/enrollments/${enrollmentAId}`, {
       headers: ownerAuth,
     });
+    let autoCert = null;
     for (const sub of detailA.json.assessmentSubmissions) {
-      await reqJson(app, env, `/api/v1/console/society/assessments/${sub.id}/review`, {
+      const revRes = await reqJson(app, env, `/api/v1/console/society/assessments/${sub.id}/review`, {
         method: 'POST',
         headers: { ...ownerAuth, 'Content-Type': 'application/json' },
         body: JSON.stringify({ reviewStatus: 'approved', feedback: 'Approved' }),
       });
+      assert.equal(revRes.res.status, 200);
+      if (revRes.json.autoCertified) {
+        autoCert = revRes.json.certificate;
+      }
     }
+    assert.ok(autoCert && autoCert.certificate_number, 'Auto certificate should be issued on final requirement approval');
+    const certNumber = autoCert.certificate_number;
+    const issuedCert = {
+      json: {
+        certificateId: autoCert.id,
+        certificateNumber: autoCert.certificate_number,
+      },
+    };
 
-    const issuedCert = await reqJson(app, env, '/api/v1/console/society/certificates/issue', {
-      method: 'POST',
-      headers: { ...ownerAuth, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ enrollmentId: enrollmentAId }),
-    });
-    assert.equal(issuedCert.res.status, 201);
-    const certNumber = issuedCert.json.certificateNumber;
-
-    // Duplicate certificate issue prevented
+    // Duplicate certificate issue prevented (atomic uniqueness)
     const dupCert = await reqJson(app, env, '/api/v1/console/society/certificates/issue', {
       method: 'POST',
       headers: { ...ownerAuth, 'Content-Type': 'application/json' },
@@ -465,7 +498,7 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
         fullName: 'Student B',
         participantType: 'Student',
         rulesAccepted: true,
-        disclosureAccepted: true,
+        humanOnlyAccepted: true,
       }),
     });
     assert.equal(arenaReg.res.status, 201);
@@ -477,8 +510,9 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     fakePngForm.set('registrationId', arenaReg.json.registration.id);
     fakePngForm.set('title', 'Fake Upload');
     fakePngForm.set('description', 'Spoofed mime');
-    fakePngForm.set('aiDisclosure', 'None');
+    fakePngForm.set('toolsUsed', 'Figma (100% human)');
     fakePngForm.set('originalityConfirmed', 'true');
+    fakePngForm.set('humanCreatedConfirmed', 'true');
     fakePngForm.set('file', new File([new TextEncoder().encode('<script>alert(1)</script>')], 'xss.png', { type: 'image/png' }));
     const spoofImg = await app.request(
       'http://localhost/api/v1/arena/submit',
@@ -490,9 +524,10 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
     const realPngForm = new FormData();
     realPngForm.set('registrationId', arenaReg.json.registration.id);
     realPngForm.set('title', 'Poster Vision');
-    realPngForm.set('description', 'Editorial synth study');
-    realPngForm.set('aiDisclosure', 'Generative layout study');
+    realPngForm.set('description', 'Hand-drawn editorial composition');
+    realPngForm.set('toolsUsed', 'Figma & Illustrator (100% human)');
     realPngForm.set('originalityConfirmed', 'true');
+    realPngForm.set('humanCreatedConfirmed', 'true');
     realPngForm.set('galleryPermission', 'true');
     realPngForm.set('displayCredit', 'Student B Studio');
     realPngForm.set('file', new File([PNG_MAGIC], '../../etc/passwd.png', { type: 'image/png' }));
@@ -574,4 +609,105 @@ test('migrations, seed, auth boundaries, RBAC, IDOR, keys, exams, certificates, 
   } finally {
     d1.close();
   }
+});
+
+test('public website artwork publishes, serves and restores through the console', async () => {
+  resetRateLimitsForTests();
+  const db = createNodeD1Database(':memory:');
+  const env = createTestEnv(db);
+  const app = createApp({ memoryStorage: new Map() });
+  const headers={Authorization:bearer({uid:'publisher',email:env.OWNER_BOOTSTRAP_EMAIL,emailVerified:true})};
+  const source='/brand/anniversary-one.webp';
+  try {
+    applyMigrationsToD1(db, MIGRATIONS_DIR);
+    await reqJson(app,env,'/api/v1/console/auth/bootstrap',{method:'POST',headers});
+    const form=new FormData();
+    form.set('source',source); form.set('alt','Anniversary artwork');
+    form.set('image', new Blob([PNG_MAGIC],{type:'image/png'}),'anniversary.png');
+    const published=await reqJson(app,env,'/api/v1/console/cms/image',{method:'POST',headers,body:form});
+    assert.equal(published.res.status,200,published.text);
+    const index=await reqJson(app,env,'/api/v1/public/site-images');
+    assert.equal(index.json.images[0].source,source);
+    const url='/api/v1/public/site-images/'+index.json.images[0].asset_id;
+    const image=await app.request('http://localhost'+url,{},env);
+    assert.equal(image.headers.get('Content-Type'),'image/png');
+    assert.deepEqual(new Uint8Array(await image.arrayBuffer()),PNG_MAGIC);
+    const restored=await reqJson(app,env,'/api/v1/console/cms/image/restore',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({source})});
+    assert.equal(restored.res.status,200);
+    assert.equal((await reqJson(app,env,url)).res.status,404);
+  } finally { db.close(); }
+});
+
+test('anniversary order placement, staff confirmation, QR card, revocation and IST expiry',async t=>{
+  resetRateLimitsForTests();
+  const {OPEN,CLOSE,EXPIRY}=await import('../.test-dist/routes/offers.js');
+  const {default: QR}=await import('qrcode');
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-11-29T12:00:00+05:30')});
+  const db=createNodeD1Database(':memory:');
+  const app=createApp({memoryStorage:new Map()});
+  const env=createTestEnv(db,{PUBLIC_SITE_URL:'https://studio.example.com'});
+  function call(path,actor,body){
+    const headers={'Content-Type':'application/json'};
+    if(actor) headers.Authorization=bearer({uid:actor,email:actor==='owner'?env.OWNER_BOOTSTRAP_EMAIL:actor+'@example.com',emailVerified:actor!=='unverified'});
+    return reqJson(app,env,'/api/v1/'+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});
+  }
+  const order={customerName:'Asha & Devi',service:'mobile-app',brief:'Build our customer booking app.',acceptedTerms:true};
+  const approval={projectReference:'SIGNED-01',eligibilityReviewed:true};
+  try{
+    applyMigrationsToD1(db,MIGRATIONS_DIR);
+    await call('console/auth/bootstrap','owner',{});
+    for(const time of [Date.now(),OPEN-1]){
+      t.mock.timers.setTime(time);
+      assert.equal((await call('offers/clock')).json.now,time);
+      assert.equal((await call('offers/orders','one',order)).res.status,409);
+    }
+    t.mock.timers.setTime(OPEN);
+    assert.equal((await call('offers/orders',null,order)).res.status,401);
+    assert.ok((await call('offers/orders','unverified',order)).res.status>=400);
+    assert.equal((await call('offers/orders','one',{...order,service:'hosting'})).res.status,400);
+    assert.equal((await call('offers/orders','one',{...order,acceptedTerms:false})).res.status,400);
+    const first=(await call('offers/orders','one',order)).json.order;
+    assert.ok(first.id);assert.equal(first.card,null);
+    assert.equal((await call('offers/orders','one',order)).json.order.id,first.id);
+    assert.equal((await call('offers/card','one')).res.status,404);
+    const second=(await call('offers/orders','two',order)).json.order;
+    const third=(await call('offers/orders','three',order)).json.order;
+    const fourth=(await call('offers/orders','four',order)).json.order;
+    assert.equal((await call('offers/orders','two')).res.status,403);
+    assert.ok((await call('offers/orders','owner')).json.orders.some(o=>o.id===first.id && o.email==='one@example.com'));
+    const confirm=(id,actor,body)=>call('offers/orders/'+id+'/confirm',actor,body);
+    assert.equal((await confirm(first.id,'one',approval)).res.status,403);
+    assert.equal((await confirm(first.id,'owner',{...approval,eligibilityReviewed:false})).res.status,400);
+    const responses=await Promise.all([confirm(first.id,'owner',approval),confirm(first.id,'owner',approval)]);
+    const card=responses[0].json.order.card;
+    assert.match(card.cardNumber,/^PM1-[0-9A-F]{32}$/);
+    assert.equal(responses[1].json.order.card.cardNumber,card.cardNumber);
+    assert.equal((await confirm(second.id,'owner',approval)).res.status,409);
+    assert.equal((await call('offers/mine','two')).json.order.card,null);
+    const verify=()=>call('offers/verify?ref='+card.cardNumber);
+    const checked=await verify();
+    assert.equal(checked.json.status,'valid');assert.equal(checked.json.discountPercent,50);
+    assert.equal(checked.json.validThrough,'2027-12-05');assert.equal(checked.json.category,'Mobile application');
+    assert.ok(!checked.text.includes('Asha') && !checked.text.includes('SIGNED'));
+    assert.equal(checked.res.headers.get('cache-control'),'private, no-store');
+    const art=await call('offers/card','one');assert.equal(art.res.status,200);
+    assert.ok(art.text.includes('Asha &amp; Devi') && art.text.includes(card.cardNumber));
+    const qr=await QR.toString('https://studio.example.com/anniversary/verify/#'+card.cardNumber,{type:'svg',errorCorrectionLevel:'M',margin:4,color:{dark:'#123426',light:'#ffffff'}});
+    assert.ok(art.text.includes(qr.slice(qr.indexOf('viewBox='))),'card contains QR for this exact verification page and card');
+    assert.equal((await call('offers/verify?ref=unknown')).json.status,'invalid');
+    t.mock.timers.setTime(CLOSE-1);
+    const other=(await confirm(second.id,'owner',{...approval,projectReference:'SIGNED-02'})).json.order.card;
+    await confirm(fourth.id,'owner',{...approval,projectReference:'SIGNED-04'});
+    t.mock.timers.setTime(CLOSE);
+    assert.equal((await call('offers/orders','late',order)).res.status,409);
+    assert.equal((await confirm(third.id,'owner',{...approval,projectReference:'SIGNED-03'})).res.status,409);
+    assert.equal((await call('offers/orders/'+second.id+'/revoke','owner',{})).res.status,200);
+    assert.equal((await call('offers/verify?ref='+other.cardNumber)).json.status,'revoked');
+    assert.equal((await call('offers/orders/'+second.id+'/redeem','owner',{})).res.status,409);
+    assert.equal((await call('offers/orders/'+fourth.id+'/redeem','owner',{})).res.status,200);
+    assert.equal((await call('offers/orders/'+fourth.id+'/redeem','owner',{})).res.status,409);
+    t.mock.timers.setTime(EXPIRY-1);assert.equal((await verify()).json.status,'valid');
+    t.mock.timers.setTime(EXPIRY);assert.equal((await verify()).json.status,'expired');
+    assert.equal((await call('offers/orders/'+first.id+'/redeem','owner',{})).res.status,409);
+  } finally{db.close()}
 });

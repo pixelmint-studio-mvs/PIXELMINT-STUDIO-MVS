@@ -15,7 +15,7 @@
 .pm-marquee.reverse .pm-tape {animation-direction:reverse;}
 .pm-wall[data-running="true"] .pm-tape {animation-play-state:running;}
 .pm-tape .pm-frame {width:clamp(105px,15vw,224px);height:clamp(100px,12vw,190px);margin-right:8px;}
-.pm-wall-toggle,.pm-outline,.pm-controls button,.pm-dialog-bar button,.pm-pause {min-height:44px;min-width:44px;cursor:pointer;}
+.pm-wall-toggle,.pm-outline,.pm-controls button,.pm-dialog-bar button,.pm-pause {min-height:44px;min-width:44px;cursor:var(--studio-leaf-action, pointer);}
 .pm-wall-toggle {position:absolute;right:16px;bottom:16px;border:1px solid #888;border-radius:100px;background:var(--ink);color:white;padding:0 16px;}
 .pm-lab-section {width:min(1392px,100%);margin:auto;padding:clamp(22px,4vw,64px);}
 .pm-chapter {display:flex;align-items:center;gap:20px;border-top:1px solid currentColor;padding:24px 0 16px;margin-top:clamp(16px,4vw,56px);}
@@ -53,7 +53,7 @@
 .pm-print h3 {font-size:1.5rem;margin:0;}
 .pm-outline {background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:0 20px;}
 .pm-swatch {margin-top:45px;border-top:1px solid var(--ink);padding:16px 0;}
-.pm-swatch summary {cursor:pointer;padding:12px 0;}
+.pm-swatch summary {cursor:var(--studio-leaf-action, pointer);padding:12px 0;}
 .pm-swatch>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;}
 .pm-swatch figure {margin:0;}
 .pm-swatch figcaption {font:.8rem/1.5 var(--mono);}
@@ -77,3 +77,10 @@
 @media(max-width:900px) {.pm-filter {--pm-nav-height:66px;}}
 @media(max-width:650px) {.pm-cover {grid-template-columns:1fr;}.pm-cover-copy {padding:38px 22px 24px;}.pm-cover-copy h1 {font-size:clamp(4rem,16vw,6.5rem);}.pm-wall {min-height:235px;}.pm-print {grid-template-columns:1fr;}.pm-filter button {padding:0 11px;}.pm-dialog-foot {align-items:flex-start;}}
 @media(prefers-reduced-motion:reduce) {.pm-tape,.pm-frame img.is-loaded {animation:none;}.pm-tilt {transform:none;}.pm-indicator {transition:none;}.pm-wall-toggle {display:none;}}
+
+.pm-wall-strip{display:flex;gap:10px;min-width:112%;animation:pm-wall-drift 18s ease-in-out infinite alternate;animation-play-state:paused}
+.pm-wall-strip:nth-child(2){animation-direction:alternate-reverse}
+.pm-wall-strip>*{width:calc(25% - 8px);flex:none;height:clamp(120px,14vw,225px)}
+.pm-wall[data-running="true"] .pm-wall-strip{animation-play-state:running}
+@keyframes pm-wall-drift{to{transform:translateX(-9%)}}
+@media(prefers-reduced-motion:reduce){.pm-wall-strip{animation:none}}

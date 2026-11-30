@@ -34,8 +34,8 @@ export function Showcase({items}:{items:MediaItem[]}) {
   const groups=chapters.map(chapter=>({...chapter,items:selected.filter(i=>discipline(i)===chapter.key)}));
   const order=view==='chapters' ? groups.flatMap(g=>g.items) : selected;
   const eagerSlugs=new Set(order.slice(0,8).map(i=>i.slug));
-  const posterPool=items.filter(i=>['posters','thumbnails'].includes(i.category));
-  const wall=posterPool.filter(i=>i.featured);
+  const wallSlugs = new Set(['archidraft-app-logo','barakah-hampers-logo','braight-construction-logo','draughtsmanstudio-logo','fs-travels-logo','sg-gravy-logo','vxt-logo','perfume-poster','watches-poster','egg-sweet-poster','barakah-hampers-poster']);
+  const wall = items.filter(item => wallSlugs.has(item.slug) && item.kind === 'image');
   const films=items.filter(i=>i.kind==='video');
   const film=films.find(i=>i.featured && i.aspect>1) || films.find(i=>i.featured) || films[0];
   const disciplines=new Set(items.map(discipline)).size;
@@ -66,7 +66,7 @@ export function Showcase({items}:{items:MediaItem[]}) {
   const viewer=slug && !order.some(i=>i.slug===slug) ? items : order;
   return <article className="pm-lab archive-page">
     <header className="archive-hero">
-      <PosterWall items={wall.length?wall:posterPool}/>
+      <PosterWall items={wall}/>
       <div className="archive-cover-copy"><p className="archive-kicker"><i aria-hidden="true"/> {items.length} pieces <span> / </span> {disciplines} disciplines</p>
         <h1>The design<br/><em>archive.</em></h1>
         <a className="archive-browse" href="#archive-index"><ArrowDown size={17}/> Browse the collection</a>

@@ -151,7 +151,7 @@ export function DashboardView() {
           </div>
 
           <div className="pm-card">
-            <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>AI Arena Queue</div>
+            <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Creative Arena Queue</div>
             <div className="pm-mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 4 }}>
               {m.pendingArenaSubmissions}
             </div>

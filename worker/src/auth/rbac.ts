@@ -12,6 +12,7 @@ export const ROLE_PERMISSIONS: Record<RoleCode, readonly Permission[]> = {
     'society.courses',
     'arena.moderate',
     'cms.write',
+    'talent.decrypt',
     'export.csv',
   ],
   ADMIN: [
@@ -23,6 +24,7 @@ export const ROLE_PERMISSIONS: Record<RoleCode, readonly Permission[]> = {
     'society.courses',
     'arena.moderate',
     'cms.write',
+    'talent.decrypt',
     'export.csv',
   ],
   SOCIETY_REVIEWER: [
@@ -60,6 +62,16 @@ export function getEffectivePermissions(roles: readonly RoleCode[]): Permission[
   return Array.from(out);
 }
 
+export function assertConsoleAuthMethod(signInProvider: string | undefined): void {
+  if (signInProvider && signInProvider !== 'password') {
+    throw new HttpError(
+      403,
+      'AUTH_METHOD_NOT_ALLOWED',
+      'PIXELMINT CONSOLE requires email and password sign-in.'
+    );
+  }
+}
+
 export async function loadAdminContext(c: {
   env: HonoAppEnv['Bindings'];
   get: (key: 'authUser') => HonoAppEnv['Variables']['authUser'];
@@ -71,6 +83,7 @@ export async function loadAdminContext(c: {
   if (!authUser.emailVerified) {
     throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Verified email required for Console access.');
   }
+  assertConsoleAuthMethod(authUser.signInProvider);
 
   const adminAccount = await c.env.DB.prepare(
     'SELECT user_id, status, mfa_enforced FROM admin_accounts WHERE user_id = ?'

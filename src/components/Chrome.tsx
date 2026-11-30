@@ -82,7 +82,7 @@ export function Footer() {
           <h3>Community</h3>
           <Link href="/society">PixelMint Society</Link>
           <Link href="/society/verify">Verify certificate</Link>
-          <Link href="/arena">AI Creative Arena</Link>
+          <Link href="/arena">PixelMint Creative Arena</Link>
           <Link href="/work/archidraft">ARCHI DRAFT Platform</Link>
         </div>
         <div>

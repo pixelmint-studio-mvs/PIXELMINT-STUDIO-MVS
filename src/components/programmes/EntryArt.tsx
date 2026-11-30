@@ -7,7 +7,7 @@ export function EntryArt({titles,sting}:{titles:Record<string,string>;sting?:Med
   const path=(usePathname()||'/').replace(/^\/|\/$/g,'');
   const group=path.split('/')[0];
   const world=group==='arena' || group==='society'?group:'studio';
-  const entry=world!=='studio'?world:path;
+  const entry=path;
   const title=titles[entry];
   return title ? <ProjectIntro key={entry} world={world} title={title} sting={world==='studio'?sting:undefined}/> : null;
 }

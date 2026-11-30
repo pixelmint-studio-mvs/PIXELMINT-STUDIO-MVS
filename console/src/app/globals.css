@@ -34,6 +34,70 @@
   box-sizing: border-box;
 }
 
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    --studio-leaf: url('/brand/cursor-leaf.png') 2 2, default;
+    --studio-leaf-action: url('/brand/cursor-leaf-active.png') 2 2, pointer;
+  }
+
+  @supports (cursor: -webkit-image-set(url('/brand/cursor-leaf.png') 1x, url('/brand/cursor-leaf@2x.png') 2x) 2 2, default) {
+    :root {
+      --studio-leaf: -webkit-image-set(
+        url('/brand/cursor-leaf.png') 1x,
+        url('/brand/cursor-leaf@2x.png') 2x
+      ) 2 2, default;
+      --studio-leaf-action: -webkit-image-set(
+        url('/brand/cursor-leaf-active.png') 1x,
+        url('/brand/cursor-leaf-active@2x.png') 2x
+      ) 2 2, pointer;
+    }
+  }
+
+  @supports (cursor: image-set(url('/brand/cursor-leaf.png') 1x, url('/brand/cursor-leaf@2x.png') 2x) 2 2, default) {
+    :root {
+      --studio-leaf: image-set(
+        url('/brand/cursor-leaf.png') 1x,
+        url('/brand/cursor-leaf@2x.png') 2x
+      ) 2 2, default;
+      --studio-leaf-action: image-set(
+        url('/brand/cursor-leaf-active.png') 1x,
+        url('/brand/cursor-leaf-active@2x.png') 2x
+      ) 2 2, pointer;
+    }
+  }
+
+  :root,
+  :root body,
+  :root dialog,
+  :root dialog::backdrop {
+    cursor: var(--studio-leaf);
+  }
+
+  :root :is(a[href], button:enabled, summary, select:enabled, label[for],
+    label:has(:is(input:is([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select):enabled),
+    [role="button"], [role="tab"], [role="menuitem"], [role="link"],
+    input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="file"], [type="range"]):enabled):not([aria-disabled="true"]) {
+    cursor: var(--studio-leaf-action);
+  }
+
+  :root :is(a[href], button:enabled, summary, select:enabled, label[for],
+    label:has(:is(input:is([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select):enabled),
+    [role="button"], [role="tab"], [role="menuitem"], [role="link"],
+    input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="file"], [type="range"]):enabled):not([aria-disabled="true"]) * {
+    cursor: inherit;
+  }
+
+  :root :is(button, input, select, textarea):disabled,
+  :root [aria-disabled="true"] {
+    cursor: var(--studio-leaf);
+  }
+
+  :root :is(textarea, input:not([type]), input:is([type="text"], [type="email"], [type="search"],
+    [type="password"], [type="tel"], [type="url"], [type="number"]), [contenteditable="true"]):not(:disabled) {
+    cursor: text;
+  }
+}
+
 html,
 body {
   margin: 0;
@@ -115,7 +179,7 @@ textarea {
   color: var(--paper);
   font-weight: 500;
   font-size: 13.5px;
-  cursor: pointer;
+  cursor: var(--studio-leaf-action, pointer);
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
@@ -125,7 +189,7 @@ textarea {
 
 .pm-btn:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: var(--studio-leaf, not-allowed);
 }
 
 .pm-btn-lime {
@@ -233,3 +297,7 @@ table.pm-table th {
     padding: 18px 16px;
   }
 }
+
+.studio-publishing form{display:grid;align-items:start;gap:12px;padding-block:1.2rem;border-top:1px solid #48534c}
+.studio-publishing label{display:grid;gap:5px}.studio-publishing input,.studio-publishing textarea,.studio-publishing select{min-width:0;max-width:100%;padding:.6rem}
+.studio-publishing label:has([type=checkbox]){display:flex;align-items:center;gap:.5rem}.studio-publishing button{justify-self:start}

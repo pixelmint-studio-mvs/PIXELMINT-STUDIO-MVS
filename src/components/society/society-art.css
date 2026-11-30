@@ -47,7 +47,7 @@
 .academy-course-timing {display:flex;gap:clamp(24px,3vw,46px);margin:22px 0 18px}
 .academy-course-timing dt {font-size:.83rem;color:#546151}.academy-course-timing dd {margin:3px 0 0;font-size:1.04rem;font-weight:650}
 .academy-modules {border-block:1px solid var(--academy-line)}
-.academy-modules summary {display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;cursor:pointer;font-weight:600;list-style:none}
+.academy-modules summary {display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;cursor:var(--studio-leaf-action, pointer);font-weight:600;list-style:none}
 .academy-modules summary::-webkit-details-marker {display:none}
 .academy-modules summary::after {content:"+";font:400 1.6rem/1 Geist,Arial,sans-serif}
 .academy-modules[open] summary::after {content:"−"}
@@ -56,7 +56,7 @@
 .academy-course-apply {display:inline-flex;align-items:center;min-height:44px;margin:10px 0 -7px;color:#1b4930;font-size:.96rem;font-weight:650;text-decoration:underline;text-underline-offset:4px}
 .academy-workshops {background:#fff}
 .academy-tabs {display:flex;align-items:center;gap:4px;overflow-x:auto;border-bottom:1px solid var(--academy-line);margin:0 0 20px;padding:4px 0 12px;scrollbar-width:thin}
-.academy-tabs button {white-space:nowrap;font-size:.96rem;font-weight:560;color:#284532;background:transparent;border:1px solid transparent;border-radius:999px;min-height:44px;padding:0 17px;cursor:pointer}
+.academy-tabs button {white-space:nowrap;font-size:.96rem;font-weight:560;color:#284532;background:transparent;border:1px solid transparent;border-radius:999px;min-height:44px;padding:0 17px;cursor:var(--studio-leaf-action, pointer)}
 .academy-tabs button[aria-selected=true] {color:#fff;background:#17432d}.academy-tabs button:hover {border-color:#42694b}
 .academy-exercise {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:#edf0e5;border-radius:8px;overflow:hidden}
 .academy-exercise-picture {position:relative;min-height:310px;aspect-ratio:1.26;align-self:stretch}

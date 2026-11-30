@@ -19,14 +19,21 @@
    - `npx wrangler d1 create pixelmint-studio-db-staging`
 3. Paste returned `database_id` values into `worker/wrangler.toml`.
 4. Apply migrations + initial seed + lossless import of local `community.sqlite`:
-   - `npx wrangler d1 migrations apply pixelmint-studio-db --remote`
+   - `npx wrangler d1 migrations apply pixelmint-studio-db --remote` *(applies `0001..0012`)*
+   - Set non-secret vars in `worker/wrangler.toml`:
+     - `PUBLIC_SITE_URL`, `CONSOLE_URL`, `PUBLIC_VERIFY_BASE_URL`
+     - `OFFICIAL_STUDIO_EMAIL = "pixelmintstudiomvs@gmail.com"`
+     - `EMAIL_FROM` *(must match your Resend-verified DNS domain, e.g. `PixelMint Studio MVS <notifications@yourdomain.com>`)*
    - Set encrypted Worker secrets (never committed to Git):
      - `npx wrangler secret put ACCESS_KEY_PEPPER` (random 64+ hex chars)
+     - `npx wrangler secret put TALENT_INBOX_PRIVATE_KEY` (RSA-OAEP-256 private JWK JSON for sealed `#team` intake)
      - `npx wrangler secret put OWNER_BOOTSTRAP_EMAIL`
      - `npx wrangler secret put TURNSTILE_SECRET_KEY`
-     - `npx wrangler secret put RESEND_API_KEY` *(optional)*
+     - `npx wrangler secret put RESEND_API_KEY`
+     - `npx wrangler secret put RESEND_WEBHOOK_SECRET` *(Svix signing secret for `/api/v1/webhooks/email`)*
      - `npx wrangler secret put SUPABASE_URL` & `SUPABASE_SERVICE_ROLE_KEY` *(if `STORAGE_PROVIDER = "supabase"`)*
-5. Deploy Worker: `npx wrangler deploy`.
+5. Verify DNS SPF/DKIM/DMARC records in Resend and point delivery webhook to `https://<worker>/api/v1/webhooks/email`.
+6. Deploy Worker: `npx wrangler deploy`.
 
 ### B. Firebase Spark Authentication (`pixelmint-studio`)
 1. Create Spark project `pixelmint-studio` under owner account (`mohdanas53n@gmail.com`).
@@ -47,3 +54,10 @@
 - **Local Pre-Rebuild Snapshot**: Preserved untouched under `../.mint-helpers/backups/2026-11-28/`.
 - **Worker Rollback**: `npx wrangler rollback` inside `studio-site/worker/`.
 - **Frontend Rollback**: Promote any previous ready deployment inside Vercel Dashboard for Project A or Project B.
+
+
+### First anniversary campaign
+
+Apply D1 migration `0014_anniversary_orders.sql` before serving the new Worker. Set the Worker's `PUBLIC_SITE_URL` to the official HTTPS public website origin before issuing production cards. Each QR opens `/anniversary/verify/#PM1-...` on that origin. The website and console must both target the same Worker and database. Export and deploy the website, including the verification route, alongside the updated console.
+
+A verified customer places one order through the homepage campaign. An owner opens **Website CMS → Anniversary order register**, checks scope and the agreed service fee with the customer, enters the signed order reference and confirms. Both actions must take place on 5 December 2026 IST. Confirmation issues the card atomically. Customers return to the homepage campaign to view the card, download the PNG or open verification. Owners can record redemption or revoke a card from the register. Cards remain eligible through the end of 5 December 2027 IST unless redeemed or revoked. Prior self-activated records are retained in their original table and never qualify automatically.

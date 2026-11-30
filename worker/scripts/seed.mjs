@@ -204,26 +204,70 @@ export async function seedDatabase(d1, options = {}) {
   }
 
   const localArena = Array.isArray(localProgrammes.arena) ? localProgrammes.arena : [];
+  const arenaRubric = [
+    { id: 'concept', label: 'Original Concept & Brief Fit', weight: 30, max: 30 },
+    { id: 'typography', label: 'Typography & Hierarchy', weight: 25, max: 25 },
+    { id: 'craft', label: 'Visual Craft & Composition', weight: 25, max: 25 },
+    { id: 'clarity', label: 'Communication & Clarity', weight: 20, max: 20 },
+  ];
+  const arenaAllowedTools = [
+    'Figma',
+    'Adobe Illustrator & Photoshop',
+    'Affinity Designer / Photo',
+    'Procreate / Digital Painting',
+    'Blender (manual geometry)',
+    'Photography & Hand Illustration',
+  ];
+  const arenaDeliverables = [
+    'Final poster artwork (PNG, JPEG, or WebP up to 5 MB)',
+    'Creative process description',
+    'Tools & licensed-assets disclosure (no generative AI)',
+    'Optional source or case-study reference link',
+  ];
+  const arenaRulesMd =
+    '100% human-created, human-judged competition. Generative AI imagery, AI layouts, and automated final artwork are strictly prohibited. Disclose design software and any third-party licensed assets used.';
+
+  const arenaStartsAt = '2026-11-01T00:00:00.000Z';
+  const arenaEndsAt = '2027-03-31T18:29:59.000Z';
+
   for (const ch of localArena) {
     statements.push(
       d1
         .prepare(
           `INSERT INTO arena_challenges
-           (id, slug, title, description, category, status, briefs_json, created_at, updated_at)
-           VALUES (?, ?, ?, ?, 'Visual Design & AI', ?, ?, ?, ?)
+           (id, slug, title, description, category, rules_md, judging_criteria_json, status, starts_at, ends_at,
+            briefs_json, timezone, allowed_tools_json, deliverables_json, policy_version, human_only_enforced, created_at, updated_at)
+           VALUES (?, ?, ?, ?, 'Visual Design & Brand Craft', ?, ?, ?, ?, ?, ?, 'Asia/Kolkata', ?, ?, '2026-11-arena-human-v1', 1, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
              title = excluded.title,
+             description = excluded.description,
+             category = excluded.category,
+             rules_md = excluded.rules_md,
+             judging_criteria_json = excluded.judging_criteria_json,
              status = excluded.status,
+             starts_at = COALESCE(arena_challenges.starts_at, excluded.starts_at),
+             ends_at = COALESCE(arena_challenges.ends_at, excluded.ends_at),
              briefs_json = excluded.briefs_json,
+             timezone = excluded.timezone,
+             allowed_tools_json = excluded.allowed_tools_json,
+             deliverables_json = excluded.deliverables_json,
+             policy_version = excluded.policy_version,
+             human_only_enforced = excluded.human_only_enforced,
              updated_at = excluded.updated_at`
         )
         .bind(
           ch.id,
           ch.id,
           ch.name,
-          'AI Creative Arena open visual challenge with assigned editorial briefs and human moderation.',
+          'PixelMint Creative Arena human-created visual design challenge with assigned briefs and transparent rubric judging.',
+          arenaRulesMd,
+          JSON.stringify(arenaRubric),
           ch.open ? 'open' : 'closed',
+          ch.starts ?? arenaStartsAt,
+          ch.ends ?? arenaEndsAt,
           JSON.stringify(ch.briefs ?? []),
+          JSON.stringify(arenaAllowedTools),
+          JSON.stringify(arenaDeliverables),
           ts,
           ts
         )
@@ -238,7 +282,7 @@ export async function seedDatabase(d1, options = {}) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { createNodeD1Database, applyMigrationsToD1 } = await import('../test/d1-shim.mjs');
   const dbPath = path.resolve(import.meta.dirname, '..', '.wrangler', 'local-seed-preview.sqlite');
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });

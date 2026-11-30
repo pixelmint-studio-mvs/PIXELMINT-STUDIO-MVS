@@ -225,8 +225,19 @@ All IDs use cryptographically random UUID v4 strings (`TEXT PRIMARY KEY`). All t
   - `created_at TEXT NOT NULL`
 
 ### `0010_member_handles.sql` — Unique Student & Arena Domain Handles (`@pms`)
-- `enrollments.student_handle TEXT` + partial `UNIQUE INDEX idx_enrollments_student_handle ON enrollments(student_handle) WHERE student_handle IS NOT NULL` *(non-auth `stu-xxxxx@pms` student directory handle)*
-- `arena_registrations.arena_handle TEXT` + partial `UNIQUE INDEX idx_arena_registrations_handle ON arena_registrations(arena_handle) WHERE arena_handle IS NOT NULL` *(non-auth `arena-xxxxx@pms` entrant & safe public exhibition credit handle)*
+- `enrollments.student_handle TEXT` + `UNIQUE INDEX idx_enrollments_student_handle ON enrollments(student_handle)` *(non-auth `stu-xxxxx@pms` student directory handle)*
+- `arena_registrations.arena_handle TEXT` + `UNIQUE INDEX idx_arena_registrations_handle ON arena_registrations(arena_handle)` *(non-auth `arena-xxxxx@pms` entrant & safe public exhibition credit handle)*
+
+### `0011_outbox_arena_society_v2.sql` — Transactional Outbox, Webhooks, Auto-Certs & Human Arena V2
+- `email_outbox`: `id`, `idempotency_key UNIQUE`, `recipient_email`, `recipient_type`, `user_id`, `notification_id`, `programme`, `template_name`, `subject`, `html_body`, `text_body`, `reply_to`, `status` (`queued` | `captured_local` | `sent` | `delivered` | `bounced` | `complained` | `failed` | `suppressed`), `attempts`, `next_retry_at`, `provider`, `provider_message_id`, `last_error`, `metadata_json`, `created_at`, `updated_at`, `sent_at`.
+- `email_webhook_events`: `event_id PRIMARY KEY` *(idempotent webhook replay guard)*, `provider`, `event_type`, `provider_message_id`, `outbox_id`, `payload_json`, `received_at`.
+- **Society extensions**: `cohorts.seat_limit`, `cohorts.timezone`; `enrollments.policy_version`, `policy_accepted_at`, `admitted_at`, `waitlist_state`, `last_activity_at`; `idx_student_access_keys_one_active` *(partial unique index ensuring <=1 active `PMS-STU-` key per enrollment)*; `certificates.auto_issued`, `issued_reason`.
+- **Human-created Arena V2**: `arena_challenges.timezone`, `allowed_tools_json`, `deliverables_json`, `policy_version`, `human_only_enforced`; `arena_registrations.policy_version` *(legacy records kept as `2026-11-arena-legacy-v0`)*, `policy_accepted_at`, `human_only_accepted`; `arena_submissions.tools_used`, `licensed_assets_disclosure`, `human_created_confirmed`, `submission_state` (`draft` | `submitted` | `locked` | `withdrawn`), `submission_version`, `appeal_note`, `appeal_status`, `appeal_at`, `appeal_response`, `withdrawn_at`; `arena_reviews.jury_private_notes`, `entrant_feedback`, `rubric_breakdown_json`.
+- **Intake policy audit**: `policy_version` and `policy_accepted_at` on `contact_inquiries` and `talent_applications`.
+
+### `0012_review_fixes.sql` — Arena Citations & Superseded Certificate Registry
+- `arena_results.jury_citation TEXT`: Optional published jury citation rendered alongside winning work (strictly separated from private `jury_private_notes`).
+- `superseded_certificates(certificate_number PRIMARY KEY, current_certificate_id REFERENCES certificates(id), superseded_at)`: Preserves rotated prior certificate numbers so `/public/society/verify` cleanly returns `Superseded` + replacement pointer.
 
 ---
 
@@ -236,7 +247,7 @@ All IDs use cryptographically random UUID v4 strings (`TEXT PRIMARY KEY`). All t
   1. **Enrollment Submit**: create `users`/`user_profiles` (if first submission) + insert `enrollments` (`UNIQUE(user_id, cohort_id)`) + write `audit_logs` + `student_notifications`.
   2. **Key Issuance / Reissue / Lost-Key Recovery**: `UPDATE student_access_keys SET status = 'revoked'` + `INSERT INTO student_access_keys` + `INSERT INTO audit_logs` + `INSERT INTO student_notifications`.
   3. **Exam Submission / Grading**: verify `submitted_at_ms IS NULL` + score answers server-side from `exam_questions.correct_index` + `UPDATE exam_attempts SET submitted_at_ms, score_pct, passed` + `UPDATE enrollments SET status = 'Exam Completed'` + `INSERT INTO student_notifications`.
-  4. **Certificate Issuance**: assert `enrollments.status = 'Enrolled'` (or `'Completed'`), assert required lessons & assessments approved, verify no existing `Valid` certificate row, `INSERT INTO certificates` + `UPDATE enrollments SET status = 'Certificate Issued'` + `INSERT INTO audit_logs`.
+  4. **Certificate Issuance & Crash Recovery**: single-batch `INSERT INTO certificates ON CONFLICT(enrollment_id) DO NOTHING`, `UPDATE enrollments SET status = 'Certificate Issued'`, deterministic-ID `student_notifications`, `audit_logs`, and `email_outbox` (`ON CONFLICT DO NOTHING`) resolving against the committed `certificates` row so partial crashes recover cleanly and simultaneous requests produce strictly 1 certificate & 1 notification.
 - **Soft Deletion / Archival**: `users`, `enrollments`, `application_documents`, `certificates`, `arena_submissions`, and `audit_logs` use `archived_at` timestamps and `ON DELETE RESTRICT` to prevent accidental historical data loss.
 
 ---

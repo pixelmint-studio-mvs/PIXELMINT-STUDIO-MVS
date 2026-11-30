@@ -1,3 +1,4 @@
+import { StudioCopy } from './StudioCopy';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight, BookOpen, Plus, MessagesSquare, Trophy } from 'lucide-react';
@@ -57,8 +58,8 @@ export function Intro({
 }) {
   return <section className="intro wrap">
     <Label>{label}</Label>
-    <h1>{title}</h1>
-    {body && <p>{body}</p>}
+    <h1><StudioCopy slot="title">{title}</StudioCopy></h1>
+    {body && <p><StudioCopy slot="intro">{body}</StudioCopy></p>}
     {children}
   </section>;
 }
@@ -126,10 +127,10 @@ export function ProjectCard({
   </Link>;
 }
 export function Upcoming() {
-  return <section className="section surface">
+  return <section className="section surface" id="upcoming-projects" aria-label="Upcoming projects">
     <div className="wrap upcoming">
       <div>
-        <Label>Upcoming project</Label>
+        <Label>Upcoming projects</Label>
         <h2>ARCHI<br /><em>DRAFT.</em></h2>
       </div>
       <div>
@@ -140,6 +141,14 @@ export function Upcoming() {
         <p>{upcoming.description}</p>
         <Button href="/work/archi-draft" secondary>Explore the project <Plus size={15} /></Button>
       </div>
+      <ul className="upcoming-list" aria-label="More upcoming projects">
+        <li className="upcoming-bot">
+          <Image src="/projects/pixmint-bot-mascot.webp" width={96} height={96}
+            alt="PIXMINT BOT mascot with mint-green eyes and a leaf emblem" />
+          <div><h3>PIXMINT BOT</h3><span>AI assistant · In development</span></div>
+        </li>
+        <li><div><h3>Project to be announced</h3><span>Details to follow</span></div></li>
+      </ul>
     </div>
   </section>;
 }
@@ -148,7 +157,7 @@ export function Pillars() {
   return <section className="service-index" aria-labelledby="service-index-title">
     <div className="wrap service-spread">
       <div>
-        <h2 id="service-index-title">What we <em>make.</em></h2>
+        <h2 id="service-index-title"><StudioCopy slot="services">What we <em>make.</em></StudioCopy></h2>
         <ExploreServicesButton />
       </div>
       <div className="service-list">
@@ -167,7 +176,7 @@ export function Process() {
     <div className="wrap split">
       <div>
         <Label>Our process</Label>
-        <h2>From first idea<br />to launch.</h2>
+        <h2><StudioCopy slot="process">From first idea<br />to launch.</StudioCopy></h2>
       </div>
       <div className="accordions">{steps.map(([n, b, d], i) => <details key={n} open={i === 0}>
           <summary>
@@ -186,24 +195,24 @@ export function Communities() {
     {
       slug: 'society',
       name: 'PixelMint Society',
-      category: 'Learning community',
+      category: 'Structured learning studio',
       icon: BookOpen,
-      description: 'Build your creative and technical skills through structured learning tracks.',
+      description: 'Apply, complete the entrance exam, follow guided design & engineering tracks, and earn verifiable certificates.',
       action: 'Explore Society'
     },
     {
       slug: 'arena',
-      name: 'AI Creative Arena',
-      category: 'Creative competition',
+      name: 'PixelMint Creative Arena',
+      category: 'Human-created juried exhibition',
       icon: Trophy,
-      description: 'Create. Compete. Get Recognized. Explore briefs and share original work.',
+      description: '100% human-created, human-judged design briefs with published rubric feedback and curated gallery showcases.',
       action: 'Explore Arena'
     }
   ];
   return <section id="community" className="section community-invite" aria-labelledby="community-heading">
     <div className="wrap">
       <Label>PixelMint community</Label>
-      <h2 id="community-heading">Create <em>with us.</em></h2>
+      <h2 id="community-heading"><StudioCopy slot="community">Create <em>with us.</em></StudioCopy></h2>
       <div className="community-portals">
         {programmes.map(({ slug, name, category, icon: Icon, description, action }) => (
           <Link key={slug} className={`community-portal community-portal--${slug}`} href={`/${slug}/`}

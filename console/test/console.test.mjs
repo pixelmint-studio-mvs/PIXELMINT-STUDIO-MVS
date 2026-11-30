@@ -41,6 +41,7 @@ test('console source contains zero hardcoded credentials, eval, or unsafe token 
     assert.ok(!/dangerouslySetInnerHTML/.test(content), `Found dangerouslySetInnerHTML in ${file}`);
     assert.ok(!/SUPABASE_SERVICE_ROLE_KEY|ACCESS_KEY_PEPPER|TURNSTILE_SECRET_KEY|RESEND_API_KEY/.test(content), `Found server secret reference in ${file}`);
     assert.ok(!/\?token=|\?auth=/.test(content), `Found query-string token usage in ${file}`);
+    assert.ok(!/GoogleAuthProvider|signInWithPopup/.test(content), `Google OAuth must remain disabled in Console (${file})`);
   }
 });
 

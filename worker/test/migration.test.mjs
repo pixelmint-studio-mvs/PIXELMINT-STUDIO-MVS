@@ -180,8 +180,70 @@ test('lossless SQLite migration on isolated temp copy preserves counts, idempote
     assert.ok(body.enrollments.every((e) => e.status === 'Exam Completed'));
     assert.ok(body.enrollments.every((e) => /^stu-[a-z2-9]{5}@pms$/.test(e.student_handle)));
     assert.equal(body.examAttempts.length, expectedSocCountForEmail);
+
+    // Confirm historical Arena registrations keep legacy policy marker after 0011 upgrade
+    const migArenaRows = (await d1.prepare('SELECT policy_version, human_only_accepted FROM arena_registrations').all()).results ?? [];
+    assert.ok(migArenaRows.every((r) => r.policy_version === '2026-11-arena-legacy-v0' && r.human_only_accepted === 0));
   } finally {
     d1.close();
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('Migration 0011 schema constraints and isolated SQLite backup/restore rehearsal', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pixelmint-restore-'));
+  const primaryDbPath = path.join(tempDir, 'primary.sqlite');
+  const backupDbPath = path.join(tempDir, 'backup-copy.sqlite');
+
+  const d1Primary = createNodeD1Database(primaryDbPath);
+  try {
+    const applied = applyMigrationsToD1(d1Primary, MIGRATIONS_DIR);
+    assert.equal(applied.length, 14);
+
+    const ts = new Date().toISOString();
+    await d1Primary.prepare(
+      `INSERT INTO email_outbox
+       (id, idempotency_key, recipient_email, recipient_type, programme, template_name, subject, html_body, text_body, reply_to, status, created_at, updated_at)
+       VALUES ('out-1', 'idem-unique-1', 'student@example.com', 'student', 'society', 'receipt', 'Subject', '<p>Hi</p>', 'Hi', 'pixelmintstudiomvs@gmail.com', 'captured_local', ?, ?)`
+    ).bind(ts, ts).run();
+
+    await assert.rejects(
+      () =>
+        d1Primary.prepare(
+          `INSERT INTO email_outbox
+           (id, idempotency_key, recipient_email, recipient_type, programme, template_name, subject, html_body, text_body, reply_to, status, created_at, updated_at)
+           VALUES ('out-2', 'idem-unique-1', 'student@example.com', 'student', 'society', 'receipt', 'Subject', '<p>Hi</p>', 'Hi', 'pixelmintstudiomvs@gmail.com', 'captured_local', ?, ?)`
+        ).bind(ts, ts).run(),
+      /UNIQUE constraint failed/i
+    );
+
+    await d1Primary.prepare(
+      `INSERT INTO email_webhook_events (event_id, provider, event_type, outbox_id, payload_json, received_at)
+       VALUES ('evt-1', 'resend', 'email.delivered', 'out-1', '{}', ?)`
+    ).bind(ts).run();
+
+    await assert.rejects(
+      () =>
+        d1Primary.prepare(
+          `INSERT INTO email_webhook_events (event_id, provider, event_type, outbox_id, payload_json, received_at)
+           VALUES ('evt-1', 'resend', 'email.delivered', 'out-1', '{}', ?)`
+        ).bind(ts).run(),
+      /UNIQUE constraint failed/i
+    );
+  } finally {
+    d1Primary.close();
+  }
+
+  // Backup file copy -> restore into fresh D1 instance and verify counts
+  fs.copyFileSync(primaryDbPath, backupDbPath);
+  const d1Restored = createNodeD1Database(backupDbPath);
+  try {
+    const outboxCnt = (await d1Restored.prepare('SELECT COUNT(*) AS cnt FROM email_outbox').first()).cnt;
+    const webhookCnt = (await d1Restored.prepare('SELECT COUNT(*) AS cnt FROM email_webhook_events').first()).cnt;
+    assert.equal(outboxCnt, 1);
+    assert.equal(webhookCnt, 1);
+  } finally {
+    d1Restored.close();
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 });

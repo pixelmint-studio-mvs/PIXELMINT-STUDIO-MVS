@@ -15,12 +15,12 @@ export const society = {
   ],
   mentors:[['Mohammed Anas','Lead Mentor and Founder','Full-stack development, AI engineering and system architecture.'],['PixelMint Design Faculty','Design mentors','Canva, Figma, interface design and visual identity.'],['Industry Mentor','IT professional','Software engineering practice and career guidance.']],
   faq:[
-    ['Who can join?','Students and aspiring creators can apply during an open intake. Selection follows the entrance assessment and team review.'],
-    ['How does selection work?','Register, take the timed assessment and check your private application status for the team’s decision.'],
-    ['What certificate will I receive?','Learners who complete the course requirements receive a free Society certificate with a registry reference.'],
-    ['How do live classes and payment work?','Live classes are optional. The team activates access after verifying the UPI payment for your chosen course.'],
-    ['What computer do I need?','Use a laptop or desktop with a current browser and a reliable internet connection for the test and practical work.'],
-    ['How do I verify a certificate?','Enter its reference on the Society verification page to check the issuing record.']
+    ['How do I check admission and what to do next?','Sign in on the Society status or portal page. The top card immediately tells you your admission status, Student ID (stu-xxxxx@pms), where you left off, and your single next step.'],
+    ['How does selection and the entrance exam work?','Register for an open cohort and complete the server-timed 30-question exam (15 minutes, one attempt). Your answers save as you progress and closing/reloading resumes the same active deadline.'],
+    ['What if I lose my Student Access Key (PMS-STU-)?','Sign in with your verified email and click Recover / Rotate lost key inside the Student Portal. Your prior key is immediately revoked and replaced—never sent over plain email.'],
+    ['When does my certificate issue and how is it verified?','Your verifiable PDF/QR certificate is issued automatically once all published lessons are completed and all required deliverables are approved. Anyone can check a reference on /society/verify/ (revoked records hide holder details).'],
+    ['How do live classes and payment work?','Core Society courses, materials, and certificates are completely free (₹0). Optional live sessions activate only after an administrator verifies your UPI payment reference.'],
+    ['Who can see my documents and progress?','Each student account is strictly isolated by verified Firebase UID and server ownership checks; no other student can inspect your applications, keys, exam attempts, or files.']
   ]
 } as const;
 

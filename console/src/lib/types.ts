@@ -16,6 +16,7 @@ export type Permission =
   | 'society.courses'
   | 'arena.moderate'
   | 'cms.write'
+  | 'talent.decrypt'
   | 'export.csv';
 
 export interface AdminSession {
@@ -163,6 +164,21 @@ export interface ArenaSubmissionAdminRow {
   title: string;
   description: string;
   ai_disclosure: string;
+  tools_used?: string | null;
+  licensed_assets_disclosure?: string | null;
+  human_created_confirmed?: number;
+  submission_state?: string | null;
+  submission_version?: number | null;
+  appeal_note?: string | null;
+  appeal_status?: string | null;
+  appeal_response?: string | null;
+  policy_version?: string | null;
+  latest_review?: {
+    decision: string;
+    entrant_feedback: string | null;
+    jury_private_notes: string | null;
+    rubric_breakdown_json: string | null;
+  } | null;
   reference_url: string | null;
   mime_type: string;
   size_bytes: number;

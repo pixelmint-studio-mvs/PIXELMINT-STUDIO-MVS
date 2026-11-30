@@ -20,8 +20,8 @@ export function ArenaCover({status,children}: {status:string;children?:ReactNode
     </picture>
     <div className="arena-art-cover-body"><div className="arena-art-copy">
       <div className="arena-art-entry"><span>Free to enter</span><span>{statusText}</span></div>
-      <h1><span>PixelMint AI</span>Creative <em>Arena</em></h1>
-      <p>Turn an idea into a visual experience using AI, creativity, and design.</p>
+      <h1><span>PixelMint</span>Creative <em>Arena</em></h1>
+      <p>100% human-created, human-judged visual design competition. Original craft, clear briefs, thoughtful critique.</p>
       <div className="arena-art-actions"><Link href="/arena/register/">{accepting?'Register for the Arena':'Registration details'}</Link>
         <a href="#challenges">Explore the themes</a></div>
       {children}
@@ -78,7 +78,7 @@ export function ArenaStudies() {
     setSelected(current=>current===null?null:(current+offset+arenaStudies.length)%arenaStudies.length);
   }
   return <section id="arena-studies" className="arena-studies" aria-labelledby="arena-studies-title">
-    <div className="arena-art-section-head"><h2 id="arena-studies-title">Concept studies</h2><p>Six AI-generated visual studies made for the Arena. Open a study to see how light, material and composition carry an idea.</p></div>
+    <div className="arena-art-section-head"><h2 id="arena-studies-title">Visual studies</h2><p>Six curated composition studies made for the Arena. Open a study to examine how light, material and hierarchy carry an idea.</p></div>
     <div className="arena-study-grid">{arenaStudies.map((item,index)=><figure key={item.image}>
       <button type="button" aria-haspopup="dialog" aria-label={'Open '+item.title+' study'}
         onClick={event=>{opener.current=event.currentTarget;setSelected(index);}}>

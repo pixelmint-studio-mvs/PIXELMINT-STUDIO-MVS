@@ -12,7 +12,8 @@ export function Preloader() {
     try {
       if (
         sessionStorage.getItem('pm-preloader-v1') ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        Boolean(window.location.hash)
       ) {
         node.dataset.stage = 'done';
         return;

@@ -1,5 +1,7 @@
 'use client';
 
+import { StudioCopy } from './StudioCopy';
+import { AppNames } from '@/components/AppIcons';
 import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { 
   ArrowUpRight, 
@@ -10,8 +12,30 @@ import {
   Sparkles,
   ExternalLink
 } from 'lucide-react';
-import { team } from '@/config/site';
+import Script from 'next/script';
+import { team, studio } from '@/config/site';
+import { communityApi, isWorkerApiMode } from '@/components/programmes/client-api';
+import { sealTalentApplication } from '@/lib/talent-crypto';
 import './team-section.css';
+
+interface TurnstileWidgetApi {
+  render: (
+    container: string | HTMLElement,
+    options: {
+      sitekey: string;
+      theme?: 'dark' | 'light' | 'auto';
+      callback?: (token: string) => void;
+      'expired-callback'?: () => void;
+      'error-callback'?: () => void;
+    }
+  ) => string;
+  reset: (widgetId?: string) => void;
+}
+
+const talentTurnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
+function getTurnstileApi(): TurnstileWidgetApi | undefined {
+  return (window as Window & { turnstile?: TurnstileWidgetApi }).turnstile;
+}
 
 interface MemberIdentityMeta {
   index: string;
@@ -55,17 +79,63 @@ const memberIdentityMap: Record<string, MemberIdentityMeta> = {
 export function StudioTeam() {
   const [modalOpen, setModalOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitReference, setSubmitReference] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [applicantName, setApplicantName] = useState('');
   const [applicantEmail, setApplicantEmail] = useState('');
   const [applicantRole, setApplicantRole] = useState('UI/UX & Product Design');
   const [applicantPortfolio, setApplicantPortfolio] = useState('');
   const [applicantMessage, setApplicantMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileReady, setTurnstileReady] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileExpired, setTurnstileExpired] = useState(false);
+  const turnstileWidgetRef = useRef<string | null>(null);
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const resetTurnstileWidget = () => {
+    setTurnstileToken('');
+    if (turnstileWidgetRef.current) {
+      getTurnstileApi()?.reset(turnstileWidgetRef.current);
+    }
+  };
+
+  useEffect(() => {
+    if (!modalOpen || submitted || !talentTurnstileSiteKey) return;
+    const container = turnstileContainerRef.current;
+    const api = getTurnstileApi();
+    if (!container || !api) return;
+    if (turnstileWidgetRef.current) return;
+
+    container.innerHTML = '';
+    turnstileWidgetRef.current = api.render(container, {
+      sitekey: talentTurnstileSiteKey,
+      theme: 'dark',
+      callback: (token: string) => {
+        setTurnstileToken(token);
+        setTurnstileExpired(false);
+        setSubmitError('');
+      },
+      'expired-callback': () => {
+        setTurnstileToken('');
+        setTurnstileExpired(true);
+        setSubmitError('Verification expired — complete the challenge again to send. Your typed answers have been kept.');
+      },
+      'error-callback': () => {
+        setTurnstileToken('');
+        setSubmitError('Verification check could not complete. Please retry below — your typed answers have been kept.');
+      },
+    });
+  }, [modalOpen, submitted, turnstileReady]);
 
   const closeModal = () => {
     setModalOpen(false);
     setSubmitted(false);
+    setSubmitError('');
+    setTurnstileExpired(false);
+    turnstileWidgetRef.current = null;
+    setTurnstileToken('');
   };
 
   useEffect(() => {
@@ -97,56 +167,95 @@ export function StudioTeam() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitting(true);
+    setSubmitError('');
 
     const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(formData.entries());
-    const email = String(data.email || applicantEmail || '');
-    const name = String(data.name || applicantName || '');
-    const role = String(data.role || applicantRole);
-    const portfolio = String(data.portfolio || applicantPortfolio || '');
-    const message = String(data.message || applicantMessage || '');
-    const timestamp = new Date().toISOString();
+    const email = String(data.email || applicantEmail || '').trim();
+    const name = String(data.name || applicantName || '').trim();
+    const role = String(data.role || applicantRole).trim();
+    const portfolio = String(data.portfolio || applicantPortfolio || '').trim();
+    const message = String(data.message || applicantMessage || '').trim();
+    const challengeToken = String(turnstileToken || data['cf-turnstile-response'] || '').trim();
 
-    // 1. Local storage backup
-    try {
-      const existing = JSON.parse(localStorage.getItem('pixelmint_talent_applications') || '[]');
-      existing.push({ ...data, submittedAt: timestamp });
-      localStorage.setItem('pixelmint_talent_applications', JSON.stringify(existing));
-    } catch {
-      // ignore
+    if (!name || !email || !portfolio) {
+      setSubmitting(false);
+      setSubmitError('Please fill in your full name, email address, and portfolio URL.');
+      return;
     }
 
-    // 2. Dispatch to studio inbox: pixelmintstudiomvs@gmail.com
-    try {
-      const payload = {
-        _subject: `[PixelMint Talent] New Application: ${name} (${role})`,
-        _replyto: email,
-        _template: 'table',
-        _captcha: 'false',
-        studio: 'PixelMint Studio MVS',
-        recipient: 'pixelmintstudiomvs@gmail.com',
-        endpoint: 'https://formsubmit.co/el/furapi',
-        applicantName: name,
-        applicantEmail: email,
-        primaryDiscipline: role,
-        portfolioUrl: portfolio,
-        coverNote: message || '(No cover note provided)',
-        submissionTimestamp: new Date().toLocaleString('en-US', { timeZoneName: 'short' }),
-      };
+    if (talentTurnstileSiteKey && !challengeToken) {
+      setSubmitting(false);
+      setSubmitError(
+        turnstileExpired
+          ? 'Verification expired — complete the challenge below and submit again. Your typed answers remain intact.'
+          : 'Complete the security verification below before submitting.'
+      );
+      return;
+    }
 
-      await fetch('https://formsubmit.co/ajax/pixelmintstudiomvs@gmail.com', {
+    if (!isWorkerApiMode()) {
+      setSubmitting(false);
+      setSubmitError(
+        `Private Worker API is offline in this preview. Send your application directly to ${studio.email}.`
+      );
+      return;
+    }
+
+    const clientRef = `TAL-${new Date().getFullYear()}-${
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().slice(0, 8).toUpperCase()
+        : String(Date.now()).slice(-8)
+    }`;
+
+    try {
+      const { envelope } = await sealTalentApplication(communityApi, {
+        roleId: role.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+        roleTitle: role,
+        name,
+        email,
+        portfolioUrl: portfolio,
+        note: message || `Talent application for ${role}`,
+        submittedAt: new Date().toISOString(),
+      });
+
+      const response = await fetch(`${communityApi}/public/talent`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          reference: clientRef,
+          envelope,
+          turnstileToken: challengeToken || undefined,
+        }),
       });
+      const result = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        reference?: string;
+        error?: string | { message?: string };
+      };
+      if (!response.ok || !result.ok) {
+        const msg =
+          typeof result.error === 'string'
+            ? result.error
+            : result.error?.message || `Unable to deliver talent intake (${response.status}).`;
+        throw new Error(msg);
+      }
+
+      setSubmitReference(result.reference || clientRef);
+      setSubmitted(true);
+      setTurnstileExpired(false);
+      resetTurnstileWidget();
     } catch (err) {
-      console.warn('Network delivery fallback:', err);
+      const msg = err instanceof Error ? err.message : 'Unable to reach PixelMint Studio intake.';
+      setSubmitError(
+        `${msg} Your answers are preserved below — please retry or email ${studio.email}.`
+      );
+      resetTurnstileWidget();
     } finally {
       setSubmitting(false);
-      setSubmitted(true);
     }
   };
 
@@ -163,7 +272,7 @@ export function StudioTeam() {
               <span>The Studio Roster — People Behind the Pixel</span>
             </div>
             <h2 id="studio-roster-heading">
-              Meet the <em>studio.</em>
+              <StudioCopy slot="team">Meet the <em>studio.</em></StudioCopy>
             </h2>
           </div>
           <div className="roster-header-meta">
@@ -180,7 +289,7 @@ export function StudioTeam() {
           {/* =================================================================
              A. FOUNDER — FEATURED EDITORIAL IDENTITY ANCHOR (01)
              ================================================================= */}
-          <aside className="founder-anchor">
+          <div className="founder-anchor">
             <article className="founder-identity-frame">
               {/* Technical Top Bar */}
               <div className="founder-top-meta">
@@ -259,7 +368,7 @@ export function StudioTeam() {
               <ul className="roster-tags-list" aria-label="Founder expertise">
                 {founder.tags.map((tag) => (
                   <li key={tag} className="roster-tag-item">
-                    {tag}
+                    <AppNames text={tag}/>
                   </li>
                 ))}
               </ul>
@@ -288,12 +397,12 @@ export function StudioTeam() {
                 ))}
               </div>
             </article>
-          </aside>
+          </div>
 
           {/* =================================================================
              B. CORE TEAM — EDITORIAL MEMBER DIRECTORY (02, 03, 04)
              ================================================================= */}
-          <main className="roster-stack">
+          <div className="roster-stack">
             {members.map((member) => {
               const meta = memberIdentityMap[member.name] || {
                 index: '02',
@@ -413,7 +522,7 @@ export function StudioTeam() {
 
                             {/* Elevated Overlapping Interface Card Frame */}
                             <rect x="130" y="26" width="150" height="64" rx="6" fill="rgba(20, 36, 27, 0.88)" stroke="#17b76d" strokeWidth="1.2" />
-                            <rect x="130" y="26" width="150" height="15" rx="6 6 0 0" fill="rgba(23, 183, 109, 0.16)" />
+                            <rect x="130" y="26" width="150" height="15" rx="4" fill="rgba(23, 183, 109, 0.16)" />
                             {/* Window Controls */}
                             <circle cx="142" cy="34" r="2" fill="#c6f432" />
                             <circle cx="149" cy="34" r="2" fill="#14c575" />
@@ -448,8 +557,8 @@ export function StudioTeam() {
                             <line x1="25" y1="88" x2="295" y2="88" stroke="rgba(52, 55, 47, 0.45)" strokeWidth="1" strokeDasharray="3 3" />
 
                             {/* Labels */}
-                            <text x="25" y="15" fill="#7fa189" fontSize="6" fontFamily="var(--mono)">TIER 01 // CLIENT EDGE</text>
-                            <text x="25" y="102" fill="#7fa189" fontSize="6" fontFamily="var(--mono)">TIER 03 // GCP & RUNTIME</text>
+                            <text x="25" y="15" fill="#b3b6ad" fontSize="6" fontFamily="var(--mono)">TIER 01 // CLIENT EDGE</text>
+                            <text x="25" y="102" fill="#b3b6ad" fontSize="6" fontFamily="var(--mono)">TIER 03 // WORKER &amp; D1</text>
 
                             {/* Circuit Traces with 90° bends */}
                             <path d="M 55,22 L 55,55 L 135,55" fill="none" stroke="#17b76d" strokeWidth="1.5" />
@@ -459,30 +568,30 @@ export function StudioTeam() {
 
                             {/* Circuit Nodes */}
                             <circle cx="55" cy="22" r="3.5" fill="#17b76d" />
-                            <text x="55" y="32" textAnchor="middle" fill="#7fa189" fontSize="5.5" fontFamily="var(--mono)">EDGE</text>
+                            <text x="55" y="32" textAnchor="middle" fill="#b3b6ad" fontSize="5.5" fontFamily="var(--mono)">EDGE</text>
 
                             <circle cx="135" cy="22" r="3.5" fill="#17b76d" />
-                            <text x="135" y="32" textAnchor="middle" fill="#7fa189" fontSize="5.5" fontFamily="var(--mono)">API_GW</text>
+                            <text x="135" y="32" textAnchor="middle" fill="#b3b6ad" fontSize="5.5" fontFamily="var(--mono)">API_GW</text>
 
                             <circle cx="215" cy="22" r="3.5" fill="#17b76d" />
-                            <text x="215" y="32" textAnchor="middle" fill="#7fa189" fontSize="5.5" fontFamily="var(--mono)">CLOUD_RUN</text>
+                            <text x="215" y="32" textAnchor="middle" fill="#b3b6ad" fontSize="5.5" fontFamily="var(--mono)">CF_WORKER</text>
 
                             {/* Central Compute Node */}
-                            <rect x="127" y="47" width="16" height="16" rx="3" fill="#0c1912" stroke="#c6f432" strokeWidth="1.5" />
+                            <rect x="127" y="47" width="16" height="16" rx="3" fill="#0b0b0c" stroke="#c6f432" strokeWidth="1.5" />
                             <circle cx="135" cy="55" r="3" fill="#c6f432" />
                             <text x="135" y="43" textAnchor="middle" fill="#c6f432" fontSize="6.5" fontWeight="600" fontFamily="var(--mono)">CORE.COMPUTE</text>
 
                             <circle cx="215" cy="55" r="4" fill="#14c575" />
-                            <text x="215" y="46" textAnchor="middle" fill="#14c575" fontSize="6" fontFamily="var(--mono)">SVC_MESH</text>
+                            <text x="215" y="46" textAnchor="middle" fill="#14c575" fontSize="6" fontFamily="var(--mono)">AUTH_GATE</text>
 
                             <circle cx="135" cy="88" r="3.5" fill="#17b76d" />
-                            <text x="135" y="99" textAnchor="middle" fill="#7fa189" fontSize="5.5" fontFamily="var(--mono)">POSTGRES</text>
+                            <text x="135" y="99" textAnchor="middle" fill="#b3b6ad" fontSize="5.5" fontFamily="var(--mono)">D1_SQLITE</text>
 
                             <circle cx="215" cy="88" r="3.5" fill="#17b76d" />
-                            <text x="215" y="99" textAnchor="middle" fill="#7fa189" fontSize="5.5" fontFamily="var(--mono)">REDIS</text>
+                            <text x="215" y="99" textAnchor="middle" fill="#b3b6ad" fontSize="5.5" fontFamily="var(--mono)">KV_CACHE</text>
 
                             <circle cx="275" cy="88" r="3" fill="rgba(23, 183, 109, 0.7)" />
-                            <text x="275" y="99" textAnchor="middle" fill="#7fa189" fontSize="5.5" fontFamily="var(--mono)">GCS</text>
+                            <text x="275" y="99" textAnchor="middle" fill="#b3b6ad" fontSize="5.5" fontFamily="var(--mono)">ASSETS</text>
 
                             <text x="205" y="103" fill="rgba(198, 244, 50, 0.75)" fontSize="6" fontFamily="var(--mono)">STACK // CI/CD SYNC · 100%</text>
                           </svg>
@@ -509,7 +618,7 @@ export function StudioTeam() {
                     <ul className="roster-tags-list" aria-label={`${member.name} expertise`}>
                       {member.tags.map((tag) => (
                         <li key={tag} className="roster-tag-item">
-                          {tag}
+                          <AppNames text={tag}/>
                         </li>
                       ))}
                     </ul>
@@ -646,7 +755,7 @@ export function StudioTeam() {
               </div>
             </article>
 
-          </main>
+          </div>
         </div>
       </div>
 
@@ -680,26 +789,26 @@ export function StudioTeam() {
               <div className="talent-success-icon">
                 <CheckCircle2 size={44} />
               </div>
-              <h4>Application Received by PixelMint Studio!</h4>
+              <h4>Application Logged in Studio Intake</h4>
               <p className="talent-success-lead">
-                Thank you for applying. Your portfolio and candidate profile have been successfully registered and dispatched to the <strong>PixelMint Studio Review Team</strong>.
+                Thank you for applying. Your portfolio and candidate profile are recorded for review by the <strong>PixelMint Studio Team</strong>.
               </p>
 
-              {/* Technical Dispatch Receipt */}
+              {/* Studio Intake Receipt */}
               <div className="talent-success-receipt" role="status" aria-live="polite">
                 <div className="receipt-header">
                   <span className="receipt-dot" />
-                  <span className="receipt-title">STUDIO DISPATCH TRANSMISSION RECEIPT</span>
-                  <span className="receipt-badge">DELIVERED</span>
+                  <span className="receipt-title">STUDIO PRIVATE INTAKE RECEIPT</span>
+                  <span className="receipt-badge">SEALED</span>
                 </div>
                 <div className="receipt-body">
                   <div className="receipt-row">
-                    <span className="receipt-label">Target Inbox</span>
-                    <span className="receipt-val receipt-email">pixelmintstudiomvs@gmail.com</span>
+                    <span className="receipt-label">Reference ID</span>
+                    <span className="receipt-val receipt-link">{submitReference}</span>
                   </div>
                   <div className="receipt-row">
-                    <span className="receipt-label">Ingestion Link</span>
-                    <span className="receipt-val receipt-link">formsubmit.co/el/furapi</span>
+                    <span className="receipt-label">Studio Inbox</span>
+                    <span className="receipt-val receipt-email">{studio.email}</span>
                   </div>
                   <div className="receipt-row">
                     <span className="receipt-label">Candidate</span>
@@ -711,13 +820,13 @@ export function StudioTeam() {
                   </div>
                   <div className="receipt-row">
                     <span className="receipt-label">Status</span>
-                    <span className="receipt-val receipt-status-ok">Received by Studio System · Queued for Review</span>
+                    <span className="receipt-val receipt-status-ok">Encrypted Envelope · Console Staff Only</span>
                   </div>
                 </div>
               </div>
 
               <p className="talent-review-note">
-                Our team reviews all incoming creator applications at <code>pixelmintstudiomvs@gmail.com</code> weekly for client projects and team expansions.
+                Only PixelMint Console reviewers can see talent intake status. Follow up anytime with your reference ID at <code>{studio.email}</code>.
               </p>
 
               <div className="talent-success-actions">
@@ -726,15 +835,13 @@ export function StudioTeam() {
                   className="talent-modal-primary-btn"
                   onClick={closeModal}
                 >
-                  Close Handover
+                  Close Receipt
                 </button>
                 <a
-                  href={`https://formsubmit.co/el/furapi/?name=${encodeURIComponent(applicantName)}&email=${encodeURIComponent(applicantEmail)}&subject=${encodeURIComponent(`[PixelMint Talent] ${applicantName || 'Candidate'} - ${applicantRole}`)}&message=${encodeURIComponent(`Discipline: ${applicantRole}\nPortfolio: ${applicantPortfolio}\nMessage: ${applicantMessage || 'No extra notes'}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`mailto:${studio.email}?subject=${encodeURIComponent(`[PixelMint Talent ${submitReference}] ${applicantName || 'Candidate'} - ${applicantRole}`)}&body=${encodeURIComponent(`Reference: ${submitReference}\nDiscipline: ${applicantRole}\nPortfolio: ${applicantPortfolio}\nMessage: ${applicantMessage || 'None'}`)}`}
                   className="talent-modal-secondary-link"
                 >
-                  <span>Direct Portal (furapi)</span>
+                  <span>Email Studio ({studio.email})</span>
                   <ExternalLink size={13} />
                 </a>
               </div>
@@ -814,16 +921,51 @@ export function StudioTeam() {
                 />
               </div>
 
+              {submitError && (
+                <div className="talent-form-error" role="alert">
+                  <span>{submitError}</span>
+                  <a
+                    href={`mailto:${studio.email}?subject=${encodeURIComponent(`[PixelMint Talent] ${applicantName || 'Candidate'} - ${applicantRole}`)}&body=${encodeURIComponent(`Discipline: ${applicantRole}\nPortfolio: ${applicantPortfolio}\nMessage: ${applicantMessage || 'None'}`)}`}
+                  >
+                    Email {studio.email}
+                  </a>
+                </div>
+              )}
+
+              {talentTurnstileSiteKey ? (
+                <div className="talent-turnstile-box">
+                  <Script
+                    id="talent-turnstile-script"
+                    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                    strategy="afterInteractive"
+                    onLoad={() => setTurnstileReady(true)}
+                    onReady={() => setTurnstileReady(true)}
+                  />
+                  <div ref={turnstileContainerRef} className="talent-turnstile-widget" />
+                  <small className="talent-form-note">
+                    {turnstileExpired
+                      ? 'Verification expired — complete the challenge again before retrying.'
+                      : 'Security verification protects studio intake. Sensitive fields are end-to-end sealed in your browser.'}
+                  </small>
+                </div>
+              ) : (
+                <div className="talent-turnstile-box">
+                  <small className="talent-form-note">
+                    Sensitive fields (name, email, portfolio, note) are sealed client-side with RSA-OAEP-256 + AES-256-GCM before upload.
+                  </small>
+                </div>
+              )}
+
               <div className="talent-form-footer">
                 <span className="talent-form-note">
-                  Delivered directly to pixelmintstudiomvs@gmail.com via Studio Gateway (el/furapi).
+                  Encrypted envelope routed privately to PixelMint Studio ({studio.email}).
                 </span>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="talent-modal-primary-btn"
                 >
-                  {submitting ? 'Transmitting to Studio...' : 'Submit Application'}
+                  {submitting ? 'Sealing & Sending...' : 'Submit Application'}
                   <Sparkles size={16} />
                 </button>
               </div>

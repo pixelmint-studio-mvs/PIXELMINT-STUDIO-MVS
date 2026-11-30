@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MediaFrame, Skeleton } from './MediaFrame';
 import { Lightbox, useMediaLocation } from './Lightbox';
 import { Chapter, FilterBar, Masonry, PosterWall, TiltCard } from './Layouts';
 import { VideoTile } from './VideoTile';
+import { communityApi, isWorkerApiMode } from '@/components/programmes/client-api';
+import { getFirebasePublicConfig } from '@/lib/firebase-client';
 import type { MediaItem } from '@/lib/catalog-types';
 const filters = [
   {value:'all',label:'All media'},{value:'posters',label:'Posters'},{value:'thumbnails',label:'Thumbnails'},
@@ -13,6 +15,25 @@ const filters = [
 export function ComponentPreview({items}: {items:MediaItem[]}) {
   const {params,update}=useMediaLocation();
   const [flipped,setFlipped]=useState(false);
+  const [health, setHealth] = useState<string>('checking');
+  const workerMode = isWorkerApiMode();
+  const fb = getFirebasePublicConfig();
+  useEffect(() => {
+    if (!workerMode) {
+      Promise.resolve().then(() => setHealth('legacy-local (/api/community)'));
+      return;
+    }
+    let active = true;
+    fetch(`${communityApi}/health`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { environment?: string; storageProvider?: string }) => {
+        if (active) setHealth(`ok (${data.environment ?? 'unknown'} · ${data.storageProvider ?? 'memory'})`);
+      })
+      .catch(() => {
+        if (active) setHealth('unreachable');
+      });
+    return () => { active = false; };
+  }, [workerMode]);
   const cat=filters.find(f=>f.value===params.get('cat'))?.value || 'all';
   const selected=items.filter(item=>cat==='all'||item.category===cat);
   const posters=items.filter(item=>item.featured && ['thumbnails','posters'].includes(item.category));
@@ -33,6 +54,15 @@ export function ComponentPreview({items}: {items:MediaItem[]}) {
         <TiltCard><button className="pm-art-button" aria-label="Flip visiting card" aria-pressed={flipped} onClick={()=>setFlipped(!flipped)}><MediaFrame key={sample.slug} item={sample}/></button></TiltCard>
         <div><h3>{sample.title}</h3><p>{sample.alt}</p>{reverse && <button className="pm-outline" onClick={()=>setFlipped(!flipped)}>Show {flipped?'front':'reverse'}</button>}</div></div></>}
       {items.length>0 && <details className="pm-swatch"><summary>Loading placeholders</summary><div>{items.slice(0,5).map(i=><figure key={i.slug}><Skeleton color={i.dominantColor}/><figcaption>{i.title}</figcaption></figure>)}</div></details>}
+      <details className="pm-swatch" open data-testid="dev-diagnostics">
+        <summary>Platform diagnostics (browser-safe only)</summary>
+        <dl style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+          <div><dt>Active community backend</dt><dd><code>{workerMode ? 'Cloudflare Worker API' : 'Legacy local SQLite (/api/community)'}</code></dd></div>
+          <div><dt>API base</dt><dd><code>{communityApi}</code></dd></div>
+          <div><dt>Worker health</dt><dd><code>{health}</code></dd></div>
+          <div><dt>Firebase Web SDK</dt><dd><code>{fb ? `configured (${fb.projectId})` : 'unconfigured'}</code></dd></div>
+        </dl>
+      </details>
     </div><Lightbox items={selected} slug={params.get('item')} onChange={slug=>update({item:slug},true)}/>
   </article>;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { AppNames } from '@/components/AppIcons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
@@ -61,10 +62,10 @@ export function SocietyCourses({courses}: {courses:readonly Course[]}) {
     <header className="academy-heading"><h2 id="society-courses-heading">The curriculum.</h2><p>Choose a discipline and explore the project you’ll build, from the first exercise to the final critique.</p></header>
     <div className="academy-course-grid">{courses.map(course =>
       <article className="academy-course" key={course.id}>
-        <div className="academy-course-image"><Image src={imageRoot+'/'+course.id+'.webp'} alt={course.alt} fill sizes="(max-width: 700px) 90vw, 44vw"/></div>
+        <div className="academy-course-image"><Image src={imageRoot+'/'+(['canva','figma','antigravity','portfolio'].includes(course.id)?course.id:'critique')+'.webp'} alt={course.alt} fill sizes="(max-width: 700px) 90vw, 44vw"/></div>
         <div className="academy-course-body">
           <div className="academy-course-meta"><span>Free course</span><span>{course.topics.length} modules</span></div>
-          <h3>{course.name}</h3>
+          <h3><AppNames text={course.name}/></h3>
           <p className="academy-course-task">{course.task}</p>
           <dl className="academy-course-timing">
             <div><dt>Self-paced</dt><dd>{course.selfWeeks} weeks</dd></div>
@@ -73,7 +74,7 @@ export function SocietyCourses({courses}: {courses:readonly Course[]}) {
           <details className="academy-modules"><summary>Course outline</summary>
             <ol>{course.topics.map(topic=><li key={topic}>{topic}</li>)}</ol>
           </details>
-          <Link className="academy-course-apply" aria-label={'Application details for '+course.name} href={'/society/register/?course='+course.id}>Application details</Link>
+          <Link className="academy-course-apply" aria-label={'Application details for '+course.name} href={'/society/register/?course='+encodeURIComponent(course.id)}>Application details</Link>
         </div>
       </article>
     )}</div>
@@ -115,7 +116,7 @@ export function SocietyWorkshops() {
     {workshops.map((work,index)=><div key={work.key} id={id+'-panel-'+index} role="tabpanel" tabIndex={0} aria-labelledby={id+'-tab-'+index} hidden={active!==index}>
       {active===index && <article className="academy-exercise"><div className="academy-exercise-picture"><Image src={imageRoot+'/'+work.key+'.webp'} alt={work.image} fill sizes="(max-width: 700px) 91vw, 43vw"/></div>
         <div className="academy-exercise-copy"><h3>{work.name}</h3><p>{work.prompt}</p>
-          <dl><div><dt>Tools</dt><dd>{work.tool}</dd></div><div><dt>Deliverable</dt><dd>{work.deliverable}</dd></div><div><dt>Review</dt><dd>{work.review}</dd></div></dl>
+          <dl><div><dt>Tools</dt><dd><AppNames text={work.tool}/></dd></div><div><dt>Deliverable</dt><dd>{work.deliverable}</dd></div><div><dt>Review</dt><dd>{work.review}</dd></div></dl>
         </div></article>}
     </div>)}
   </section>;

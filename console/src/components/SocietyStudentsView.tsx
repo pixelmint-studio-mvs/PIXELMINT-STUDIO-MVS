@@ -124,10 +124,11 @@ export function SocietyStudentsView() {
     setFeedbackMsg(null);
     setErrorMsg(null);
     try {
+      const updatedStatus = nextStatus;
       await apiRequest(`/console/society/enrollments/${encodeURIComponent(selectedId)}/status`, getToken, {
         method: 'PATCH',
         body: JSON.stringify({
-          status: nextStatus,
+          status: updatedStatus,
           reviewNotes: reviewNotes || undefined,
           reason: statusReason || undefined,
           forceTransition,
@@ -135,9 +136,9 @@ export function SocietyStudentsView() {
           liveUpiVerified,
         }),
       });
-      setFeedbackMsg(`Enrollment updated to ${nextStatus}.`);
       setStatusReason('');
       await Promise.all([fetchEnrollments(), fetchDetail(selectedId)]);
+      setFeedbackMsg(`Enrollment updated to ${updatedStatus}.`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Status update failed.');
     }
@@ -359,7 +360,7 @@ export function SocietyStudentsView() {
                       key={r.id}
                       onClick={() => void fetchDetail(r.id)}
                       style={{
-                        cursor: 'pointer',
+                        cursor: 'var(--studio-leaf-action, pointer)',
                         background: selectedId === r.id ? 'var(--stock)' : undefined,
                       }}
                     >

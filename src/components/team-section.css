@@ -14,7 +14,11 @@
   --roster-lime: var(--lime, #c6f432);
   --roster-text-main: var(--paper, #fdfef8);
   --roster-text-secondary: var(--muted, #b3b6ad);
-  --roster-text-muted: #727a6f;
+  --roster-text-muted: #939a8e;
+}
+
+.showcase-trail-section + .studio-roster-section {
+  border-top: 0;
 }
 
 .studio-roster-section {
@@ -114,10 +118,10 @@
 }
 
 .roster-header h2 em {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--serif, 'Instrument Serif', Georgia, serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--roster-emerald);
+  color: var(--roster-lime);
 }
 
 .roster-header-meta {
@@ -300,7 +304,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  background: linear-gradient(135deg, #F2F1E9 0%, #17b76d 50%, #c6f432 100%);
+  background: linear-gradient(135deg, var(--paper, #fdfef8) 0%, #17b76d 50%, #c6f432 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -336,7 +340,7 @@
   font-weight: 700;
   letter-spacing: -0.04em;
   color: var(--roster-text-main);
-  background: linear-gradient(135deg, #F2F1E9 20%, #17b76d 100%);
+  background: linear-gradient(135deg, var(--paper, #fdfef8) 20%, #17b76d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -368,7 +372,7 @@
 
 .roster-open-seat-card:hover .open-seat-plus-icon {
   background: var(--roster-lime);
-  color: #08120e;
+  color: var(--ink, #0b0b0c);
   border-color: var(--roster-lime);
   transform: rotate(90deg) scale(1.1);
   box-shadow: 0 0 25px rgba(198, 244, 50, 0.4);
@@ -396,7 +400,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--studio-leaf-action, pointer);
   transition: all 0.25s ease;
 }
 
@@ -404,7 +408,7 @@
 .roster-open-seat-card:hover .open-seat-cta-button {
   background: var(--roster-lime);
   border-color: var(--roster-lime);
-  color: #08120e;
+  color: var(--ink, #0b0b0c);
   box-shadow: 0 0 20px rgba(198, 244, 50, 0.35);
 }
 
@@ -509,11 +513,11 @@
 }
 
 .founder-thesis {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--serif, 'Instrument Serif', Georgia, serif);
   font-style: italic;
-  font-size: 1.08rem;
-  line-height: 1.55;
-  color: #dbe4dc;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--roster-text-main);
   border-left: 2px solid var(--roster-emerald);
   padding-left: 18px;
   margin: 0 0 20px;
@@ -739,11 +743,9 @@
 .member-focus-pill {
   font-family: var(--mono, 'Geist Mono', Consolas, monospace);
   font-size: 0.68rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--roster-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.4;
 }
 
 .open-focus {
@@ -795,7 +797,7 @@
   border: 1.5px dashed rgba(23, 183, 109, 0.45);
   border-radius: 16px;
   padding: clamp(26px, 3.2vw, 38px);
-  cursor: pointer;
+  cursor: var(--studio-leaf-action, pointer);
   transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   text-align: left;
 }
@@ -816,7 +818,7 @@
   margin: auto;
   border: 1px solid var(--roster-border);
   border-radius: 16px;
-  background: #0d1712;
+  background: #111613;
   color: var(--roster-text-main);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(23, 183, 109, 0.15);
   max-height: 92vh;
@@ -867,7 +869,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: var(--studio-leaf-action, pointer);
   transition: all 0.2s;
 }
 
@@ -933,10 +935,33 @@
 .talent-form-field input:focus,
 .talent-form-field select:focus,
 .talent-form-field textarea:focus {
-  outline: none;
+  outline: 2px solid var(--roster-lime);
+  outline-offset: 2px;
   border-color: var(--roster-emerald);
   background: rgba(20, 34, 26, 0.95);
-  box-shadow: 0 0 0 3px rgba(23, 183, 109, 0.15);
+  box-shadow: 0 0 0 4px rgba(23, 183, 109, 0.16);
+}
+
+.talent-form-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 118, 92, 0.45);
+  background: rgba(120, 26, 18, 0.25);
+  color: #ffd4cc;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.talent-form-error a {
+  color: var(--roster-lime);
+  font-family: var(--mono, 'Geist Mono', Consolas, monospace);
+  font-size: 0.76rem;
+  text-decoration: underline;
 }
 
 .talent-form-footer {
@@ -966,7 +991,7 @@
   font-weight: 650;
   font-size: 0.92rem;
   border: none;
-  cursor: pointer;
+  cursor: var(--studio-leaf-action, pointer);
   transition: all 0.25s ease;
 }
 
@@ -1198,6 +1223,16 @@
   }
 }
 
+.roster-open-seat-card:focus-visible,
+.open-seat-cta-button:focus-visible,
+.roster-link:focus-visible,
+.talent-modal-close:focus-visible,
+.talent-modal-primary-btn:focus-visible,
+.talent-modal-secondary-link:focus-visible {
+  outline: 3px solid var(--roster-lime);
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .roster-kicker-dot,
@@ -1212,3 +1247,38 @@
     transform: none !important;
   }
 }
+
+.talent-turnstile-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--roster-border);
+  background: rgba(11, 14, 12, 0.72);
+}
+
+.talent-turnstile-widget {
+  min-height: 66px;
+}
+
+@media (max-width: 640px) {
+  .studio-roster-section {
+    padding-block: 56px 68px;
+  }
+  .roster-header {
+    margin-bottom: 32px;
+  }
+  .talent-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .talent-modal-primary-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.home-edition .studio-roster-section{--roster-bg:#10251b;--roster-surface:#163123;--roster-elevated:#1c3828;--roster-border:#52654d;--roster-text-main:#f5f5e9;background:var(--roster-bg)}
+.home-edition .roster-directory-tag{color:#c9dbbe}.home-edition .roster-header{border-color:#52654d}
+@media(min-width:761px) and (max-width:1180px){.home-edition .roster-composition{gap:clamp(1rem,2vw,2rem)}}
+@media(max-width:650px){.home-edition .roster-header-meta{max-width:100%;overflow-wrap:anywhere}}

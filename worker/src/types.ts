@@ -18,6 +18,7 @@ export type Permission =
   | 'society.courses'
   | 'arena.moderate'
   | 'cms.write'
+  | 'talent.decrypt'
   | 'export.csv';
 
 export type EnrollmentStatus =
@@ -43,10 +44,15 @@ export interface Env {
   STORAGE_PROVIDER?: string;
   ALLOWED_ORIGINS?: string;
   FIREBASE_PROJECT_ID?: string;
+  FIREBASE_AUTH_EMULATOR_HOST?: string;
   PUBLIC_VERIFY_BASE_URL?: string;
+  PUBLIC_SITE_URL?: string;
+  CONSOLE_URL?: string;
   OFFICIAL_STUDIO_EMAIL?: string;
+  EMAIL_FROM?: string;
   ARENA_EMAIL_FROM?: string;
   TALENT_EMAIL_FROM?: string;
+  RESEND_WEBHOOK_SECRET?: string;
   SUPABASE_URL?: string;
   SUPABASE_BUCKET?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
@@ -65,6 +71,7 @@ export interface AuthUser {
   email: string;
   emailVerified: boolean;
   mfaVerified: boolean;
+  signInProvider?: string | undefined;
   fullName: string;
 }
 

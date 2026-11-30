@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { StudioPublishing } from './StudioPublishing';
 import { Save } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { useConsoleSession } from './ConsoleSessionProvider';
@@ -13,7 +14,7 @@ interface OverviewPayload {
   projects: Array<{ slug: string; name: string; kind: string; description: string; published: number; is_concept: number }>;
 }
 
-export function WebsiteCmsView() {
+export function WebsiteCmsView({images}:{images:string[]}) {
   const { getToken } = useConsoleSession();
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -146,7 +147,8 @@ export function WebsiteCmsView() {
 
   return (
     <div style={{ display: 'grid', gap: 18 }}>
-      {(msg || err) && (
+      {data && <StudioPublishing images={images} settings={data.settings} initial={data.settings.find(s=>s.key==='seasonal_event')?.value_json} />}
+        {(msg || err) && (
         <div
           className="pm-card"
           style={{

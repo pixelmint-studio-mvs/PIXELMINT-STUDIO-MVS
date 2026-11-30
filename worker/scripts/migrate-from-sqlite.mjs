@@ -448,7 +448,7 @@ export async function migrateFromLegacySqlite({
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const srcIdx = args.indexOf('--source');
   const sourceDbPath =

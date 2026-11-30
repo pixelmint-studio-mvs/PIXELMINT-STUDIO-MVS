@@ -272,9 +272,9 @@ function LegacyCommunityFlow({
     {field('title', 'Submission title')}
     <label>Description<textarea required name="description" maxLength={2500} /></label>
     {field('link', 'Reference URL (optional)', 'url', false)}
-    {field('disclosure', 'AI assistance disclosure')}
+    {field('disclosure', 'Design tools & licensed assets used (no generative AI)')}
     <label>Artwork · PNG, JPEG or WebP, up to 5 MB<input required name="artwork" type="file" accept="image/png,image/jpeg,image/webp" /></label>
-    <label className="consent"><input required type="checkbox" name="original" />I confirm I created this work and hold the necessary rights.</label>
+    <label className="consent"><input required type="checkbox" name="original" />I confirm this entry is 100% human-created and I hold the necessary rights.</label>
     <label className="consent"><input name="permission" type="checkbox" checked={galleryPermission} onChange={e=>setGalleryPermission(e.target.checked)}/>The studio may exhibit this artwork in the Arena gallery with my chosen credit.</label>
     {galleryPermission && <label>Public display credit<input required maxLength={100} name="credit"/></label>}
     <button className="button primary" disabled={busy}>Submit artwork</button>
